@@ -810,6 +810,43 @@ table.rq-tbl .rq-off{display:inline-block;margin-inline-start:6px;font-size:11px
 .gf-fade{opacity:.45}
 .gf-more{font-size:14px;text-align:center;margin:6px 0}.gf-more a{color:#0f766e}
 .vid-seen{font-size:13px;color:#8a5a00;text-align:center;padding:4px 0}.vid-seen.ok{color:#0f766e;font-weight:700}
+
+/* progress + badges + activity */
+.pg{background:#fff;border:2px solid #cfe3de;border-radius:16px;padding:12px 14px;margin:10px 0}
+.pg-top{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:#0f766e}
+.pg-top span{color:#475569;font-size:14px}
+.pg-bar{height:14px;background:#e7efec;border-radius:9px;margin:8px 0 10px;overflow:hidden}
+.pg-bar i{display:block;height:100%;background:#0f766e;border-radius:9px;transition:width .6s}
+.pg-badges{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.bd{flex:0 0 74px;text-align:center;font-size:12px;color:#7b8a87;background:#f3f6f5;border-radius:12px;padding:8px 4px}
+.bd i{display:block;font-style:normal;font-size:26px;filter:grayscale(1);opacity:.5}
+.bd.on{background:#fff6e0;color:#7a5200;border:2px solid #d99a2b}
+.bd.on i{filter:none;opacity:1}
+.bd.new{animation:bdp .9s ease 2}
+@keyframes bdp{50%{transform:scale(1.12)}}
+.act-card{width:100%;margin-top:12px}
+.act-ic{font-size:26px}
+.act-top{display:flex;justify-content:space-between;color:#0f766e;font-weight:700;font-size:15px}
+.act-n{color:#475569;font-weight:400}
+.act-dots{display:flex;gap:6px;margin:10px 0}
+.ad{flex:1;height:8px;border-radius:5px;background:#dfe8e5}
+.ad.now{background:#9fcfc6}.ad.ok{background:#0f766e}.ad.assist{background:#d99a2b}
+.act-q{margin:8px 0 14px}
+.opt:disabled{cursor:default}
+.act-steps{margin:6px 22px 0 0;padding:0;line-height:1.9}
+.act-act{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.act-big{font-size:54px}
+.bd-pop{display:flex;gap:12px;align-items:center;justify-content:center;background:#fff6e0;border:2px solid #d99a2b;border-radius:16px;padding:10px 16px;margin:10px auto;max-width:320px;animation:bdp .9s ease 2}
+.bd-pop i{font-style:normal;font-size:38px}.bd-pop small{display:block;color:#7a5200}
+.bd i svg{width:30px;height:30px}.bd i{height:32px}.bd.on i{color:#d99a2b}.bd i{color:#9aa8a5}.act-big svg{width:64px;height:64px;color:#d99a2b}.act-ic svg{width:30px;height:30px;color:#0f766e}.bd-pop i{color:#d99a2b}.bd-pop i svg{width:38px;height:38px}
+.pg-n{display:flex;gap:10px}.pg-n span+span{font-weight:700;color:#0f766e}
+.pg-badges{overflow:visible;gap:5px}.bd{flex:1 1 0;min-width:0;font-size:11px;padding:7px 2px;line-height:1.3}
+.act-steps{margin:8px 0 0;padding:0}.act-steps .st{display:flex;gap:10px;align-items:center;margin:6px 0}.act-steps .st i{flex:0 0 26px;height:26px;border-radius:50%;background:#d99a2b;color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-weight:700}
+.act-act #act-hint{flex:0 0 auto}.act-act .btn:disabled{opacity:.45;cursor:default}
+.rv{border:2px solid #d9e6e2;border-radius:14px;padding:10px 12px;margin:10px 0;background:#fff}
+.rv-ok{border-color:#0f766e}.rv-no{border-color:#d99a2b;background:#fffaf0}
+.rv-q{display:flex;gap:8px;font-weight:700;margin-bottom:4px}.rv-q i{font-style:normal;color:#0f766e}
+.rv-a{font-size:15px;color:#334155;margin:2px 0 6px}
 </style>
 </head>
 <body>
@@ -963,7 +1000,8 @@ const CLOUD = (function () {
             const msg = (j && j.error && j.error.message) || ("HTTP " + r.status);
             /* توكن التلميذ انتهى (الجهاز نام أكتر من ساعة): نجدده مرة ونعيد الطلب */
             if (r.status === 401 && !opt.noAuth && !opt.retried && !st.mgr) {
-              return signIn().then(function () { return req(url, Object.assign({}, opt, { retried: true })); });
+              const renew = signIn();
+              return renew.then(function () { return req(url, Object.assign({}, opt, { retried: true })); });
             }
             const err = new Error(msg);
             err.status = r.status;
@@ -2739,6 +2777,141 @@ function testArt(kind) {
     '</svg>';
 }
 
+
+/* ===== النشاط التفاعلي والشارات (محلي فقط، لا يدخل في الدرجات ولا في بيانات البحث) ===== */
+const ACT_Q = {
+  5: [
+    { q: "إذا كان س = ٣، فما قيمة س + ٤ ؟", o: ["٧", "٣٤", "١"], a: 0, h: ["س هو عدد مجهول، وهنا قيمته ٣.", "ضع ٣ مكان س واكتب: ٣ + ٤ ثم اجمع."], w: ["س = ٣", "س + ٤ = ٣ + ٤", "الناتج = ٧"] },
+    { q: "إذا كان س = ٥، فما قيمة ٢ × س ؟", o: ["٧", "١٠", "٢٥"], a: 1, h: ["٢ × س معناها ٢ مضروبة في س.", "ضع ٥ مكان س: ٢ × ٥."], w: ["س = ٥", "٢ × س = ٢ × ٥", "الناتج = ١٠"] },
+    { q: "إذا كان س = ٩، فما قيمة س − ٢ ؟", o: ["١١", "٧", "٩"], a: 1, h: ["هنا نطرح ٢ من قيمة س.", "ضع ٩ مكان س: ٩ − ٢."], w: ["س = ٩", "س − ٢ = ٩ − ٢", "الناتج = ٧"] },
+    { q: "ثمن القلم س جنيه. أي تعبير يعطي ثمن ٣ أقلام ؟", o: ["س + ٣", "٣ × س", "س − ٣"], a: 1, h: ["ثمن ٣ أقلام هو ثمن القلم مكرر ٣ مرات.", "التكرار مرات معناه ضرب."], w: ["ثمن قلم واحد = س", "٣ أقلام = ٣ مرات س", "التعبير: ٣ × س"] },
+    { q: "في النمط ٢، ٤، ٦، ٨ القاعدة هي ٢ × ن. ما العدد الخامس (ن = ٥) ؟", o: ["١٠", "٧", "١٢"], a: 0, h: ["ن هو ترتيب العدد في النمط.", "ضع ٥ مكان ن: ٢ × ٥."], w: ["ن = ٥", "٢ × ن = ٢ × ٥", "العدد الخامس = ١٠"] }
+  ],
+  6: [
+    { q: "إذا كان س = ٤، فما قيمة ٢ × (س + ٣) ؟", o: ["١١", "١٤", "٩"], a: 1, h: ["احسب ما بين القوسين أولاً.", "س + ٣ = ٤ + ٣، ثم اضرب الناتج في ٢."], w: ["س + ٣ = ٤ + ٣ = ٧", "٢ × ٧", "الناتج = ١٤"] },
+    { q: "أي تعبير يساوي ٣ × (س + ١) بخاصية التوزيع ؟", o: ["٣س + ١", "٣س + ٣", "س + ٣"], a: 1, h: ["خاصية التوزيع: نضرب العدد في كل حد داخل القوسين.", "٣ × س و ٣ × ١."], w: ["٣ × (س + ١)", "= ٣ × س + ٣ × ١", "= ٣س + ٣"] },
+    { q: "إذا كان س = ٥، فما قيمة ٤ × (س − ٢) ؟", o: ["١٢", "١٨", "٣"], a: 0, h: ["ابدأ بما بين القوسين.", "س − ٢ = ٥ − ٢، ثم اضرب في ٤."], w: ["س − ٢ = ٥ − ٢ = ٣", "٤ × ٣", "الناتج = ١٢"] },
+    { q: "٥ × (٢ + ٣) تساوي بخاصية التوزيع:", o: ["١٣", "٢٥", "٣٠"], a: 1, h: ["اضرب ٥ في ٢ وفي ٣ كل واحدة لوحدها.", "٥ × ٢ = ١٠ و ٥ × ٣ = ١٥."], w: ["٥ × ٢ = ١٠", "٥ × ٣ = ١٥", "١٠ + ١٥ = ٢٥"] },
+    { q: "إذا كان س = ٢، فما قيمة ٦ × (س + ١) ؟", o: ["١٨", "١٣", "٨"], a: 0, h: ["احسب ما بين القوسين أولاً.", "س + ١ = ٢ + ١، ثم اضرب في ٦."], w: ["س + ١ = ٢ + ١ = ٣", "٦ × ٣", "الناتج = ١٨"] }
+  ]
+};
+(function () {
+  const X5 = ["١٠", "٣", "١٢", "س ÷ ٣", "٨"], X6 = ["٢٤", "٣ + س + ١", "٢٠", "١٥", "٦"];
+  ACT_Q[5].forEach((q, i) => q.o.push(X5[i])); ACT_Q[6].forEach((q, i) => q.o.push(X6[i]));
+})();
+const BD_SVG = {
+  start: '<path d="M7 20V4M7 5h10l-2 3.5L17 12H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  lessons: '<path d="M4 6c3-1.5 5-1.5 8 0v13c-3-1.5-5-1.5-8 0zM20 6c-3-1.5-5-1.5-8 0v13c3-1.5 5-1.5 8 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9-4.3-4.1 5.9-.8z" fill="currentColor"/>',
+  perfect: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12.5l2.8 2.8L16.5 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  hero: '<path d="M4 18l-1-11 5 4 4-6 4 6 5-4-1 11z" fill="currentColor"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/>',
+  party: '<path d="M4 20l5-13 8 8z" fill="currentColor"/><circle cx="17" cy="6" r="1.6" fill="currentColor"/><circle cx="20" cy="11" r="1.3" fill="currentColor"/><circle cx="12" cy="4" r="1.3" fill="currentColor"/>',
+  pencil: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'
+};
+function svgIc(k) { return '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">' + BD_SVG[k] + '</svg>'; }
+function actKey() { return "mk_act_" + (S.code || ""); }
+function actLoad() {
+  if (S.act) return S.act;
+  let a = null;
+  try { a = JSON.parse(store.get(actKey()) || "null"); } catch (e) {}
+  S.act = a || { done: false, perfect: false, seen: {} };
+  S.act.seen = S.act.seen || {};
+  return S.act;
+}
+function actSave() { try { store.set(actKey(), JSON.stringify(S.act)); } catch (e) {} }
+function badgeState() {
+  const T = S.tests || {}, A = actLoad();
+  const dn = (k, ph) => !!(T[k] && T[k][ph] && T[k][ph].total);
+  return [
+    { id: "start", t: "بداية قوية", d: "خلصت الاختبار القبلي", on: dn("tech", "pre") && dn("math", "pre"), ic: "start" },
+    { id: "lessons", t: "خلصت الدروس", d: "وصلت لآخر الدرس", on: !!S.finished, ic: "lessons" },
+    { id: "star", t: "نجم النشاط", d: "أكملت نشاط التعبيرات", on: !!A.done, ic: "star" },
+    { id: "perfect", t: "من غير أخطاء", d: "كل أسئلة النشاط صح", on: !!A.perfect, ic: "perfect" },
+    { id: "hero", t: "بطل مشكاة", d: "خلصت الاختبار البعدي", on: dn("tech", "post") && dn("math", "post"), ic: "hero" }
+  ];
+}
+function progressHtml() {
+  const T = S.tests || {}, A = actLoad();
+  const dn = (k, ph) => !!(T[k] && T[k][ph] && T[k][ph].total);
+  const parts = [
+    ["القبلي", dn("tech", "pre") && dn("math", "pre")], ["الدرس", !!S.finished],
+    ["النشاط", !!A.done], ["البعدي", dn("tech", "post") && dn("math", "post")]
+  ];
+  const n = parts.filter((x) => x[1]).length, pct = Math.round(n * 100 / parts.length);
+  let h = '<div class="pg"><div class="pg-top"><b>تقدمك</b><span class="pg-n"><span dir="rtl">' + arNum(n) + ' من ' + arNum(parts.length) + '</span><span dir="rtl">' + arNum(pct) + '٪</span></span></div>' +
+    '<div class="pg-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div><div class="pg-badges">';
+  badgeState().forEach((b) => {
+    h += '<div class="bd' + (b.on ? " on" : "") + (S.act && S.act.seen && !S.act.seen[b.id] && b.on ? " new" : "") + '" title="' + b.d + '"><i>' + svgIc(b.on ? b.ic : "lock") + '</i><span>' + b.t + '</span></div>';
+  });
+  return h + '</div></div>';
+}
+let ACTS = null;
+function startActivity() {
+  const qs = ACT_Q[CFG.grade === 6 ? 6 : 5];
+  ACTS = { i: 0, ans: [], hintUsed: [], sel: null, hints: 0, before: badgeState().filter((b) => b.on).map((b) => b.id) };
+  renderActQ();
+}
+function renderActQ() {
+  const qs = ACT_Q[CFG.grade === 6 ? 6 : 5], q = qs[ACTS.i];
+  document.body.classList.remove("is-home");
+  ACTS.sel = null; ACTS.hints = 0;
+  let dots = '';
+  qs.forEach((x, i) => { dots += '<span class="ad ' + (i < ACTS.i ? "ok" : (i === ACTS.i ? "now" : "")) + '"></span>'; });
+  let h = '<div class="card act"><div class="act-top"><span class="act-t">نشاط التعبيرات والمتغيرات</span><span class="act-n">سؤال ' + arNum(ACTS.i + 1) + ' من ' + arNum(qs.length) + '</span></div>' +
+    '<div class="act-dots">' + dots + '</div><h2 class="act-q">' + q.q + '</h2><div id="act-opts">';
+  q.o.forEach((o, j) => { h += '<button class="opt" data-j="' + j + '"><span class="k">' + "أبجد"[j] + '</span><span class="t">' + o + '</span></button>'; });
+  h += '</div><div id="act-fb"></div><div class="act-act"><button class="btn ghost" id="act-hint">تلميحة</button><button class="btn big" id="act-next" disabled>تأكيد الإجابة ←</button></div>' +
+    '<p class="small-note center" style="margin-top:10px">اختار إجابة واحدة. بتتسجل مرة واحدة، والتصحيح بيظهر في آخر النشاط.</p>' +
+    '<p class="center" style="margin:6px 0 0"><a href="#" id="act-back">رجوع لصفحتي</a></p></div>';
+  setStage(h);
+  setNav({ prev: false, hideNext: true });
+  $("#act-back").onclick = (e) => { e.preventDefault(); renderStudentHome(); };
+  $$("#act-opts .opt").forEach((b) => (b.onclick = () => {
+    ACTS.sel = +b.getAttribute("data-j");
+    $$("#act-opts .opt").forEach((x) => x.classList.toggle("sel", x === b));
+    $("#act-next").disabled = false;
+  }));
+  $("#act-hint").onclick = () => {
+    if (ACTS.hints < q.h.length) ACTS.hints++;
+    ACTS.hintUsed[ACTS.i] = true;
+    let s = '<div class="msg hint"><b>تلميحة</b>';
+    for (let k = 0; k < ACTS.hints; k++) s += '<div>' + q.h[k] + '</div>';
+    $("#act-fb").innerHTML = s + '</div>';
+    if (ACTS.hints >= q.h.length) { $("#act-hint").disabled = true; }
+  };
+  $("#act-next").onclick = () => {
+    if (ACTS.sel === null) return;
+    ACTS.ans[ACTS.i] = ACTS.sel;
+    if (ACTS.i + 1 < qs.length) { ACTS.i++; renderActQ(); } else actFinish();
+  };
+}
+function actFinish() {
+  const qs = ACT_Q[CFG.grade === 6 ? 6 : 5], A = actLoad();
+  const okN = qs.filter((q, i) => ACTS.ans[i] === q.a).length;
+  A.done = true;
+  if (okN === qs.length) A.perfect = true;
+  actSave();
+  const now = badgeState().filter((b) => b.on), fresh = now.filter((b) => ACTS.before.indexOf(b.id) < 0);
+  let h = '<div class="card center act"><div class="act-big">' + svgIc("party") + '</div><h1>خلصت النشاط!</h1>' +
+    '<p class="lead">أجبت صح على ' + arNum(okN) + ' من ' + arNum(qs.length) + ' أسئلة.</p>';
+  fresh.forEach((b) => (h += '<div class="bd-pop"><i>' + svgIc(b.ic) + '</i><div><small>شارة جديدة</small><b>' + b.t + '</b></div></div>'));
+  h += '</div><div class="card act"><h3>التصحيح والخطوات</h3>';
+  qs.forEach((q, i) => {
+    const ok = ACTS.ans[i] === q.a;
+    h += '<div class="rv ' + (ok ? "rv-ok" : "rv-no") + '"><div class="rv-q"><i>' + arNum(i + 1) + '</i><span>' + q.q + '</span></div>' +
+      '<div class="rv-a">إجابتك: <b>' + q.o[ACTS.ans[i]] + '</b>' + (ok ? ' — صح' : ' — الإجابة الصح: <b>' + q.o[q.a] + '</b>') + '</div>' +
+      '<div class="act-steps">';
+    q.w.forEach((x, k) => (h += '<div class="st"><i>' + arNum(k + 1) + '</i><span>' + x + '</span></div>'));
+    h += '</div></div>';
+  });
+  h += '<div class="center" style="margin-top:16px"><button class="btn big" id="act-home">رجوع لصفحتي</button></div></div>';
+  setStage(h);
+  setNav({ prev: false, hideNext: true });
+  window.scrollTo(0, 0);
+  $("#act-home").onclick = () => renderStudentHome();
+}
+
 function renderStudentHome() {
   S.step = null;
   document.body.classList.remove("is-home");
@@ -2757,7 +2930,7 @@ function renderStudentHome() {
   };
   let html = '<div class="stu-hero stu-hero--kid">' + mascot("cheer", "sm") + '<div class="stu-hero__txt"><b>أهلاً' + (name ? " يا " + esc(name) : "") + '!</b>' +
     '<span>الصف ' + g + ' الابتدائي</span></div></div>' +
-    '<div id="gf-slot"></div><div id="gf-vids"></div>' +
+    '<div id="gf-slot"></div><div id="mk-prog"></div><div id="gf-vids"></div>' +
     '<div class="stu-sec" data-sec="pre">الاختبار القبلي</div><div class="stu-tests">' + tCard("tech", "pre") + tCard("math", "pre") + '</div>' +
     '<div class="stu-sec" data-sec="lesson">دروسي</div><div class="stu-lessons">';
   lessons.forEach((l, i) => {
@@ -2765,7 +2938,8 @@ function renderStudentHome() {
       '<span class="stu-lesson__body"><span class="stu-lesson__txt"><span class="num">الدرس ' + arNum(i + 1) + '</span><b>' + esc(l.t) + '</b><small>' + esc(l.d) + '</small></span>' +
       '<span class="stu-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5.5v13l10-6.5z" fill="currentColor"/></svg></span></span></button>';
   });
-  html += '</div><div class="stu-sec" data-sec="post">الاختبار البعدي</div><div class="stu-tests">' + tCard("tech", "post") + tCard("math", "post") + '</div>';
+  html += '</div><button class="stu-test act-card" id="act-card"><span class="act-ic">' + svgIc("pencil") + '</span><span class="stu-test__txt"><b>نشاط: التعبيرات والمتغيرات</b><small>٥ أسئلة قصيرة مع تلميحات، وتقدر تحاول أكتر من مرة</small></span><span class="go' + (actLoad().done ? " go--done" : "") + '">' + (actLoad().done ? "تم ✓" : "ابدأ ←") + '</span></button>' +
+    '<div class="stu-sec" data-sec="post">الاختبار البعدي</div><div class="stu-tests">' + tCard("tech", "post") + tCard("math", "post") + '</div>';
   const anyTest = !!(S.tests && ((S.tests.math && (S.tests.math.pre || S.tests.math.post)) || (S.tests.tech && (S.tests.tech.pre || S.tests.tech.post))));
   if (anyTest) {
     html += '<div class="stu-sec" data-sec="handin">تسليم النتيجة</div><button class="stu-handin" id="stu-handin"><b>سلّم نتيجتك للمعلم</b><small>اضغط هنا، وخد كود صغير وابعته لمعلمك</small></button>';
@@ -2804,6 +2978,8 @@ function renderStudentHome() {
     (cur === "welcome" ? '<div class="gf-more"><a href="#" id="gf-skipw">تخطي</a></div>' : '') + '</div>';
   setStage(html);
   setNav({ prev: false, hideNext: true });
+  { const pg = $("#mk-prog"); if (pg) { pg.innerHTML = progressHtml(); const A = actLoad(); badgeState().forEach((b) => { if (b.on) A.seen[b.id] = true; }); actSave(); }
+    const ac = $("#act-card"); if (ac) ac.onclick = () => startActivity(); }
   const slot = $("#gf-slot"); if (slot) slot.innerHTML = g1;
   $("#gf-next").onclick = act;
   if ($("#gf-skipw")) $("#gf-skipw").onclick = (e) => { e.preventDefault(); S.welcomeDone = true; renderStudentHome(); };
@@ -3934,7 +4110,7 @@ function researcherEnter() {
     openResearcher();
     if (CLOUD.enabled) CLOUD.pullResearcher().then(function (ok) { if (ok && RQ_AUTH) openResearcher(); });
   };
-  if (CLOUD.enabled && !CLOUD.managerOn()) { openManagerSignIn(enter); return; }
+  /* دخول منطقة الباحث بكلمة مرور الباحث فقط. حساب المدير بيتطلب بس عند عملية حساسة (حذف/إخفاء/تعديل الكشف السحابي)، وبيتجدد بصمت لو محفوظ */
   enter();
 }
 /* أول مرة: الباحث نفسه يختار كلمة المرور، ولا توجد كلمة مرور افتراضية */
@@ -4177,7 +4353,7 @@ function saveRosterList(r, internal) {
   if (!internal && CLOUD.enabled && !CLOUD.managerOn()) {
     /* نافذة المدير تفتح من منطقة الباحث فقط، وعمرها ما تظهر لتلميذ */
     if (!RQ_AUTH) { try { store.set(RKEY, JSON.stringify(r)); } catch (e) {} return; }
-    openManagerSignIn(function () { saveRosterList(r, internal); });
+    needManager(function () { saveRosterList(r, internal); }, "تعديل كشف التلاميذ على الخادم");
     return;
   }
   try { store.set(RKEY, JSON.stringify(r)); } catch (e) {}
@@ -4375,19 +4551,21 @@ function dropLocalSession(code) {
     if (all[String(code)]) { delete all[String(code)]; store.set(CFG.storageKey, JSON.stringify(all)); }
   } catch (e) {}
 }
-function openManagerSignIn(then) {
+function openManagerSignIn(then, why) {
   if (!RQ_AUTH) return;
   openModal('<h3>دخول المدير</h3>' +
+    '<p class="small-note"><b>' + esc(why || "عملية على بيانات الخادم") + ' محتاجة حساب المدير، فاكتب البريد وكلمة السر.</b></p>' +
     '<p class="small-note">الحذف النهائي وتغيير الكود محتاجين حساب المدير اللي اتعمل في Firebase. البريد وكلمة السر بيفضلوا في ذاكرة الصفحة للجلسة دي وبس، ومش بيتخزنوا ولا بيظهروا في أي شاشة تانية.</p>' +
-    '<div class="rq-form rq-form--login">' +
-      '<div class="fld"><label for="mg-email">البريد</label><input type="email" id="mg-email" dir="ltr" autocomplete="username" placeholder="admin@example.com"></div>' +
-      '<div class="fld"><label for="mg-pass">كلمة السر</label><input type="password" id="mg-pass" dir="ltr" autocomplete="current-password"></div>' +
-      '<div class="fld"><button class="btn" id="mg-go">دخول</button></div>' +
-    '</div><div id="mg-msg"></div>' +
+    '<form class="rq-form rq-form--login" id="mg-form" method="post" action="#" autocomplete="on">' +
+      '<div class="fld"><label for="mg-email">البريد</label><input type="email" id="mg-email" name="username" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="admin@example.com"></div>' +
+      '<div class="fld"><label for="mg-pass">كلمة السر</label><input type="password" id="mg-pass" name="password" dir="ltr" autocomplete="current-password"></div>' +
+      '<div class="fld"><button class="btn" id="mg-go" type="submit">دخول</button></div>' +
+    '</form><div id="mg-msg"></div>' +
     '<div class="rq-actions"><button class="btn small ghost" id="mg-back">إلغاء</button></div>');
   $("#modal").classList.add("wide");
   $("#mg-back").onclick = () => closeModal();
-  $("#mg-go").onclick = () => {
+  $("#mg-form").onsubmit = (ev) => {
+    if (ev && ev.preventDefault) ev.preventDefault();
     const em = ($("#mg-email").value || "").trim();
     const pw = ($("#mg-pass").value || "");
     if (!em || !pw) { $("#mg-msg").innerHTML = '<div class="msg no">اكتب البريد وكلمة السر.</div>'; return; }
@@ -4431,10 +4609,12 @@ function cloudFailText() {
   if (!msg) return "";
   return (host ? host + " — " : "") + msg;
 }
-function needManager(then) {
+let MG_WHY = "";
+function needManager(then, why) {
+  why = why || MG_WHY; MG_WHY = "";
   if (!CLOUD.enabled) { then(); return; }
   if (CLOUD.managerOn()) { then(); return; }
-  openManagerSignIn(then);
+  openManagerSignIn(then, why);
 }
 function openPupilManage(code) {
   const row = rosterList().find((x) => String(x.code) === String(code));
@@ -4502,6 +4682,7 @@ function openPupilManage(code) {
       openResearcher();
     };
     if (nc === String(code)) { applyLocal(); return; }
+    MG_WHY = "تغيير الكود على الخادم";
     withCloud(msg, () => needManager(() => {
       msg.innerHTML = '<div class="msg info">جاري نقل الجلسة والنتائج للكود الجديد…</div>';
       if (!CLOUD.enabled) { applyLocal(); return; }
@@ -4527,6 +4708,7 @@ function openDeleteConfirm(code) {
   $("#d-go").onclick = () => {
     const msg = $("#d-msg");
     if (($("#d-code").value || "").trim() !== String(code)) { msg.innerHTML = '<div class="msg no">الكود مش مطابق. اكتب ' + esc(code) + ' للتأكيد.</div>'; return; }
+    MG_WHY = "الحذف النهائي من الخادم";
     withCloud(msg, () => needManager(() => {
       msg.innerHTML = '<div class="msg info">جاري الحذف…</div>';
       const finish = () => {
@@ -4724,6 +4906,7 @@ function rqNavHtml() {
     '<div class="rq-nav-row"><span class="rq-nav-lbl">الإعدادات</span><span class="rq-nav-btns">' +
       '<button class="btn small ghost" id="rq-pass">تغيير كلمة المرور</button>' +
       '<button class="btn small ghost" id="r-clear">مسح البيانات</button>' +
+      (CLOUD.enabled && CLOUD.managerOn() ? '<button class="btn small ghost" id="rq-mgout">خروج المدير</button>' : '') +
       '<button class="btn small ghost" id="rq-home">الرئيسية</button>' +
     '</span></div>' +
   '</div>';
@@ -4854,6 +5037,7 @@ function openResearcher() {
   enterResearcherHistory();
   if ($("#rq-pupil")) $("#rq-pupil").onclick = () => { closeModal(); renderLogin(); };
   if ($("#rq-home")) $("#rq-home").onclick = () => goHome();
+  if ($("#rq-mgout")) $("#rq-mgout").onclick = () => { CLOUD.managerSignOut().then(() => openResearcher()); };
   if ($("#rq-pass")) $("#rq-pass").onclick = () => openChangePass();
   if ($("#bk-now")) $("#bk-now").onclick = () => exportBackup();
   if ($("#bk-in")) $("#bk-in").onchange = (e) => { const f = e.target.files[0]; if (f) importBackup(f); };
@@ -4867,6 +5051,7 @@ function openResearcher() {
     $("#cl-retry").disabled = true;
     CLOUD.retry().then((ok) => {
       if (!ok) { openResearcher(); return; }
+      MG_WHY = "سحب بيانات التلاميذ من الخادم";
       needManager(function () { CLOUD.pullResearcher().then(function () { openResearcher(); }); });
     });
   };
