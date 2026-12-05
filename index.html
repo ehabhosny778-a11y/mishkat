@@ -961,6 +961,10 @@ const CLOUD = (function () {
           try { j = t ? JSON.parse(t) : null; } catch (e) {}
           if (!r.ok) {
             const msg = (j && j.error && j.error.message) || ("HTTP " + r.status);
+            /* توكن التلميذ انتهى (الجهاز نام أكتر من ساعة): نجدده مرة ونعيد الطلب */
+            if (r.status === 401 && !opt.noAuth && !opt.retried && !st.mgr) {
+              return signIn().then(function () { return req(url, Object.assign({}, opt, { retried: true })); });
+            }
             const err = new Error(msg);
             err.status = r.status;
             err.msg = msg;
@@ -1092,7 +1096,14 @@ const CLOUD = (function () {
       el.className = "cloud-pill";
       el.style.cursor = "pointer";
       el.title = "اضغط لإعادة المحاولة";
-      el.onclick = function () { api.retry(); };
+      el.onclick = function () {
+        /* نعرض سبب آخر فشل (المسار والرسالة فقط، من غير مفاتيح) عشان نعرف نشخّص من الموبايل */
+        try {
+          const lf = api.lastFail(); const path = String(lf.url || "").split("/documents/")[1] || String(lf.url || "").split("?")[0].split("/").slice(-1)[0];
+          if (st.status === "error" && lf.msg) api.warn("آخر خطأ: " + String(path || "").split("?")[0].slice(0, 60) + " — " + String(lf.msg).slice(0, 120));
+        } catch (e) {}
+        api.retry();
+      };
       document.body.appendChild(el);
     }
     setStatus(st.status);
@@ -1308,8 +1319,10 @@ const CLOUD = (function () {
     },
     /* جلسة + نتائجها */
     pushSession: function (s) {
-      if (!on || !st.token || !s || !s.code) return Promise.resolve(false);
+      if (!on || !s || !s.code) return Promise.resolve(false);
       if (st.blocked[String(s.code)]) return Promise.resolve(false);
+      /* لسه مفيش اتصال/توكن: نعلّم الجلسة «ناقصة» عشان تتبعت لما الاتصال يرجع */
+      if (!st.token) { st.dirty[String(s.code)] = true; return Promise.resolve(false); }
       const code = String(s.code);
       const body = Object.assign({}, s);
       delete body.__updateTime;
@@ -3038,7 +3051,8 @@ function applyStyle() {
   try {
     const list = rosterList();
     const row = list.find((x) => String(x.code) === String(S.code));
-    if (row) { row.style = S.style; row.feedback = S.feedback; if (CFG.grade) row.grade = CFG.grade; saveRosterList(list); }
+    /* التلميذ ما يكتبش في سجل الخادم (للمدير بس): الأسلوب والمجموعة بيتسجلوا في جلسته، وده نسخة محلية فقط */
+    if (row) { row.style = S.style; row.feedback = S.feedback; if (CFG.grade) row.grade = CFG.grade; saveRosterList(list, true); }
   } catch (e) {}
 }
 
@@ -4161,6 +4175,8 @@ function rosterList() { try { return JSON.parse(store.get(RKEY) || "[]"); } catc
 function saveRosterList(r, internal) {
   /* أي تعديل في سجل التلاميذ على الخادم محتاج دخول المدير */
   if (!internal && CLOUD.enabled && !CLOUD.managerOn()) {
+    /* نافذة المدير تفتح من منطقة الباحث فقط، وعمرها ما تظهر لتلميذ */
+    if (!RQ_AUTH) { try { store.set(RKEY, JSON.stringify(r)); } catch (e) {} return; }
     openManagerSignIn(function () { saveRosterList(r, internal); });
     return;
   }
@@ -4229,6 +4245,14 @@ function rosterRows() {
     grade: (p.grade === 6 || p.grade === 5) ? p.grade : null,
     cls: p.cls || "", style: p.style || "", feedback: p.feedback || "", active: p.active !== false, inRoster: true
   }));
+  /* التلميذ بيسجل أسلوبه ومجموعته في جلسته، فنكمّل بيها لو سطر الكشف لسه فاضي */
+  map.forEach((r, k) => {
+    const ss = all[k];
+    if (!ss) return;
+    if (!r.style && ss.style) r.style = ss.style;
+    if (!r.feedback && ss.feedback) r.feedback = ss.feedback;
+    if (!r.grade && (ss.grade === 5 || ss.grade === 6)) r.grade = ss.grade;
+  });
   Object.keys(all).forEach((k) => {
     if (map.has(String(k))) return;
     const s = all[k];
@@ -4352,6 +4376,7 @@ function dropLocalSession(code) {
   } catch (e) {}
 }
 function openManagerSignIn(then) {
+  if (!RQ_AUTH) return;
   openModal('<h3>دخول المدير</h3>' +
     '<p class="small-note">الحذف النهائي وتغيير الكود محتاجين حساب المدير اللي اتعمل في Firebase. البريد وكلمة السر بيفضلوا في ذاكرة الصفحة للجلسة دي وبس، ومش بيتخزنوا ولا بيظهروا في أي شاشة تانية.</p>' +
     '<div class="rq-form rq-form--login">' +
