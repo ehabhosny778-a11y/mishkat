@@ -1434,6 +1434,11 @@ const CLOUD = (function () {
       seedRoster(true);
       return api.pushRoster(rosterList()).then(function () { return true; });
     },
+    /* ---------- قايمة التلاميذ من الخادم بدون حساب مدير (الباسورد بتاع منطقة الباحث هو الحاجز) ---------- */
+    listPupilsPublic: function () {
+      if (!on || !st.token) return Promise.resolve([]);
+      return listAll("pupils").catch(function () { return []; });
+    },
     /* ---------- بدون حساب مدير: التلميذ يكتب في ملفه، والباحث يقرا ملف كل تلميذ بكوده ---------- */
     pushPupilCard: function (fields) {
       if (!on || !st.token || !fields || !fields.code) return Promise.resolve(false);
@@ -4319,7 +4324,7 @@ function researcherEnter() {
     openResearcher();
     visitStart("researcher", {});
     if (CLOUD.enabled) CLOUD.pullResearcher().then(function (ok) { if (ok && RQ_AUTH) openResearcher(); });
-    try { syncFromServer(false); } catch (e) {}
+    try { syncFromServer(true, true); } catch (e) {}
   };
   /* دخول منطقة الباحث بكلمة مرور الباحث فقط. حساب المدير بيتطلب بس عند عملية حساسة (حذف/إخفاء/تعديل الكشف السحابي)، وبيتجدد بصمت لو محفوظ */
   enter();
@@ -6322,6 +6327,12 @@ function applyServerCards(rows) {
       if (st && !row.style) { row.style = st; touched = true; }
       if (fb && !row.feedback) { row.feedback = fb; touched = true; }
       if (gr && !row.group) { row.group = gr; touched = true; }
+      if (!row.name && r.name) { row.name = r.name; touched = true; }
+    } else if (r.name || st || fb) {
+      /* تلميذ موجود على الخادم ومش على الجهاز ده: يتضاف للكشف */
+      list.push({ code: code, name: r.name || "", grade: (r.grade === 5 || r.grade === 6) ? r.grade : null,
+        cls: r.cls || "", feedback: fb, style: st, active: r.active !== false, at: r.updatedAt || 0 });
+      touched = true;
     }
     const ses = all[code] || { code: code, tests: {} };
     ses.tests = ses.tests || {};
@@ -6341,6 +6352,8 @@ function applyServerCards(rows) {
     if (st && !ses.style) ses.style = st;
     if (fb && !ses.feedback) ses.feedback = fb;
     if (gr && !ses.group) ses.group = gr;
+    if (!ses.name && r.name) ses.name = r.name;
+    if (!ses.grade && (r.grade === 5 || r.grade === 6)) ses.grade = r.grade;
     if ((r.doneAt || +r.lessons) && !ses.finished) { ses.finished = true; scored = true; }
     if (touched || scored) { all[code] = ses; changed++; }
   });
@@ -6366,12 +6379,11 @@ function syncFromServer(force, quiet) {
   if (SYNC_BUSY) return;
   if (!force && Date.now() - SYNC_AT < 90000) return;
   const codes = rosterList().map(function (x) { return String(x.code); }).filter(Boolean);
-  if (!codes.length) return;
   SYNC_BUSY = true; SYNC_AT = Date.now();
   const btn = $("#p-sync");
   if (btn) { btn.disabled = true; btn.textContent = "بيحدّث…"; }
   CLOUD.init()
-    .then(function () { return CLOUD.pullPupilCards(codes); })
+    .then(function () { return CLOUD.listPupilsPublic(); })
     .then(function (rows) {
       const n = applyServerCards(rows);
       SYNC_BUSY = false;
