@@ -4700,6 +4700,7 @@ function rosterHtml() {
     '<button class="btn small ghost" id="p-ses">تصدير بيانات الجلسات (ملف)</button>' +
     '<button class="btn small" id="p-in">استلام نتيجة تلميذ</button>' +
     '<button class="btn small" id="p-sync">تحديث من الخادم</button>' +
+    '<button class="btn small ghost" id="p-restore">استعادة القايمة من الجلسات</button>' +
     '<button class="btn small ghost" id="p-ses-in">استيراد نتائج جهاز آخر</button>' +
     '<button class="btn small ghost" id="p-upload">رفع ملف التلاميذ (CSV)</button>' +
     '<button class="btn small" id="p-spss">تصدير بيانات SPSS (Excel)</button>' +
@@ -5284,6 +5285,7 @@ function openResearcher() {
     });
   };
   if ($("#p-sync")) $("#p-sync").onclick = () => syncFromServer(true);
+  if ($("#p-restore")) $("#p-restore").onclick = () => restoreRosterFromSessions();
   try { armAutoSync(); } catch (e) {}
   if ($("#v-refresh")) $("#v-refresh").onclick = () => visitSync();
   if ($("#cfg-save")) $("#cfg-save").onclick = () => {
@@ -6374,6 +6376,26 @@ function armAutoSync() {
     syncFromServer(true, true);
   }, 60000);
 }
+/* استعادة ملفات التلاميذ من جلساتهم لو اتمسحت من الخادم (بتحتاج حساب المدير مرة واحدة) */
+function restoreRosterFromSessions() {
+  if (!CLOUD.enabled) return;
+  needManager(function () {
+    RQ.note = '<div class="msg info">بيقرا الجلسات والنتائج من الخادم…</div>';
+    openResearcher();
+    CLOUD.pullResearcher().then(function (ok) {
+      const rows = rosterRows().filter(function (r) { return r.code && (r.name || r.style || r.feedback); });
+      CLOUD._lastRoster = {};
+      return CLOUD.pushRoster(rows).then(function () {
+        RQ.note = '<div class="msg ok">اترجعت ' + arNum(rows.length) + ' تلميذ من الجلسات على الخادم. جرّب دخول تلميذ بكوده دلوقتي.</div>';
+        openResearcher();
+      });
+    }).catch(function () {
+      RQ.note = '<div class="msg no">تعذر الاسترجاع. اتأكد من النت ومن حساب المدير.</div>';
+      openResearcher();
+    });
+  }, "استعادة القايمة من الجلسات");
+}
+
 function syncFromServer(force, quiet) {
   if (!CLOUD.enabled) { if (!quiet) { RQ.note = '<div class="msg info">الخادم مش مضبوط في النسخة دي.</div>'; openResearcher(); } return; }
   if (SYNC_BUSY) return;
