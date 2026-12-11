@@ -1495,6 +1495,24 @@ const CLOUD = (function () {
           return out;
         });
     },
+    /* إنشاء ملف تلميذ جديد على الخادم من غير حساب مدير (بسطر القواعد المخصص للإنشاء) */
+    createPupilCard: function (row) {
+      if (!on || !st.token || !row || !row.code) return Promise.resolve("off");
+      const f = { code: String(row.code), name: String(row.name || ""),
+        grade: (row.grade === 5 || row.grade === 6) ? row.grade : null,
+        cls: String(row.cls || ""), feedback: String(row.feedback || ""),
+        style: "", group: "", active: true, updatedAt: Date.now() };
+      const body = { fields: {} };
+      Object.keys(f).forEach(function (k) { body.fields[k] = enc(f[k]); });
+      const u = ROOT + "/pupils?documentId=" + encodeURIComponent(String(row.code));
+      return fetch(u, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + st.token }, body: JSON.stringify(body) })
+        .then(function (r) {
+          if (r.ok) return "ok";
+          if (r.status === 409) return "exists";
+          if (r.status === 403) return "denied";
+          return "err";
+        }, function () { return "off"; });
+    },
     summaryPut: function (json) {
       if (!on || !st.token || !json) return Promise.resolve(false);
       const body = { fields: { json: { stringValue: String(json) }, at: enc(Date.now()) } };
@@ -4542,15 +4560,18 @@ function groupLabel(g) { const i = GROUP_INFO[g]; return i ? i.m + " - " + i.fb 
 function gradeLabel(g) { return g === 6 ? "السادس" : (g === 5 ? "الخامس" : "لم يحدد"); }
 function rosterList() { try { return JSON.parse(store.get(RKEY) || "[]"); } catch (e) { return []; } }
 function saveRosterList(r, internal) {
-  /* أي تعديل في سجل التلاميذ على الخادم محتاج دخول المدير */
-  if (!internal && CLOUD.enabled && !CLOUD.managerOn()) {
-    /* نافذة المدير تفتح من منطقة الباحث فقط، وعمرها ما تظهر لتلميذ */
-    if (!RQ_AUTH) { try { store.set(RKEY, JSON.stringify(r)); } catch (e) {} return; }
-    needManager(function () { saveRosterList(r, internal); }, "تعديل كشف التلاميذ على الخادم");
-    return;
-  }
+  /* الحفظ على الجهاز أولا: إضافة التلميذ ما تفشلش أبدا بسبب حساب المدير،
+     وبعدين لو احتجنا نرفع الكشف على الخادم نطلب حساب المدير في الخطوة دي بس. */
   try { store.set(RKEY, JSON.stringify(r)); } catch (e) {}
-  if (!internal && CLOUD.enabled) { try { CLOUD.pushRoster(r); } catch (e) {} }
+  if (internal || !CLOUD.enabled) return;
+  if (CLOUD.managerOn()) { try { CLOUD.pushRoster(r); } catch (e) {} return; }
+  if (!RQ_AUTH) return;
+  setTimeout(function () {
+    needManager(function () {
+      saveRosterList(r, internal);
+      if (RQ_AUTH && RQ.tab === "roster") openResearcher();
+    }, "رفع كشف التلاميذ على الخادم");
+  }, 0);
 }
 function rosterPupil(code) { return rosterList().find((x) => String(x.code) === String(code)); }
 /* كشف التلاميذ يبدأ بأكواد المنصة (١٢٠ كودا) مرة واحدة، وتفضل قابلة للتعديل من منطقة الباحث */
@@ -4763,7 +4784,7 @@ function openManagerSignIn(then, why) {
     '</form><div id="mg-msg"></div>' +
     '<div class="rq-actions"><button class="btn small ghost" id="mg-back">إلغاء</button></div>');
   $("#modal").classList.add("wide");
-  $("#mg-back").onclick = () => closeModal();
+  $("#mg-back").onclick = () => { closeModal(); if (RQ_AUTH) openResearcher(); };
   $("#mg-form").onsubmit = (ev) => {
     if (ev && ev.preventDefault) ev.preventDefault();
     const em = ($("#mg-email").value || "").trim();
@@ -5117,7 +5138,6 @@ function openResearcher() {
   const list = allSessions();
   let html = '<h3>منطقة الباحث</h3>' +
     rqNavHtml() + '<div id="rmsg2">' + (RQ.note || "") + '</div>';
-  RQ.note = "";
 
   if (!STORAGE_OK && CLOUD.enabled && CLOUD.status() !== "offline") {
     html += '<div class="msg info bk-warn"><b>النافذة دي بتمنع التخزين على الجهاز.</b>' +
@@ -5259,6 +5279,7 @@ function openResearcher() {
     });
   };
   if ($("#p-sync")) $("#p-sync").onclick = () => syncFromServer(true);
+  try { armAutoSync(); } catch (e) {}
   if ($("#v-refresh")) $("#v-refresh").onclick = () => visitSync();
   if ($("#cfg-save")) $("#cfg-save").onclick = () => {
     const mv = Math.round(+($("#ses-min").value || CFG.sessionMinutes));
@@ -5405,11 +5426,34 @@ function openResearcher() {
       const clv = $("#p-cls") ? ($("#p-cls").value || "").trim() : "";
       const fbv = $("#p-fb") ? ($("#p-fb").value || "") : "";
       list2.push({ code: code, name: name, grade: gr, cls: clv, style: "", feedback: fbv, active: true, at: Date.now() });
-      saveRosterList(list2);
+      saveRosterList(list2, true);
       RQ.lastCode = code;
+      RQ.vis = "all";
+      RQ.q = "";
+      const savedOk = rosterList().some(function (x) { return String(x.code) === String(code); });
+      RQ.note = savedOk
+        ? ('<div class="msg ok">تمت إضافة ' + esc(name) + '، وكوده: <b dir="ltr">' + code + '</b></div>' +
+           '<div class="small-note" id="add-cloud">جاري تسجيله على الخادم…</div>')
+        : '<div class="msg no">التلميذ ما اتسجلش على الجهاز. التخزين في المتصفح ده مقفول. افتح المنصة من اللينك في متصفح عادي وجرب تاني.</div>';
       openResearcher();
-      const m2 = $("#p-msg");
-      if (m2) m2.innerHTML = '<div class="msg ok">تمت إضافة ' + esc(name) + '، وكوده: <b dir="ltr">' + code + '</b></div>';
+      if (savedOk) {
+        const newRow = list2[list2.length - 1];
+        CLOUD.createPupilCard(newRow).then(function (res) {
+          const txt = (res === "ok")
+            ? "اتسجل على الخادم، والكود شغال من أي موبايل."
+            : (res === "exists")
+              ? "الكود موجود على الخادم بالفعل."
+              : (res === "denied")
+                ? "لسه ما اتسجلش على الخادم: سطر قواعد إنشاء ملف التلميذ مش منشور. الكود شغال من الجهاز ده بس."
+                : "تعذر الوصول للخادم. الكود شغال من الجهاز ده، وهيتسجل لما النت يرجع.";
+          const el = $("#add-cloud");
+          if (el) { el.textContent = txt; }
+          else if (RQ_AUTH && RQ.tab === "roster") {
+            RQ.note = RQ.note + '<div class="small-note">' + txt + '</div>';
+            openResearcher();
+          }
+        });
+      }
     };
     addBtn.onclick = add;
     $("#p-name").onkeydown = (e) => { if (e.key === "Enter") add(); };
@@ -6306,8 +6350,19 @@ function applyServerCards(rows) {
   }
   return changed;
 }
-function syncFromServer(force) {
-  if (!CLOUD.enabled) { RQ.note = '<div class="msg info">الخادم مش مضبوط في النسخة دي.</div>'; openResearcher(); return; }
+let SYNC_TIMER = null;
+function armAutoSync() {
+  if (SYNC_TIMER) { clearInterval(SYNC_TIMER); SYNC_TIMER = null; }
+  if (!RQ_AUTH || !CLOUD.enabled) return;
+  const t = RQ.tab;
+  if (t !== "roster" && t !== "pupils" && t !== "groups" && t !== "summary") return;
+  SYNC_TIMER = setInterval(function () {
+    if (!RQ_AUTH || !CLOUD.enabled || !document.querySelector("#p-sync")) { clearInterval(SYNC_TIMER); SYNC_TIMER = null; return; }
+    syncFromServer(true, true);
+  }, 60000);
+}
+function syncFromServer(force, quiet) {
+  if (!CLOUD.enabled) { if (!quiet) { RQ.note = '<div class="msg info">الخادم مش مضبوط في النسخة دي.</div>'; openResearcher(); } return; }
   if (SYNC_BUSY) return;
   if (!force && Date.now() - SYNC_AT < 90000) return;
   const codes = rosterList().map(function (x) { return String(x.code); }).filter(Boolean);
@@ -6321,10 +6376,12 @@ function syncFromServer(force) {
       const n = applyServerCards(rows);
       SYNC_BUSY = false;
       try { publishSummary(); } catch (e) {}
-      RQ.note = n
-        ? '<div class="msg ok">اتحدّث ' + arNum(n) + ' تلميذ من الخادم: الأسلوب والمجموعة والدرجات.</div>'
-        : '<div class="msg info">مفيش جديد على الخادم. لو الأسلوب لسه «لم تحدد»، يبقى التلميذ ما فتحش المنصة بعد التحديث، أو سطر القواعد لسه مش منشور.</div>';
-      if (RQ_AUTH) openResearcher();
+      if (!quiet) {
+        RQ.note = n
+          ? '<div class="msg ok">اتحدّث ' + arNum(n) + ' تلميذ من الخادم: الأسلوب والمجموعة والدرجات.</div>'
+          : '<div class="msg info">مفيش جديد على الخادم. لو الأسلوب لسه «لم تحدد»، يبقى التلميذ ما فتحش المنصة بعد التحديث، أو سطر القواعد لسه مش منشور.</div>';
+      }
+      if (n && RQ_AUTH) openResearcher();
     })
     .catch(function () {
       SYNC_BUSY = false;
