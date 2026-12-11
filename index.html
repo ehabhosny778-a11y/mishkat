@@ -1434,6 +1434,83 @@ const CLOUD = (function () {
       seedRoster(true);
       return api.pushRoster(rosterList()).then(function () { return true; });
     },
+    /* ---------- بدون حساب مدير: التلميذ يكتب في ملفه، والباحث يقرا ملف كل تلميذ بكوده ---------- */
+    pushPupilCard: function (fields) {
+      if (!on || !st.token || !fields || !fields.code) return Promise.resolve(false);
+      const allow = ["style", "feedback", "group", "mathPre", "mathPost", "techPre", "techPost", "lessons", "doneAt"];
+      const body = { fields: {} };
+      const mask = [];
+      allow.forEach(function (k) {
+        if (fields[k] === undefined || fields[k] === null || fields[k] === "") return;
+        body.fields[k] = enc(fields[k]);
+        mask.push("updateMask.fieldPaths=" + encodeURIComponent(k));
+      });
+      if (!mask.length) return Promise.resolve(false);
+      const u = ROOT + "/pupils/" + encodeURIComponent(String(fields.code)) + "?" + mask.join("&");
+      return fetch(u, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + st.token }, body: JSON.stringify(body) })
+        .then(function (r) { return r.ok; }, function () { return false; });
+    },
+    pullPupilCards: function (codes) {
+      if (!on || !st.token || !codes || !codes.length) return Promise.resolve([]);
+      const out = [];
+      let i = 0;
+      function lane() {
+        if (i >= codes.length) return Promise.resolve();
+        const c = String(codes[i++]);
+        return fetch(ROOT + "/pupils/" + encodeURIComponent(c), { headers: { Authorization: "Bearer " + st.token } })
+          .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
+          .then(function (d) { if (d && d.fields) { const o = toObj(d); o.code = c; out.push(o); } return lane(); });
+      }
+      const lanes = [];
+      for (let n = 0; n < 5; n++) lanes.push(lane());
+      return Promise.all(lanes).then(function () { return out; });
+    },
+    visitPush: function (v, mode) {
+      if (!on || !st.token || !v || !v.id) return Promise.resolve(false);
+      const f = { role: String(v.role || ""), code: String(v.code || ""), at: Number(v.at || v.in || Date.now()), in: Number(v.in || 0), last: Number(v.last || v.in || 0) };
+      if (v.out) { f.out = Number(v.out); f.seconds = Math.max(0, Math.round((Number(v.out) - Number(v.in)) / 1000)); }
+      const body = { fields: {} };
+      const mask = [];
+      Object.keys(f).forEach(function (k) { body.fields[k] = enc(f[k]); mask.push("updateMask.fieldPaths=" + encodeURIComponent(k)); });
+      const docId = "visit_" + String(v.id);
+      const url = (mode === "create")
+        ? (ROOT + "/shared?documentId=" + encodeURIComponent(docId))
+        : (ROOT + "/shared/" + encodeURIComponent(docId) + "?" + mask.join("&"));
+      return fetch(url, { method: (mode === "create" ? "POST" : "PATCH"), headers: { "Content-Type": "application/json", Authorization: "Bearer " + st.token }, body: JSON.stringify(body) })
+        .then(function (r) { return r.ok; }, function () { return false; });
+    },
+    visitList: function () {
+      if (!on || !st.token) return Promise.resolve([]);
+      return fetch(ROOT + "/shared?pageSize=300", { headers: { Authorization: "Bearer " + st.token } })
+        .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
+        .then(function (j) {
+          const out = [];
+          ((j && j.documents) || []).forEach(function (d) {
+            const id = String(d.name || "").split("/").pop();
+            if (id.indexOf("visit_") !== 0) return;
+            const o = toObj(d);
+            o.id = id.slice(6);
+            out.push(o);
+          });
+          return out;
+        });
+    },
+    summaryPut: function (json) {
+      if (!on || !st.token || !json) return Promise.resolve(false);
+      const body = { fields: { json: { stringValue: String(json) }, at: enc(Date.now()) } };
+      const u = ROOT + "/shared/summary?updateMask.fieldPaths=json&updateMask.fieldPaths=at";
+      return fetch(u, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + st.token }, body: JSON.stringify(body) })
+        .then(function (r) { return r.ok; }, function () { return false; });
+    },
+    summaryGet: function () {
+      if (!on || !st.token) return Promise.resolve(null);
+      return fetch(ROOT + "/shared/summary", { headers: { Authorization: "Bearer " + st.token } })
+        .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
+        .then(function (d) {
+          if (!d || !d.fields || !d.fields.json) return null;
+          try { return JSON.parse(d.fields.json.stringValue); } catch (e) { return null; }
+        });
+    },
     warn: function (txt) {
       const el = document.getElementById("cloud-toast");
       if (!el) return;
@@ -1452,6 +1529,16 @@ const CLOUD = (function () {
 
 
 const CFG = { grade: 5, sessionMinutes: 20, storageKey: "beeah_v1" };
+/* إعدادات الباحث: مدة الجلسة وكود المشرفين، بتتحفظ على جهاز الباحث */
+const CFG_KEY = "beeah_cfg_v1";
+const SV_DEFAULT_CODE = "600600";
+function cfgLoad() { try { const o = JSON.parse(store.get(CFG_KEY) || "{}"); return (o && typeof o === "object") ? o : {}; } catch (e) { return {}; } }
+function cfgSave(o) { try { store.set(CFG_KEY, JSON.stringify(o || {})); return true; } catch (e) { return false; } }
+function supervisorCode() { const c = cfgLoad(); const v = String(c.svCode || SV_DEFAULT_CODE).replace(/\D/g, ""); return v || SV_DEFAULT_CODE; }
+(function () {
+  const c = cfgLoad(), m = +c.minutes;
+  if (m >= 5 && m <= 180) CFG.sessionMinutes = m;
+})();
 
 /* كشف التلاميذ: الكود، والاسم (يضاف لاحقا)، ونمط التغذية الراجعة المخصص لكل كود.
    النصف الأول من الأكواد فوري، والنصف الثاني مؤجل، ويعدل الكشف قبل التطبيق. */
@@ -1532,7 +1619,10 @@ function saveSession() {
     style: S.style, feedback: S.feedback, group: S.group,
     startedAt: S.startedAt, endedAt: S.endedAt, screens: S.screens,
     verify: S.verify, practice: S.practice, tools: S.tools, note: S.note,
-    helpLog: S.helpLog || [], finished: S.finished, tests: S.tests || {}, vidSeen: S.vidSeen || {}
+    helpLog: S.helpLog || [], finished: S.finished, tests: S.tests || {}, vidSeen: S.vidSeen || {},
+    step: (typeof S.step === "number" ? S.step : null), welcomeDone: !!S.welcomeDone,
+    placing: (typeof S.placing === "number" ? S.placing : null),
+    sqa: (Array.isArray(styleAnswers) && styleAnswers.length === 8 ? styleAnswers.slice() : null)
   };
   try { store.set(CFG.storageKey, JSON.stringify(all)); } catch (e) {}
   if (CLOUD.enabled) { try { CLOUD.pushSession(all[S.code]); } catch (e) {} }
@@ -1653,6 +1743,7 @@ function closeModal() { $("#overlay").classList.remove("on"); document.body.clas
 let rqPushed = false;
 function goHome() {
   closeModal();
+  try { visitClose(); } catch (e) {}
   RQ.tab = "roster";
   S.step = null;
   if (rqPushed) { rqPushed = false; try { history.replaceState(null, "", location.href); } catch (e) {} }
@@ -2499,35 +2590,73 @@ function renderSupervisors() {
         '<div><h1>مشكاة — ملخص للمشرفين</h1><div class="sv-sub">بيئة تعلم إلكترونية لتنمية مهارات التنور الرياضياتي والوعي التكنولوجي</div></div>' +
         '<a href="#" class="sv-back" id="sv-back">رجوع للرئيسية</a>' +
       '</div>' +
-      '<div class="sv-sec"><h2><span class="n">١</span> الفكرة</h2>' +
-        '<p>بيئة تعلم إلكترونية لتنمية مهارات التنور الرياضياتي والوعي التكنولوجي لدى تلاميذ الصفين الخامس والسادس الابتدائي، من خلال درس التعبيرات العددية: ترتيب العمليات والأنماط في الصف الخامس، والتعبيرات العددية وخاصية التوزيع في الصف السادس.</p></div>' +
-      '<div class="sv-sec"><h2><span class="n">٢</span> التصميم</h2>' +
+      '<div class="sv-sec"><h2><span class="n">١</span> المشكلة وأسئلة الدراسة</h2>' +
+        '<p>تنمية مهارات التنور الرياضياتي والوعي التكنولوجي تحتاج بيئة تعلم إلكترونية تراعي الفروق بين التلاميذ في أسلوب التعلم، وتوقيت التغذية الراجعة المناسب لكل أسلوب. الدراسة الحالية تبحث في أثر التفاعل بين هذين المتغيرين داخل بيئة تعلم إلكترونية.</p>' +
+        '<p><b>عنوان الدراسة:</b> التفاعل بين نمطي التغذية الراجعة (الفورية / المؤجلة) وأسلوب التعلم (سمعي / بصري) في بيئة تعلم إلكترونية وأثره على تنمية مهارات التنور الرياضياتي والوعي التكنولوجي لدى تلاميذ التعليم الأساسي.</p>' +
+        '<ul class="sv-list">' +
+          '<li>ما أثر التفاعل بين نمطي التغذية الراجعة (الفورية / المؤجلة) وأسلوب التعلم (سمعي / بصري) في بيئة تعلم إلكترونية على تنمية مهارات التنور الرياضياتي لدى تلاميذ الصفين الخامس والسادس الابتدائي؟</li>' +
+          '<li>ما أثر هذا التفاعل على تنمية الوعي التكنولوجي لدى التلاميذ؟</li>' +
+          '<li>هل توجد فروق دالة إحصائيا بين متوسطات درجات المجموعات الأربع تعزى إلى التفاعل بين المتغيرين؟</li>' +
+        '</ul>' +
+        '<p class="sv-note">الصياغة مختصرة من عنوان الدراسة وتصميمها؛ التفاصيل الكاملة في خطة البحث.</p></div>' +
+      '<div class="sv-sec"><h2><span class="n">٢</span> الأهداف</h2>' +
+        '<ul class="sv-list">' +
+          '<li>تنمية مهارات التنور الرياضياتي لدى تلاميذ الصفين الخامس والسادس الابتدائي.</li>' +
+          '<li>تنمية الوعي التكنولوجي لدى التلاميذ.</li>' +
+          '<li>الكشف عن أثر التفاعل بين نمطي التغذية الراجعة وأسلوب التعلم في البيئة الإلكترونية.</li>' +
+          '<li>تقديم بيئة تعلم إلكترونية جاهزة للاستخدام في تدريس التعبيرات العددية.</li>' +
+        '</ul></div>' +
+      '<div class="sv-sec"><h2><span class="n">٣</span> التصميم التجريبي</h2>' +
         '<table class="sv-tbl">' +
           '<tr><td>نوع التصميم</td><td>عاملي ٢ × ٢</td></tr>' +
-          '<tr><td>العامل الأول</td><td>توقيت التغذية الراجعة: فوري / مؤجل</td></tr>' +
-          '<tr><td>العامل الثاني</td><td>نمط التعلم: سمعي / بصري</td></tr>' +
+          '<tr><td>العامل الأول</td><td>توقيت التغذية الراجعة: فورية / مؤجلة</td></tr>' +
+          '<tr><td>العامل الثاني</td><td>أسلوب التعلم: سمعي / بصري</td></tr>' +
           '<tr><td>الصفوف</td><td>الخامس والسادس الابتدائي</td></tr>' +
-          '<tr><td>المجموعات</td><td>أربع مجموعات تجريبية، والتوزيع غير عشوائي (تكافؤ)</td></tr>' +
-          '<tr><td>مدة الجلسة</td><td>٢٠ دقيقة</td></tr>' +
+          '<tr><td>التوزيع</td><td>أربع مجموعات تجريبية، والتوزيع غير عشوائي (تكافؤ)</td></tr>' +
+          '<tr><td>مدة الجلسة</td><td>' + arNum(CFG.sessionMinutes) + ' دقيقة</td></tr>' +
+        '</table>' +
+        '<table class="sv-tbl" style="margin-top:10px">' +
+          '<tr><th></th><th>سمعي</th><th>بصري</th></tr>' +
+          '<tr><th>فورية</th><td>' + GROUP_INFO.G1.m + '</td><td>' + GROUP_INFO.G3.m + '</td></tr>' +
+          '<tr><th>مؤجلة</th><td>' + GROUP_INFO.G2.m + '</td><td>' + GROUP_INFO.G4.m + '</td></tr>' +
         '</table></div>' +
-      '<div class="sv-sec"><h2><span class="n">٣</span> المجموعات وأعداد التلاميذ</h2>' +
-        '<div class="sv-groups">' + groups + '</div>' +
-        '<p class="sv-note">إجمالي من بدأ: ' + total + ' تلميذا، ولم يبدأ بعد: ' + notStarted + '. الأعداد فقط، دون أسماء أو أكواد.</p></div>' +
       '<div class="sv-two">' +
         '<div class="sv-sec"><h2><span class="n">٤</span> الأدوات</h2>' +
           '<ul class="sv-list">' +
-            '<li>اختبار التنور الرياضياتي (قبلي / بعدي)</li>' +
-            '<li>مقياس الوعي التكنولوجي (قبلي / بعدي)</li>' +
-            '<li>استبيان نمط التعلم (ثمانية أسئلة)</li>' +
+            '<li>اختبار التنور الرياضياتي (قبلي / بعدي).</li>' +
+            '<li>اختبار الوعي التكنولوجي (قبلي / بعدي).</li>' +
+            '<li>بطاقة ملاحظة الأداء العملي.</li>' +
+            '<li>استبانة أسلوب التعلم (٢٤ موقفا) لتحديد الأسلوب السائد.</li>' +
+            '<li>أسئلة المنصة الثمانية: تحدد أسلوب التلميذ ومجموعته داخل البيئة.</li>' +
           '</ul></div>' +
-        '<div class="sv-sec sv-pending"><h2><span class="n">٥</span> النتائج</h2>' +
-          '<p>لم تُحلَّل بعد.</p>' +
-          '<p class="sv-note">يظهر هنا ملخص النتائج بعد تحليل الدرجات القبلية والبعدية.</p></div>' +
+        '<div class="sv-sec"><h2><span class="n">٥</span> خطوات التنفيذ</h2>' +
+          '<ol class="sv-list">' +
+            '<li>إعداد الأدوات وعرضها على المحكمين وحساب الصدق والثبات.</li>' +
+            '<li>اختيار العينة، وتطبيق استبانة أسلوب التعلم، وتكافؤ المجموعات.</li>' +
+            '<li>الاختبار القبلي: التنور الرياضياتي والوعي التكنولوجي.</li>' +
+            '<li>تنفيذ التجربة على المنصة للمجموعات الأربع.</li>' +
+            '<li>الاختبار البعدي وتطبيق بطاقة الملاحظة.</li>' +
+            '<li>المعالجة الإحصائية وتحليل النتائج وتفسيرها.</li>' +
+          '</ol></div>' +
       '</div>' +
+      '<div class="sv-sec"><h2><span class="n">٦</span> نبذة عن المنصة</h2>' +
+        '<p>«مشكاة» بيئة تعلم إلكترونية تعمل من المتصفح على الموبايل والكمبيوتر. التلميذ يدخل بكود من أربعة أرقام يصدره الباحث، ويختار صفه، ثم يجيب ثمانية أسئلة تحدد أسلوبه ومجموعته، فيشاهد شرح الدرس بالنسخة المناسبة لأسلوبه (مسموعة أو مرئية)، ويحل نشاطا قصيرا، ثم يؤدي الاختبار البعدي. لكل شاشة مسار واضح: ترحيب، قبلي، درس، بعدي، تسليم.</p>' +
+        '<ul class="sv-list">' +
+          '<li>محتوى مقرر على الصفين الخامس والسادس في التعبيرات العددية.</li>' +
+          '<li>شرح مسموع وشرح مرئي لكل موضوع، وفيديوهات قصيرة.</li>' +
+          '<li>آلة حاسبة ومساعد للأسئلة التقنية داخل المنصة.</li>' +
+          '<li>منطقة باحث لإدارة التلاميذ والاختبارات والنتائج والتصدير إلى Excel.</li>' +
+          '<li>تسجيل وقت الدخول والمدة الفعلية على المنصة لكل مستخدم.</li>' +
+        '</ul></div>' +
+      '<div class="sv-sec"><h2><span class="n">٧</span> المجموعات وأعداد التلاميذ</h2>' +
+        '<div class="sv-groups">' + groups + '</div>' +
+        '<p class="sv-note">إجمالي من بدأ: ' + total + ' تلميذا، ولم يبدأ بعد: ' + notStarted + '. الأعداد فقط، دون أسماء أو أكواد.</p></div>' +
+      '<div id="sv-res">' + svResultsHtml() + '</div>' +
     '</div>'
   );
   const back = $("#sv-back");
   if (back) back.onclick = (e) => { e.preventDefault(); document.body.classList.remove("is-brief"); renderHome(); };
+  try { boardLoad(); } catch (e) {}
   setNav({ prev: false, hideNext: true });
 }
 
@@ -2578,7 +2707,7 @@ function renderHome() {
     const k = b.getAttribute("data-home");
     if (k === "student") { document.body.classList.remove("is-home"); renderLogin(); }
     else if (k === "researcher") openResearcherGate();
-    else if (k === "supervisors") renderSupervisors();
+    else if (k === "supervisors") openSupervisorGate();
     else if (k === "calc") openCalc();
     else if (k === "help") openHelp();
     else if (k === "audio") openAudioExplain();
@@ -2604,6 +2733,28 @@ function openVisualExplain() {
 }
 
 /* ================= 01 الدخول ================= */
+/* استعادة جلسة سابقة: التلميذ يكمّل من حيث وقف بدل ما يبدأ من الأول */
+function restoreFromSession(prev) {
+  if (!prev) return false;
+  try {
+    if (prev.tests && typeof prev.tests === "object") S.tests = prev.tests;
+    if (prev.screens) S.screens = prev.screens;
+    if (Array.isArray(prev.verify)) S.verify = prev.verify;
+    if (Array.isArray(prev.practice)) S.practice = prev.practice;
+    if (prev.tools) S.tools = Object.assign(S.tools, prev.tools);
+    if (typeof prev.note === "string") S.note = prev.note;
+    if (Array.isArray(prev.helpLog)) S.helpLog = prev.helpLog;
+    if (prev.vidSeen) S.vidSeen = prev.vidSeen;
+    if (prev.startedAt) S.startedAt = prev.startedAt;
+    if (prev.endedAt) S.endedAt = prev.endedAt;
+    if (prev.finished) S.finished = true;
+    if (prev.welcomeDone) S.welcomeDone = true;
+    if (typeof prev.placing === "number") S.placing = prev.placing;
+    if (Array.isArray(prev.sqa) && prev.sqa.length === 8) styleAnswers = prev.sqa.slice();
+    if (prev.grade === 5 || prev.grade === 6) setGrade(prev.grade);
+    return true;
+  } catch (e) { return false; }
+}
 function renderLogin() {
   document.body.classList.remove("is-cover");
   S.step = null;
@@ -2652,9 +2803,28 @@ function renderLogin() {
     if (pupil.grade) setGrade(pupil.grade);
     qIndex = 0; styleAnswers = [null, null, null, null, null, null, null, null];
     S.helpLog = [];
+    const resumed = restoreFromSession(prev);
     S.startedAt = S.startedAt || Date.now();
     saveSession();
     startTimer();
+    visitStart("pupil", { code: pupil.code });
+    /* التلميذ اللي دخل قبل كده: بنبعت أسلوبه ودرجاته لملفه على الخادم كل مرة يدخل،
+       فيظهروا في كشف الباحث من غير ما يبعت كود يدوي. */
+    if (S.style) { try { pushScoresToCard(); } catch (e) {} }
+    /* التلميذ اللي دخل قبل كده يكمّل من حيث وقف: مكانه في الدرس أو في الأسئلة الثمانية */
+    if (resumed) {
+      if (S.finished) { renderStudentHome(); return; }
+      if (!S.style && typeof S.placing === "number") {
+        qIndex = Math.max(0, Math.min(PLACE_QS.length - 1, S.placing));
+        renderStyleQ();
+        return;
+      }
+      if (S.style) {
+        if (typeof prev.step === "number" && prev.step >= 0 && prev.step < STEPS.length) { goToStep(prev.step); return; }
+        renderStudentHome();
+        return;
+      }
+    }
     renderGradeStep();
   };
   $("#login-go").onclick = go;
@@ -2685,7 +2855,7 @@ function renderGradeStep() {
       const g = +b.getAttribute("data-grade") === 6 ? 6 : 5;
       setGrade(g);
       if (S.pupil) S.pupil.grade = g;
-      S.practice = []; S.verify = []; S.screens = {}; S.finished = false;
+      if (!S.style) { S.practice = []; S.verify = []; S.screens = {}; S.finished = false; }
       saveSession();
       if (S.style) { renderStudentHome(); }
       else { qIndex = 0; styleAnswers = [null, null, null, null, null, null, null, null]; renderStyleQ(); }
@@ -2941,7 +3111,7 @@ function renderStudentHome() {
   html += '</div><button class="stu-test act-card" id="act-card"><span class="act-ic">' + svgIc("pencil") + '</span><span class="stu-test__txt"><b>نشاط: التعبيرات والمتغيرات</b><small>٥ أسئلة قصيرة مع تلميحات، وتقدر تحاول أكتر من مرة</small></span><span class="go' + (actLoad().done ? " go--done" : "") + '">' + (actLoad().done ? "تم ✓" : "ابدأ ←") + '</span></button>' +
     '<div class="stu-sec" data-sec="post">الاختبار البعدي</div><div class="stu-tests">' + tCard("tech", "post") + tCard("math", "post") + '</div>';
   const anyTest = !!(S.tests && ((S.tests.math && (S.tests.math.pre || S.tests.math.post)) || (S.tests.tech && (S.tests.tech.pre || S.tests.tech.post))));
-  if (anyTest) {
+  if (anyTest || S.style) {
     html += '<div class="stu-sec" data-sec="handin">تسليم النتيجة</div><button class="stu-handin" id="stu-handin"><b>سلّم نتيجتك للمعلم</b><small>اضغط هنا، وخد كود صغير وابعته لمعلمك</small></button>';
   }
   html += '<p class="small-note" style="margin-top:18px;text-align:center"><a href="#" id="s-home">رجوع للصفحة الرئيسية</a></p>';
@@ -3201,10 +3371,10 @@ function renderStyleQ() {
     nextDisabled: !styleAnswers[qIndex],
     onNext: () => {
       if (!styleAnswers[qIndex]) return;
-      if (last) { applyStyle(); saveSession(); renderStudentHome(); }
-      else { qIndex++; renderStyleQ(); }
+      if (last) { applyStyle(); S.placing = null; saveSession(); renderStudentHome(); setTimeout(() => handInHint(), 450); }
+      else { qIndex++; S.placing = qIndex; saveSession(); renderStyleQ(); }
     },
-    onPrev: () => { if (qIndex > 0) { qIndex--; renderStyleQ(); } else goPrev(); }
+    onPrev: () => { if (qIndex > 0) { qIndex--; S.placing = qIndex; saveSession(); renderStyleQ(); } else goPrev(); }
   });
   $$(".sq-opt").forEach((b) => {
     b.onclick = () => {
@@ -3229,6 +3399,26 @@ function applyStyle() {
     const row = list.find((x) => String(x.code) === String(S.code));
     /* التلميذ ما يكتبش في سجل الخادم (للمدير بس): الأسلوب والمجموعة بيتسجلوا في جلسته، وده نسخة محلية فقط */
     if (row) { row.style = S.style; row.feedback = S.feedback; if (CFG.grade) row.grade = CFG.grade; saveRosterList(list, true); }
+  } catch (e) {}
+  /* لو سطر قواعد الخادم منشور: الأسلوب والمجموعة يوصلوا لملف التلميذ على طول.
+     لو مش منشور: المحاولة بترجع مرفوضة وبتسكت، والتلميذ ما يشوفش أي خطأ، ومسار الكود اليدوي بيفضل شغال. */
+  try { CLOUD.pushPupilCard({ code: S.code, style: S.style, feedback: S.feedback, group: S.group }); } catch (e) {}
+}
+/* درجات التلميذ تروح لملفه على الخادم (نفس المسار الاختياري) */
+function pushScoresToCard() {
+  try {
+    const t = S.tests || {};
+    const pk = function (k, ph) { const x = t[k] && t[k][ph]; return (x && x.total) ? (x.score + "/" + x.total) : null; };
+    const f = { code: String(S.code || "") };
+    const mp = pk("math", "pre"), mq = pk("math", "post"), tp = pk("tech", "pre"), tq = pk("tech", "post");
+    if (mp) f.mathPre = mp;
+    if (mq) f.mathPost = mq;
+    if (tp) f.techPre = tp;
+    if (tq) f.techPost = tq;
+    if (mq && tq) f.doneAt = Date.now();
+    f.lessons = S.finished ? 1 : 0;
+    if (S.style) { f.style = S.style; f.feedback = S.feedback; f.group = S.group; }
+    CLOUD.pushPupilCard(f);
   } catch (e) {}
 }
 
@@ -4041,6 +4231,7 @@ function renderFinish(byTime) {
   S.finished = true;
   S.endedAt = S.endedAt || Date.now();
   saveSession();
+  pushScoresToCard();
   const rightFirst = S.practice.filter((x) => x.correct && x.correctFirst !== false).length;
   setStage(
     '<div class="card center">' +
@@ -4099,7 +4290,7 @@ function openResearcherGate() {
   $("#rp").onkeydown = (e) => { if (e.key === "Enter") go(); };
   $("#r-go").onclick = go;
   if ($("#gate-pupil")) $("#gate-pupil").onclick = (e) => { e.preventDefault(); closeModal(); renderLogin(); };
-  if ($("#gate-board")) $("#gate-board").onclick = (e) => { e.preventDefault(); closeModal(); renderSupervisors(); };
+  if ($("#gate-board")) $("#gate-board").onclick = (e) => { e.preventDefault(); closeModal(); openSupervisorGate(); };
   $("#rp").focus();
 }
 
@@ -4108,7 +4299,9 @@ function researcherEnter() {
   const enter = () => {
     ensureEditFab();
     openResearcher();
+    visitStart("researcher", {});
     if (CLOUD.enabled) CLOUD.pullResearcher().then(function (ok) { if (ok && RQ_AUTH) openResearcher(); });
+    try { syncFromServer(false); } catch (e) {}
   };
   /* دخول منطقة الباحث بكلمة مرور الباحث فقط. حساب المدير بيتطلب بس عند عملية حساسة (حذف/إخفاء/تعديل الكشف السحابي)، وبيتجدد بصمت لو محفوظ */
   enter();
@@ -4480,6 +4673,7 @@ function rosterHtml() {
     '<button class="btn small ghost" id="p-tpl">تنزيل قالب الأسماء (CSV)</button>' +
     '<button class="btn small ghost" id="p-ses">تصدير بيانات الجلسات (ملف)</button>' +
     '<button class="btn small" id="p-in">استلام نتيجة تلميذ</button>' +
+    '<button class="btn small" id="p-sync">تحديث من الخادم</button>' +
     '<button class="btn small ghost" id="p-ses-in">استيراد نتائج جهاز آخر</button>' +
     '<button class="btn small ghost" id="p-upload">رفع ملف التلاميذ (CSV)</button>' +
     '<button class="btn small" id="p-spss">تصدير بيانات SPSS (Excel)</button>' +
@@ -4487,6 +4681,12 @@ function rosterHtml() {
     '<button class="btn small ghost" id="p-csv">تصدير جدول التلاميذ (CSV)</button>' +
     '<button class="btn small ghost" id="p-print">طباعة بطاقات الدخول</button>' +
     '</div>';
+
+  html += '<div class="rq-h">إعدادات سريعة</div><div class="rq-form rq-form--add">' +
+    '<div class="fld"><label for="ses-min">مدة الجلسة (دقيقة)</label><input type="number" id="ses-min" min="5" max="180" value="' + CFG.sessionMinutes + '"></div>' +
+    '<div class="fld"><label for="sv-code-set">كود المشرفين</label><input type="text" id="sv-code-set" inputmode="numeric" dir="ltr" value="' + esc(supervisorCode()) + '"></div>' +
+    '<div class="fld"><button class="btn" id="cfg-save">حفظ الإعدادات</button></div>' +
+    '</div><div class="small-note">مدة الجلسة تطبق من أول دخول جديد للتلميذ. كود المشرفين كود ثابت واحد تديه للمشرفين.</div>';
 
   html += '<div class="rq-h">المجموعات</div><div class="rq-groups">';
   ["G1", "G3", "G2", "G4"].forEach((g) => {
@@ -4902,6 +5102,7 @@ function rqNavHtml() {
       rqTabBtn("pupils", "النتائج") +
       rqTabBtn("groups", "المجموعات") +
       rqTabBtn("summary", "ملخص") +
+      rqTabBtn("visits", "سجل الدخول") +
     '</span></div>' +
     '<div class="rq-nav-row"><span class="rq-nav-lbl">الإعدادات</span><span class="rq-nav-btns">' +
       '<button class="btn small ghost" id="rq-pass">تغيير كلمة المرور</button>' +
@@ -4915,7 +5116,8 @@ function rqNavHtml() {
 function openResearcher() {
   const list = allSessions();
   let html = '<h3>منطقة الباحث</h3>' +
-    rqNavHtml() + '<div id="rmsg2"></div>';
+    rqNavHtml() + '<div id="rmsg2">' + (RQ.note || "") + '</div>';
+  RQ.note = "";
 
   if (!STORAGE_OK && CLOUD.enabled && CLOUD.status() !== "offline") {
     html += '<div class="msg info bk-warn"><b>النافذة دي بتمنع التخزين على الجهاز.</b>' +
@@ -4938,6 +5140,7 @@ function openResearcher() {
   }
 
   if (RQ.tab === "roster") html += rosterHtml();
+  if (RQ.tab === "visits") html += visitsHtml();
 
   if (RQ.tab === "tests") html += testsHtml();
   if (RQ.tab === "media") html += mediaHtml();
@@ -5054,6 +5257,17 @@ function openResearcher() {
       MG_WHY = "سحب بيانات التلاميذ من الخادم";
       needManager(function () { CLOUD.pullResearcher().then(function () { openResearcher(); }); });
     });
+  };
+  if ($("#p-sync")) $("#p-sync").onclick = () => syncFromServer(true);
+  if ($("#v-refresh")) $("#v-refresh").onclick = () => visitSync();
+  if ($("#cfg-save")) $("#cfg-save").onclick = () => {
+    const mv = Math.round(+($("#ses-min").value || CFG.sessionMinutes));
+    const sv = String(($("#sv-code-set").value || "")).replace(/\D/g, "");
+    if (!(mv >= 5 && mv <= 180)) { RQ.note = '<div class="msg no">مدة الجلسة لازم تكون بين ٥ و١٨٠ دقيقة.</div>'; openResearcher(); return; }
+    if (sv.length < 4) { RQ.note = '<div class="msg no">كود المشرفين لازم ٤ أرقام على الأقل.</div>'; openResearcher(); return; }
+    const c = cfgLoad(); c.minutes = mv; c.svCode = sv; cfgSave(c); CFG.sessionMinutes = mv;
+    RQ.note = '<div class="msg ok">اتحفظ: مدة الجلسة ' + arNum(mv) + ' دقيقة، وكود المشرفين ' + esc(sv) + '.</div>';
+    openResearcher();
   };
   vidBind();
   $$("[data-tab]").forEach((b) => { b.onclick = () => { RQ.tab = b.getAttribute("data-tab"); openResearcher(); }; });
@@ -5534,6 +5748,18 @@ function testFig(f) {
 }
 
 function startTest(k, phase) {
+  const ph0 = phase === "pre" ? "pre" : "post";
+  const doneT = S.tests && S.tests[k] && S.tests[k][ph0];
+  if (doneT && doneT.total) {
+    const info0 = TEST_INFO[k] || TEST_INFO.math;
+    openModal('<h3>' + esc(info0.title || "") + (ph0 === "pre" ? " — قبلي" : " — بعدي") + '</h3>' +
+      '<p>الاختبار ده تم تسليمه خلاص، ودرجتك فيه: <b>' + arNum(doneT.score) + ' من ' + arNum(doneT.total) + '</b>.</p>' +
+      '<p class="small-note">مش مسموح تعيد الاختبار. لو محتاج حاجة، كلم معلمك.</p>' +
+      '<div style="margin-top:12px"><button class="btn" id="lk-ok">تمام</button></div>');
+    const b0 = $("#lk-ok");
+    if (b0) b0.onclick = () => { closeModal(); renderStudentHome(); };
+    return;
+  }
   if (phase !== "pre" && S.finished) {
     vidPendingKeys().then((p) => {
       if (p.length) {
@@ -5602,6 +5828,7 @@ function startTestCore(k, phase) {
     S.tests[k] = S.tests[k] || {};
     S.tests[k][ph] = { score: score, total: totalMarks, at: Date.now(), ans: answers };
     saveSession();
+    pushScoresToCard();
     setStage('<div class="card center"><h2>تم تسليم ' + ttl + '</h2>' +
       '<p class="lead">درجتك: ' + arNum(score) + ' من ' + arNum(totalMarks) + '</p>' +
       '<p class="small-note" id="t-sync">جاري تسجيل النتيجة…</p>' +
@@ -5930,6 +6157,303 @@ function vidBind() {
   if (rs) rs.onclick = () => { try { store.set(VID_KEY, "{}"); } catch (e) {} openResearcher(); };
 }
 
+/* ================= سجل الدخول: وقت حقيقي من الدخول للخروج ================= */
+const VISITS_KEY = "beeah_visits_v1";
+let CUR_VISIT = null, VISIT_TICK = null, VISITS_SERVER = [];
+function visitsLocal() { try { const a = JSON.parse(store.get(VISITS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function visitsSave(a) { try { store.set(VISITS_KEY, JSON.stringify((a || []).slice(-800))); } catch (e) {} }
+function visitUpsert(v) {
+  if (!v || !v.id) return;
+  const all = visitsLocal();
+  const i = all.findIndex((x) => x.id === v.id);
+  if (i >= 0) all[i] = Object.assign({}, all[i], v); else all.push(v);
+  visitsSave(all);
+}
+function visitStart(role, opts) {
+  opts = opts || {};
+  try { if (CUR_VISIT) visitClose(); } catch (e) {}
+  const now = Date.now();
+  CUR_VISIT = { id: "v" + now.toString(36) + Math.random().toString(36).slice(2, 7), role: String(role || ""), code: opts.code ? String(opts.code) : "", at: now, in: now, last: now };
+  visitUpsert(CUR_VISIT);
+  try { CLOUD.visitPush(CUR_VISIT, "create"); } catch (e) {}
+  if (!VISIT_TICK) VISIT_TICK = setInterval(function () { if (!CUR_VISIT) return; CUR_VISIT.last = Date.now(); visitUpsert(CUR_VISIT); }, 30000);
+}
+function visitClose() {
+  if (!CUR_VISIT) return;
+  const now = Date.now();
+  const v = Object.assign({}, CUR_VISIT);
+  v.out = now; v.last = now; v.seconds = Math.max(0, Math.round((now - v.in) / 1000));
+  CUR_VISIT = null;
+  visitUpsert(v);
+  try { CLOUD.visitPush(v, "patch"); } catch (e) {}
+}
+function visitBoot() {
+  const all = visitsLocal();
+  all.forEach(function (v) {
+    if (!v || !v.in || v.out) return;
+    const end = v.last || v.in;
+    if (Date.now() - end > 120000) {
+      v.out = end; v.seconds = Math.max(0, Math.round((end - v.in) / 1000));
+      try { CLOUD.visitPush(v, "patch"); } catch (e) {}
+    } else if (!CUR_VISIT) { CUR_VISIT = v; }
+  });
+  visitsSave(all);
+  if (CUR_VISIT && !VISIT_TICK) VISIT_TICK = setInterval(function () { if (!CUR_VISIT) return; CUR_VISIT.last = Date.now(); visitUpsert(CUR_VISIT); }, 30000);
+  window.addEventListener("pagehide", function () { visitClose(); });
+  window.addEventListener("beforeunload", function () { visitClose(); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden" && CUR_VISIT) { CUR_VISIT.last = Date.now(); visitUpsert(CUR_VISIT); } });
+}
+function fmtDur(sec) {
+  if (sec === undefined || sec === null || isNaN(+sec)) return "—";
+  const s = Math.max(0, Math.round(+sec));
+  const h = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+  return (h ? arNum(h) + " س " : "") + arNum(mm) + " د " + arNum(ss) + " ث";
+}
+function fmtVDate(ms) { try { return new Date(ms).toLocaleDateString("ar-EG", { day: "2-digit", month: "2-digit", year: "numeric" }); } catch (e) { return "—"; } }
+function fmtVTime(ms) { try { return new Date(ms).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return "—"; } }
+function visitRowsAll() {
+  const map = {};
+  visitsLocal().forEach(function (v) { if (v && v.id) map[v.id] = v; });
+  (VISITS_SERVER || []).forEach(function (v) { if (v && v.id) map[v.id] = Object.assign({}, map[v.id] || {}, v); });
+  return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return (b.in || 0) - (a.in || 0); });
+}
+function visitsHtml() {
+  const rows = visitRowsAll();
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  const t0 = d0.getTime();
+  const todayRows = rows.filter(function (v) { return (v.in || 0) >= t0; });
+  const todaySec = todayRows.reduce(function (a, v) { return a + (+v.seconds || 0); }, 0);
+  const roleLab = { pupil: "تلميذ", supervisor: "مشرف", researcher: "الباحث" };
+  let html = '<div class="rq-sec"><div class="rq-h">سجل الدخول</div>' +
+    '<p class="small-note">كل دخول بيتسجل بوقته، والمدة محسوبة فعليا من لحظة الدخول لآخر لحظة على المنصة (نبضة كل ٣٠ ثانية لو الصفحة اتقفلت من غير خروج).</p>' +
+    '<div class="rq-actions"><button class="btn small" id="v-refresh">تحديث من الخادم</button></div>' +
+    '<div class="grid2" style="margin:10px 0">' +
+      '<div class="mini"><b>دخولات النهارده</b>' + arNum(todayRows.length) + '</div>' +
+      '<div class="mini"><b>وقت النهارده على المنصة</b>' + fmtDur(todaySec) + '</div>' +
+    '</div>';
+  if (!rows.length) {
+    html += '<div class="msg info">مفيش زيارات مسجلة لسه. أول ما تفتح المنصة أو يدخل تلميذ بكوده، هيتسجل هنا.</div></div>';
+    return html;
+  }
+  html += '<div>';
+  rows.slice(0, 200).forEach(function (v) {
+    let who = "—";
+    if (v.role === "pupil") { const p = rosterPupil(v.code); who = ((p && p.name) ? p.name + " · " : "") + (v.code || ""); }
+    else if (v.role === "supervisor") who = "";
+    else if (v.role === "researcher") who = "";
+    html += '<div style="border:1px solid #d7e8e2;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff">' +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">' +
+        '<b style="font-size:17px">' + (roleLab[v.role] || esc(v.role || "—")) + (who ? ' · ' + esc(who) : '') + '</b>' +
+        '<span style="font-size:16px;color:#0f766e;font-weight:700">' + (v.seconds ? fmtDur(v.seconds) : '<span class="small-note">مفتوح</span>') + '</span>' +
+      '</div>' +
+      '<div class="small-note" style="margin-top:4px" dir="ltr">' + fmtVDate(v.in) + ' · ' + fmtVTime(v.in) + ' → ' + (v.out ? fmtVTime(v.out) : '—') + '</div>' +
+    '</div>';
+  });
+  html += '</div>';
+  html += '<p class="small-note">زيارات الباحث بتتسجل على جهازه. زيارات التلاميذ والمشرفين بتظهر من أجهزتهم بعد نشر قواعد «visits» على Firebase.</p></div>';
+  return html;
+}
+function visitSync() {
+  return CLOUD.init()
+    .then(function () { return CLOUD.visitList(); })
+    .then(function (rows) { VISITS_SERVER = rows || []; if (RQ_AUTH && RQ.tab === "visits") openResearcher(); })
+    .catch(function () {});
+}
+
+/* ================= مزامنة ملفات التلاميذ من الخادم بدون حساب مدير ================= */
+let SYNC_AT = 0, SYNC_BUSY = false;
+function applyServerCards(rows) {
+  if (!rows || !rows.length) return 0;
+  const list = rosterList();
+  const all = loadAll();
+  let changed = 0;
+  rows.forEach(function (r) {
+    const code = String(r.code || "");
+    if (!code) return;
+    let touched = false;
+    const j = list.findIndex(function (x) { return String(x.code) === code; });
+    const st = r.style || "", fb = r.feedback || "", gr = r.group || "";
+    if (j >= 0) {
+      const row = list[j];
+      if (st && !row.style) { row.style = st; touched = true; }
+      if (fb && !row.feedback) { row.feedback = fb; touched = true; }
+      if (gr && !row.group) { row.group = gr; touched = true; }
+    }
+    const ses = all[code] || { code: code, tests: {} };
+    ses.tests = ses.tests || {};
+    let scored = false;
+    [["math", "pre", "mathPre"], ["math", "post", "mathPost"], ["tech", "pre", "techPre"], ["tech", "post", "techPost"]].forEach(function (p) {
+      const v = r[p[2]];
+      if (!v) return;
+      const parts = String(v).split("/");
+      const sc = +parts[0] || 0, tt = +parts[1] || 0;
+      if (!tt) return;
+      ses.tests[p[0]] = ses.tests[p[0]] || {};
+      if (!ses.tests[p[0]][p[1]]) {
+        ses.tests[p[0]][p[1]] = { score: sc, total: tt, at: r.doneAt || r.at || 0, ans: [] };
+        scored = true;
+      }
+    });
+    if (st && !ses.style) ses.style = st;
+    if (fb && !ses.feedback) ses.feedback = fb;
+    if (gr && !ses.group) ses.group = gr;
+    if ((r.doneAt || +r.lessons) && !ses.finished) { ses.finished = true; scored = true; }
+    if (touched || scored) { all[code] = ses; changed++; }
+  });
+  if (changed) {
+    try { store.set(RKEY, JSON.stringify(list)); } catch (e) {}
+    try { store.set(CFG.storageKey, JSON.stringify(all)); } catch (e) {}
+  }
+  return changed;
+}
+function syncFromServer(force) {
+  if (!CLOUD.enabled) { RQ.note = '<div class="msg info">الخادم مش مضبوط في النسخة دي.</div>'; openResearcher(); return; }
+  if (SYNC_BUSY) return;
+  if (!force && Date.now() - SYNC_AT < 90000) return;
+  const codes = rosterList().map(function (x) { return String(x.code); }).filter(Boolean);
+  if (!codes.length) return;
+  SYNC_BUSY = true; SYNC_AT = Date.now();
+  const btn = $("#p-sync");
+  if (btn) { btn.disabled = true; btn.textContent = "بيحدّث…"; }
+  CLOUD.init()
+    .then(function () { return CLOUD.pullPupilCards(codes); })
+    .then(function (rows) {
+      const n = applyServerCards(rows);
+      SYNC_BUSY = false;
+      try { publishSummary(); } catch (e) {}
+      RQ.note = n
+        ? '<div class="msg ok">اتحدّث ' + arNum(n) + ' تلميذ من الخادم: الأسلوب والمجموعة والدرجات.</div>'
+        : '<div class="msg info">مفيش جديد على الخادم. لو الأسلوب لسه «لم تحدد»، يبقى التلميذ ما فتحش المنصة بعد التحديث، أو سطر القواعد لسه مش منشور.</div>';
+      if (RQ_AUTH) openResearcher();
+    })
+    .catch(function () {
+      SYNC_BUSY = false;
+      RQ.note = '<div class="msg no">تعذر التحديث من الخادم. راجع النت.</div>';
+      if (RQ_AUTH) openResearcher();
+    });
+}
+
+/* بعد الثمانية أسئلة: نعرض كود النتيجة على طول، عشان المعلم يشوف المجموعة بدون حساب مدير */
+function handInHint() {
+  if (!S.style) return;
+  openModal('<h3>تمام، مجموعتك اتحددت</h3>' +
+    '<p class="small-note">خد كود نتيجتك وابعته لمعلمك على واتساب، وهو يستلمه في ثانية ويشوف أسلوبك ومجموعتك.</p>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      '<button class="btn" id="hh-go">خد كود نتيجتك</button>' +
+      '<button class="btn ghost" id="hh-later">بعدين</button>' +
+    '</div>');
+  const g = $("#hh-go");
+  if (g) g.onclick = () => { closeModal(); openHandIn(); };
+  const l = $("#hh-later");
+  if (l) l.onclick = () => closeModal();
+}
+
+/* صفحة المشرفين: كود ثابت واحد للمشرفين */
+function openSupervisorGate() {
+  openModal('<h3>صفحة المشرفين</h3>' +
+    '<p class="small-note">اكتب كود المشرفين اللي أخده من الباحث.</p>' +
+    '<div style="max-width:220px;margin:10px auto"><input type="text" id="sv-code" class="code-input" inputmode="numeric" maxlength="8" placeholder="••••••" dir="ltr" autocomplete="off"></div>' +
+    '<div id="sv-msg"></div>' +
+    '<div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="btn" id="sv-go">دخول</button></div>');
+  const go = () => {
+    const v = String(($("#sv-code").value || "")).replace(/\D/g, "");
+    if (v !== supervisorCode()) { $("#sv-msg").innerHTML = '<div class="msg no">الكود غير صحيح. راجع الباحث.</div>'; return; }
+    closeModal();
+    visitStart("supervisor", {});
+    renderSupervisors();
+  };
+  $("#sv-go").onclick = go;
+  $("#sv-code").onkeydown = (e) => { if (e.key === "Enter") go(); };
+  $("#sv-code").focus();
+}
+
+/* ================= الملخص المجمع للمشرفين (بدون أسماء ولا أكواد) ================= */
+let BOARD_SUMMARY = null;
+function pctTest(t) { return (t && t.total) ? Math.round(t.score * 1000 / t.total) / 10 : null; }
+function buildSummary() {
+  const rows = rosterRows();
+  const all = loadAll();
+  const G = { G1: [], G2: [], G3: [], G4: [] };
+  let started = 0, lessons = 0, posts = 0, placed = 0;
+  rows.forEach(function (r) {
+    const code = String(r.code);
+    const s = all[code] || {};
+    const t = s.tests || {};
+    const g = GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "";
+    const rec = {
+      mp: pctTest(t.math && t.math.pre), mq: pctTest(t.math && t.math.post),
+      tp: pctTest(t.tech && t.tech.pre), tq: pctTest(t.tech && t.tech.post),
+      fin: !!s.finished
+    };
+    const any = !!(r.style || rec.mp !== null || rec.tp !== null || rec.mq !== null || rec.tq !== null);
+    if (any) started++;
+    if (r.style) placed++;
+    if (rec.fin) lessons++;
+    if (rec.mq !== null && rec.tq !== null) posts++;
+    if (G[g]) G[g].push(rec);
+  });
+  const mean = function (arr, k) {
+    const v = arr.map(function (x) { return x[k]; }).filter(function (x) { return x !== null; });
+    if (!v.length) return null;
+    return Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length * 10) / 10;
+  };
+  const groups = ["G1", "G2", "G3", "G4"].map(function (gk) {
+    const arr = G[gk];
+    return { g: gk, n: arr.length,
+      mp: mean(arr, "mp"), mq: mean(arr, "mq"), tp: mean(arr, "tp"), tq: mean(arr, "tq"),
+      lessons: arr.filter(function (x) { return x.fin; }).length,
+      posts: arr.filter(function (x) { return x.mq !== null && x.tq !== null; }).length };
+  });
+  return { at: Date.now(), total: rows.length, started: started, placed: placed, lessons: lessons, posts: posts, groups: groups };
+}
+function publishSummary() {
+  try {
+    const s = buildSummary();
+    BOARD_SUMMARY = s;
+    CLOUD.summaryPut(JSON.stringify(s));
+  } catch (e) {}
+}
+function boardLoad() {
+  if (!CLOUD.enabled) return;
+  CLOUD.init()
+    .then(function () { return CLOUD.summaryGet(); })
+    .then(function (s) { if (s) { BOARD_SUMMARY = s; const box = $("#sv-res"); if (box) box.innerHTML = svResultsHtml(); } })
+    .catch(function () {});
+}
+function svResultsHtml() {
+  const s = BOARD_SUMMARY;
+  if (!s) {
+    return '<div class="sv-sec sv-pending"><h2><span class="n">٨</span> النتائج المجمعة</h2>' +
+      '<p>الأرقام المجمعة بتظهر هنا بعد ما يفتح الباحث منطقة الباحث على الخادم مرة واحدة. الملخص بيتبعت بدون أسماء وبدون أكواد.</p></div>';
+  }
+  const pc = function (v) { return (v === null || v === undefined) ? "—" : arNum(v) + "٪"; };
+  const rate = function (a, b) { return b ? arNum(Math.round(a * 100 / b)) + "٪" : "—"; };
+  let rows = "";
+  (s.groups || []).forEach(function (g) {
+    const i = GROUP_INFO[g.g] || {};
+    rows += '<div style="border:1px solid #d7e8e2;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff">' +
+      '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
+        '<b style="font-size:18px">' + esc(i.m || g.g) + ' — ' + esc((i.fb || "") + " + " + (i.style || "")) + '</b>' +
+        '<span style="font-size:22px;font-weight:700;color:#0f766e">' + arNum(g.n) + '</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:16px;color:#5c6f6b">' +
+        '<span>التنور: <b>' + pc(g.mp) + ' ← ' + pc(g.mq) + '</b></span>' +
+        '<span>الوعي: <b>' + pc(g.tp) + ' ← ' + pc(g.tq) + '</b></span>' +
+      '</div>' +
+      '<div style="margin-top:4px;font-size:15px;color:#5c6f6b">خلصوا الدروس: ' + arNum(g.lessons) + ' من ' + arNum(g.n) + ' · خلصوا البعدي: ' + arNum(g.posts) + ' من ' + arNum(g.n) + '</div>' +
+    '</div>';
+  });
+  return '<div class="sv-sec"><h2><span class="n">٨</span> النتائج المجمعة</h2>' +
+    '<div class="grid2" style="margin-bottom:10px">' +
+      '<div class="mini"><b>عدد التلاميذ</b>' + arNum(s.total || 0) + '</div>' +
+      '<div class="mini"><b>بدأوا فعلا</b>' + arNum(s.started || 0) + ' (' + rate(s.started || 0, s.total || 0) + ')</div>' +
+      '<div class="mini"><b>خلصوا الدروس</b>' + arNum(s.lessons || 0) + ' (' + rate(s.lessons || 0, s.total || 0) + ')</div>' +
+      '<div class="mini"><b>خلصوا الاختبارين البعديين</b>' + arNum(s.posts || 0) + ' (' + rate(s.posts || 0, s.total || 0) + ')</div>' +
+    '</div>' +
+    '<div>' + rows + '</div>' +
+    '<p class="sv-note">المتوسطات كنسبة مئوية من الدرجة الكاملة. أرقام مجمعة فقط، دون أسماء أو أكواد.</p></div>';
+}
+
 /* ================= التنقل والتشغيل ================= */
 const RENDERERS = {
   "03": renderWelcome, "04": renderMap, "05": renderContent1,
@@ -5944,6 +6468,7 @@ function goToStep(i) {
   if (fn) fn();
   try { injectMedia(STEPS[i]); } catch (e) {}
   updateProgress();
+  try { saveSession(); } catch (e) {}
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
 function goNext() { if (S.step === null) return; goToStep(S.step + 1); }
@@ -5967,6 +6492,7 @@ function bootApp() {
   } catch (e) { if (window.console) console.error("boot render", e); }
   try { bootBindings(); } catch (e) { if (window.console) console.error("boot bindings", e); }
   try { watchRenders(); setTimeout(() => applyEdits(document.body), 0); } catch (e) {}
+  try { visitBoot(); } catch (e) {}
   setTimeout(checkRendered, 1200);
 }
 function checkRendered() {
