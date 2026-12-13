@@ -733,6 +733,7 @@ a,.btn,.tool-btn,.stu-lesson,.stu-test,.stu-handin{transition:background var(--d
 .sq-head{display:flex; align-items:center; gap:12px; margin-bottom:4px}
 .sq-head__txt h2{margin:0 0 4px}
 .sq-head__txt .lead{margin:0}
+.sq-head__txt .sq-note{margin:4px 0 0; font-size:12.5px; color:#5b6b66; line-height:1.5}
 .sq-mascot{flex:0 0 auto; width:64px; height:64px; display:grid; place-items:center}
 .sq-mascot svg{width:60px; height:60px}
 @media (max-width:520px){ .sq-head{gap:8px} .sq-mascot{width:52px; height:52px} .sq-mascot svg{width:50px; height:50px} }
@@ -774,6 +775,8 @@ a,.btn,.tool-btn,.stu-lesson,.stu-test,.stu-handin{transition:background var(--d
 .cloud-pill--online{background:#0f766e}
 .cloud-toast{position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-160%);z-index:9500;max-width:min(520px,92vw);background:#b3261e;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;line-height:1.6;transition:transform .25s;box-shadow:0 10px 30px rgba(0,0,0,.2);font-family:inherit}
 .cloud-toast.on{transform:translateX(-50%) translateY(0)}
+.cloud-toast--info{background:#0f766e;color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:0 8px 24px rgba(15,118,110,.28)}
+.cloud-toast--info::before{content:"\24D8";display:inline-block;margin-inline-end:8px;font-weight:700;font-size:15px;opacity:.95}
 
 /* إدارة التلميذ: بحث، حالة الإخفاء، أزرار الإدارة */
 .rq-search{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
@@ -847,6 +850,15 @@ table.rq-tbl .rq-off{display:inline-block;margin-inline-start:6px;font-size:11px
 .rv-ok{border-color:#0f766e}.rv-no{border-color:#d99a2b;background:#fffaf0}
 .rv-q{display:flex;gap:8px;font-weight:700;margin-bottom:4px}.rv-q i{font-style:normal;color:#0f766e}
 .rv-a{font-size:15px;color:#334155;margin:2px 0 6px}
+</style>
+<style id="bg-final">.cv-motif,.cv-circle,.cv-circle2,.cv-halo,.cv-grid,.ry-circle,.ry-halo,.ry-grid,.sv-grid-bg{display:none !important;}
+
+body,body.is-home{background:#f4faf8 !important; background-image:none !important;}
+.cv{background:#eef7f3 !important;}
+.cv-btn{background:#0f766e !important; box-shadow:0 8px 18px rgba(15,70,64,.18) !important;}
+.stu-hero--kid{background:#0f766e !important; background-image:none !important;}
+.card{box-shadow:0 6px 16px rgba(15,70,64,.06) !important; border:1px solid #e3eee9 !important;}
+.ry-card--student{background:#0f766e !important;}
 </style>
 </head>
 <body>
@@ -1138,7 +1150,7 @@ const CLOUD = (function () {
         /* نعرض سبب آخر فشل (المسار والرسالة فقط، من غير مفاتيح) عشان نعرف نشخّص من الموبايل */
         try {
           const lf = api.lastFail(); const path = String(lf.url || "").split("/documents/")[1] || String(lf.url || "").split("?")[0].split("/").slice(-1)[0];
-          if (st.status === "error" && lf.msg) api.warn("آخر خطأ: " + String(path || "").split("?")[0].slice(0, 60) + " — " + String(lf.msg).slice(0, 120));
+          if (st.status === "error" && lf.msg) api.warn("آخر خطأ: " + String(path || "").split("?")[0].slice(0, 60) + " — " + String(lf.msg).slice(0, 120), true);
         } catch (e) {}
         api.retry();
       };
@@ -1396,7 +1408,15 @@ const CLOUD = (function () {
                 return false;
               }
               return write(payload);
-            }).catch(function () { st.lastErr = m; netFail(); return false; });
+            }).catch(function () {
+              /* المستند موجود ومش مسموح لنا نقراه (اتفتح قبل كده من جهاز تاني):
+                 نكمل شغل محليًا، ونرفع النتائج وملف التلميذ، من غير ما نعلن انقطاع الاتصال. */
+              st.blocked[code] = true;
+              delete st.dirty[code];
+              try { api.pushResults(payload); } catch (e2) {}
+              api.warn("الكود ده اتفتح قبل كده على جهاز تاني. إجاباتك محفوظة هنا، ودرجاتك بتتسجل وتظهر للمعلم.");
+              return false;
+            });
           }
           if (e.status === 400 || /precondition/i.test(m)) {
             st.blocked[code] = true;
@@ -1502,21 +1522,42 @@ const CLOUD = (function () {
     },
     /* إنشاء ملف تلميذ جديد على الخادم من غير حساب مدير (بسطر القواعد المخصص للإنشاء) */
     createPupilCard: function (row) {
-      if (!on || !st.token || !row || !row.code) return Promise.resolve("off");
-      const f = { code: String(row.code), name: String(row.name || ""),
-        grade: (row.grade === 5 || row.grade === 6) ? row.grade : null,
-        cls: String(row.cls || ""), feedback: String(row.feedback || ""),
-        style: "", group: "", active: true, updatedAt: Date.now() };
-      const body = { fields: {} };
-      Object.keys(f).forEach(function (k) { body.fields[k] = enc(f[k]); });
-      const u = ROOT + "/pupils?documentId=" + encodeURIComponent(String(row.code));
-      return fetch(u, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + st.token }, body: JSON.stringify(body) })
-        .then(function (r) {
-          if (r.ok) return "ok";
-          if (r.status === 409) return "exists";
-          if (r.status === 403) return "denied";
-          return "err";
-        }, function () { return "off"; });
+      /* ملف التلميذ على الخادم بيتبعت بالحقول المسموحة بس:
+         code, name, grade, cls, feedback, style, group, active, updatedAt.
+         الحقول الفاضية بتتشال خالص بدل ما تتبعت فاضية، ولو القاعدة رفضت
+         الحقول الزيادة بنعيد بأقل مجموعة مطلوبة (code, name, active, updatedAt). */
+      if (!on || !row || !row.code) return Promise.resolve("off");
+      const code = String(row.code);
+      const nm = String(row.name || "").trim().slice(0, 60);
+      if (!nm) return Promise.resolve("err");
+      const stamp = Date.now();
+      const full = { code: code, name: nm, active: true, updatedAt: stamp };
+      if (row.grade === 5 || row.grade === 6) full.grade = row.grade;
+      const cls = String(row.cls || "").trim(); if (cls) full.cls = cls.slice(0, 40);
+      const fb = String(row.feedback || "").trim(); if (fb) full.feedback = fb;
+      const stl = String(row.style || "").trim(); if (stl) full.style = stl;
+      const grp = String(row.group || "").trim(); if (grp) full.group = grp;
+      const minimal = { code: code, name: nm, active: true, updatedAt: stamp };
+      const post = function (f) {
+        const body = { fields: {} };
+        Object.keys(f).forEach(function (k) { body.fields[k] = enc(f[k]); });
+        const u = ROOT + "/pupils?documentId=" + encodeURIComponent(code);
+        return fetch(u, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + st.token }, body: JSON.stringify(body) })
+          .then(function (r) {
+            if (r.ok) return "ok";
+            if (r.status === 409) return "exists";
+            if (r.status === 403) return "denied";
+            return "err";
+          }, function () { return "off"; });
+      };
+      const ready = st.token ? Promise.resolve(true) : signIn().then(function () { return !!st.token; }, function () { return false; });
+      return ready.then(function (ok) {
+        if (!ok) return "off";
+        return post(full).then(function (res) {
+          if (res !== "denied") return res;
+          return post(minimal);
+        });
+      });
     },
     summaryPut: function (json) {
       if (!on || !st.token || !json) return Promise.resolve(false);
@@ -1534,12 +1575,13 @@ const CLOUD = (function () {
           try { return JSON.parse(d.fields.json.stringValue); } catch (e) { return null; }
         });
     },
-    warn: function (txt) {
+    warn: function (txt, isError) {
       const el = document.getElementById("cloud-toast");
       if (!el) return;
       el.textContent = txt;
-      el.classList.add("on");
-      setTimeout(function () { el.classList.remove("on"); }, 9000);
+      el.className = "cloud-toast on" + (isError ? "" : " cloud-toast--info");
+      clearTimeout(el._t);
+      el._t = setTimeout(function () { el.classList.remove("on"); }, isError ? 9000 : 7000);
     }
   };
   try {
@@ -1614,7 +1656,7 @@ const S = {
   code: null, pupil: null, style: null, feedback: null, group: null,
   step: 0, screenIn: Date.now(), screens: {}, verify: [], practice: [],
   tools: { calc: 0, note: 0, safe: 0, help: 0 }, note: "", helpLog: [],
-  startedAt: null, endedAt: null, finished: false, vidSeen: {}, welcomeDone: false
+  startedAt: null, endedAt: null, finished: false, vidSeen: {}, welcomeDone: false, draft: {}, openTest: null
 };
 const STEPS = ["03", "04", "05", "06", "07", "08", "09", "10"];
 
@@ -1634,10 +1676,8 @@ function m(html) { return '<span class="math">' + html + '</span>'; }
 
 /* ================= التخزين المحلي ================= */
 function loadAll() { try { return JSON.parse(store.get(CFG.storageKey) || "{}"); } catch (e) { return {}; } }
-function saveSession() {
-  if (!S.code) return;
-  const all = loadAll();
-  all[S.code] = {
+function sessionSnapshot() {
+  return {
     code: S.code, name: (S.pupil && S.pupil.name) || "", grade: CFG.grade,
     style: S.style, feedback: S.feedback, group: S.group,
     startedAt: S.startedAt, endedAt: S.endedAt, screens: S.screens,
@@ -1645,10 +1685,26 @@ function saveSession() {
     helpLog: S.helpLog || [], finished: S.finished, tests: S.tests || {}, vidSeen: S.vidSeen || {},
     step: (typeof S.step === "number" ? S.step : null), welcomeDone: !!S.welcomeDone,
     placing: (typeof S.placing === "number" ? S.placing : null),
-    sqa: (Array.isArray(styleAnswers) && styleAnswers.length === 8 ? styleAnswers.slice() : null)
+    sqa: (Array.isArray(styleAnswers) && styleAnswers.length === 8 ? styleAnswers.slice() : null),
+    sqt: { style: tieAnswers.style || null, feedback: tieAnswers.feedback || null },
+    sqp: tiePlan.slice(),
+    draft: S.draft || {},
+    openTest: S.openTest || null
   };
+}
+function saveSession() {
+  if (!S.code) return;
+  const all = loadAll();
+  all[S.code] = sessionSnapshot();
   try { store.set(CFG.storageKey, JSON.stringify(all)); } catch (e) {}
   if (CLOUD.enabled) { try { CLOUD.pushSession(all[S.code]); } catch (e) {} }
+}
+/* حفظ محلي سريع: بيتنادى مع كل إجابة في الاختبار من غير ما يبعت حاجة للخادم */
+function saveSessionLocal() {
+  if (!S.code) return;
+  const all = loadAll();
+  all[S.code] = sessionSnapshot();
+  try { store.set(CFG.storageKey, JSON.stringify(all)); } catch (e) {}
 }
 
 /* ================= الصوت ================= */
@@ -2761,6 +2817,8 @@ function restoreFromSession(prev) {
   if (!prev) return false;
   try {
     if (prev.tests && typeof prev.tests === "object") S.tests = prev.tests;
+    if (prev.draft && typeof prev.draft === "object") S.draft = prev.draft;
+    if (prev.openTest && prev.openTest.k) S.openTest = prev.openTest;
     if (prev.screens) S.screens = prev.screens;
     if (Array.isArray(prev.verify)) S.verify = prev.verify;
     if (Array.isArray(prev.practice)) S.practice = prev.practice;
@@ -2773,7 +2831,14 @@ function restoreFromSession(prev) {
     if (prev.finished) S.finished = true;
     if (prev.welcomeDone) S.welcomeDone = true;
     if (typeof prev.placing === "number") S.placing = prev.placing;
-    if (Array.isArray(prev.sqa) && prev.sqa.length === 8) styleAnswers = prev.sqa.slice();
+    if (Array.isArray(prev.sqa) && prev.sqa.length === 8) {
+      /* إجابات النسخة القديمة (ثمانية أسئلة أسلوب كلها) ما تنفعش مع الأسئلة الجديدة، فبنبدأ الأسئلة من الأول */
+      const old = prev.sqa.every((x) => x === "سمعي" || x === "بصري");
+      styleAnswers = old ? [null, null, null, null, null, null, null, null] : prev.sqa.slice();
+      if (old) { prev.sqa = null; }
+    }
+    if (prev.sqt && typeof prev.sqt === "object") tieAnswers = { style: prev.sqt.style || null, feedback: prev.sqt.feedback || null };
+    if (Array.isArray(prev.sqp)) tiePlan = prev.sqp.slice();
     if (prev.grade === 5 || prev.grade === 6) setGrade(prev.grade);
     return true;
   } catch (e) { return false; }
@@ -2825,6 +2890,7 @@ function renderLogin() {
     S.group = GROUP_NAMES[(S.style || "") + "|" + (S.feedback || "")] || (prev && prev.group) || null;
     if (pupil.grade) setGrade(pupil.grade);
     qIndex = 0; styleAnswers = [null, null, null, null, null, null, null, null];
+    tiePlan = []; tiePos = 0; tieAnswers = { style: null, feedback: null };
     S.helpLog = [];
     const resumed = restoreFromSession(prev);
     S.startedAt = S.startedAt || Date.now();
@@ -2838,11 +2904,24 @@ function renderLogin() {
     if (resumed) {
       if (S.finished) { renderStudentHome(); return; }
       if (!S.style && typeof S.placing === "number") {
+        if (S.placing >= PLACE_QS.length) {
+          if (!tiePlan.length) tiePlan = tieDims();
+          if (!tiePlan.length) { qIndex = PLACE_QS.length - 1; renderStyleQ(); return; }
+          tiePos = Math.max(0, Math.min(tiePlan.length - 1, S.placing - PLACE_QS.length));
+          qIndex = PLACE_QS.length - 1;
+          renderTieQ();
+          return;
+        }
         qIndex = Math.max(0, Math.min(PLACE_QS.length - 1, S.placing));
         renderStyleQ();
         return;
       }
       if (S.style) {
+        /* اختبار مفتوح ما اتسلمش: نرجّعه لنفس الاختبار بإجاباته اللي اختارها قبل ما يقفل */
+        if (S.openTest && S.openTest.k && !(S.tests && S.tests[S.openTest.k] && S.tests[S.openTest.k][S.openTest.phase])) {
+          startTestCore(S.openTest.k, S.openTest.phase);
+          return;
+        }
         if (typeof prev.step === "number" && prev.step >= 0 && prev.step < STEPS.length) { goToStep(prev.step); return; }
         renderStudentHome();
         return;
@@ -2881,7 +2960,7 @@ function renderGradeStep() {
       if (!S.style) { S.practice = []; S.verify = []; S.screens = {}; S.finished = false; }
       saveSession();
       if (S.style) { renderStudentHome(); }
-      else { qIndex = 0; styleAnswers = [null, null, null, null, null, null, null, null]; renderStyleQ(); }
+      else { qIndex = 0; styleAnswers = [null, null, null, null, null, null, null, null]; tiePlan = []; tiePos = 0; tieAnswers = { style: null, feedback: null }; renderStyleQ(); }
     };
   });
 }
@@ -3254,15 +3333,42 @@ function renderWelcome() {
 
 /* ================= 03ب أسئلة أسلوب التعلم ================= */
 const PLACE_QS = [
-  { q: "لما المعلم يشرح درس جديد، أفهم أحسن لما:", a: "أسمع شرحه", b: "أشوف رسم أو صورة على السبورة" },
-  { q: "لما أحفظ جدول الضرب، أحب:", a: "أرده بصوت عالي", b: "أشوفه مكتوب ومرسوم قدامي" },
-  { q: "لما حد يقولي طريق مكان جديد، أفهمه أحسن لو:", a: "قالهولي بالكلام", b: "رسملي خريطة" },
-  { q: "في حل مسألة، أفضل:", a: "حد يقرأها لي بصوت عالي", b: "أقرأها وأشوف الأشكال بنفسي" },
-  { q: "أتذكر المعلومة أكثر لما:", a: "أسمعها في حكاية أو أغنية", b: "أشوفها في فيديو أو ألوان" },
-  { q: "لما أتعلم كلمة جديدة، أحب:", a: "أسمع نطقها", b: "أشوف شكلها مكتوبة ومصورة" },
-  { q: "وقت المذاكرة أحب:", a: "أتناقش وأتكلم مع زميلي", b: "أكتب وألون وأعمل خرائط ذهنية" },
-  { q: "لما أحل تمرين، أرتاح أكثر لو:", a: "حد يشرحلي الخطوات بصوته", b: "أشوف الخطوات مرسومة خطوة خطوة" }
+  /* أربعة أسئلة تحدد أسلوب التعلم: اثنان سمعي أولا واثنان بصري أولا */
+  { dim: "style", q: "لما المعلم يشرح درس جديد، أفهم أحسن لما:", opts: [
+    { v: "سمعي", ic: "audio", t: "أسمع شرحه بصوته" },
+    { v: "بصري", ic: "visual", t: "أشوف رسم أو صورة على السبورة" }] },
+  { dim: "style", q: "لما أحفظ جدول الضرب، أحب:", opts: [
+    { v: "بصري", ic: "visual", t: "أشوفه مكتوب ومرسوم قدامي" },
+    { v: "سمعي", ic: "audio", t: "أرده بصوت عالي" }] },
+  { dim: "style", q: "في حل مسألة، أفضل:", opts: [
+    { v: "سمعي", ic: "audio", t: "حد يقرأها لي بصوت عالي" },
+    { v: "بصري", ic: "visual", t: "أقرأها وأشوف الأشكال بنفسي" }] },
+  { dim: "style", q: "وقت المذاكرة أحب:", opts: [
+    { v: "بصري", ic: "visual", t: "أكتب وألون وأعمل خرائط ذهنية" },
+    { v: "سمعي", ic: "audio", t: "أتناقش وأتكلم مع زميلي" }] },
+  /* أربعة أسئلة تحدد توقيت التغذية الراجعة: اثنان فوري أولا واثنان مؤجل أولا */
+  { dim: "feedback", q: "لما أحل تمرين وأنا مش متأكد من إجابتي، أحب:", opts: [
+    { v: "فوري", ic: "now", t: "أعرف على طول صح ولا غلط" },
+    { v: "مؤجل", ic: "later", t: "أكمّل باقي التمارين وأعرف النتيجة في الآخر" }] },
+  { dim: "feedback", q: "لما أغلط في مسألة، أفضل:", opts: [
+    { v: "مؤجل", ic: "later", t: "أخلّص الشغل كله وأشوف الأخطاء بعدين مع المعلم" },
+    { v: "فوري", ic: "now", t: "الغلط يبان لي في نفس اللحظة وأحاول تاني" }] },
+  { dim: "feedback", q: "في اللعبة أو التمرين على الكمبيوتر، أحب:", opts: [
+    { v: "فوري", ic: "now", t: "النتيجة تظهر بعد كل سؤال" },
+    { v: "مؤجل", ic: "later", t: "النتيجة تظهر في آخر اللعبة" }] },
+  { dim: "feedback", q: "لما أذاكر مع حد، أفضل:", opts: [
+    { v: "مؤجل", ic: "later", t: "أذاكر الأول وأراجع كل حاجة في الآخر" },
+    { v: "فوري", ic: "now", t: "يصحح لي أول بأول" }] }
 ];
+/* سؤالان حاسمان، بيظهروا بس لو بعد اتساوى ٢/٢، وبنفس شكل باقي الأسئلة بالظبط */
+const TIE_QS = {
+  style: { dim: "style", q: "لو معاك درس جديد ومش عارف تبدأ منين، تبدأ إزاي؟", opts: [
+    { v: "سمعي", ic: "audio", t: "أسمع شرح حد شاطر فيه الأول" },
+    { v: "بصري", ic: "visual", t: "أبص على الصور والرسومات اللي فيه" }] },
+  feedback: { dim: "feedback", q: "لو هتاخد تمرين فيه عشر أسئلة، تحب تعرف نتيجتك إمتى؟", opts: [
+    { v: "فوري", ic: "now", t: "بعد كل سؤال أعرف صح ولا غلط" },
+    { v: "مؤجل", ic: "later", t: "في الآخر مرة واحدة" }] }
+};
 
 
 
@@ -3309,40 +3415,41 @@ function sqScene(i) {
   }
   if (i === 4) {
     return head +
-      '<rect x="74" y="18" width="112" height="76" rx="10" fill="#fff" stroke="#0f766e" stroke-width="3"/>' +
-      '<circle cx="130" cy="56" r="19" fill="#fdf3e0" stroke="#d99a2b" stroke-width="3"/>' +
-      '<path d="M124 47l15 9-15 9z" fill="#d99a2b"/>' +
-      '<circle cx="234" cy="76" r="9" fill="#2e8f52"/><path d="M243 76V38l16-6v38" fill="none" stroke="#2e8f52" stroke-width="3.4" stroke-linecap="round"/>' +
-      '<circle cx="250" cy="70" r="9" fill="#2e8f52"/>' +
+      '<rect x="40" y="20" width="118" height="76" rx="10" fill="#fff" stroke="#0f766e" stroke-width="3"/>' +
+      '<text x="99" y="74" text-anchor="middle" font-size="38" font-weight="700" fill="#cfe3dc">؟</text>' +
+      '<circle cx="192" cy="48" r="23" fill="#e9f5f1" stroke="#2e8f52" stroke-width="3"/>' +
+      '<path d="M181 49l8 8 14-17" fill="none" stroke="#2e8f52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M228 30l6-10M236 48h12M228 66l6 10" fill="none" stroke="#d99a2b" stroke-width="3.4" stroke-linecap="round"/>' +
       '</svg>';
   }
   if (i === 5) {
-    const tile = (x, t, c) => '<rect x="' + x + '" y="34" width="46" height="46" rx="10" fill="' + c + '" stroke="none"/>' +
-      '<text x="' + (x + 23) + '" y="66" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">' + t + '</text>';
     return head +
-      '<rect x="18" y="26" width="284" height="62" rx="14" fill="#fff" stroke="#e3ede9" stroke-width="2"/>' +
-      tile(38, 'ك', '#0f766e') + tile(94, 'ت', '#d99a2b') + tile(150, 'ا', '#2e8f52') + tile(206, 'ب', '#0f766e') +
-      '<circle cx="278" cy="58" r="9" fill="none" stroke="#d99a2b" stroke-width="3"/><path d="M285 65l8 8" stroke="#d99a2b" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="34" y="26" width="96" height="76" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2.8"/>' +
+      '<rect x="48" y="16" width="96" height="76" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2.8"/>' +
+      '<path d="M64 42h60M64 56h44M64 70h52" stroke="#cfe3dc" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle cx="200" cy="66" r="26" fill="#fff" stroke="#0f766e" stroke-width="3"/>' +
+      '<path d="M200 50v16l11 8" fill="none" stroke="#d99a2b" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<circle cx="266" cy="36" r="10" fill="#d99a2b" opacity=".55"/>' +
       '</svg>';
   }
   if (i === 6) {
     return head +
-      '<rect x="26" y="26" width="120" height="70" rx="8" fill="#fff" stroke="#0f766e" stroke-width="3"/>' +
-      '<path d="M42 46h86M42 60h66M42 74h74" stroke="#cfe3dc" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="M150 96l24-16v16z" fill="#d99a2b"/>' +
-      '<rect x="196" y="20" width="52" height="34" rx="10" fill="#e9f5f1" stroke="#0f766e" stroke-width="2.6"/>' +
-      '<path d="M210 84c0-9 6-15 14-15s14 6 14 15z" fill="#2e8f52"/><circle cx="224" cy="60" r="9" fill="#2e8f52"/>' +
-      '<rect x="252" y="52" width="48" height="30" rx="9" fill="#fdf3e0" stroke="#d99a2b" stroke-width="2.6"/>' +
+      '<rect x="42" y="18" width="152" height="84" rx="10" fill="#fff" stroke="#0f766e" stroke-width="3"/>' +
+      '<rect x="58" y="34" width="56" height="26" rx="6" fill="#e9f5f1" stroke="#0f766e" stroke-width="2"/>' +
+      '<rect x="58" y="66" width="56" height="26" rx="6" fill="#fdf3e0" stroke="#d99a2b" stroke-width="2"/>' +
+      '<path d="M132 44h48M132 60h32M132 76h40" stroke="#cfe3dc" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M238 34l7 14 16 2-12 11 3 15-14-8-14 8 3-15-12-11 16-2z" fill="#d99a2b"/>' +
       '</svg>';
   }
   return head +
-    '<rect x="40" y="82" width="70" height="22" rx="6" fill="#fff" stroke="#0f766e" stroke-width="2.6"/>' +
-    '<rect x="110" y="58" width="70" height="46" rx="6" fill="#fff" stroke="#0f766e" stroke-width="2.6"/>' +
-    '<rect x="180" y="34" width="70" height="70" rx="6" fill="#fff" stroke="#0f766e" stroke-width="2.6"/>' +
-    '<text x="75" y="99" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">١</text>' +
-    '<text x="145" y="89" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">٢</text>' +
-    '<text x="215" y="79" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">٣</text>' +
-    '<path d="M262 96l22-22" stroke="#d99a2b" stroke-width="3.4" stroke-linecap="round"/><path d="M284 74h-12M284 74v12" stroke="#d99a2b" stroke-width="3.4" stroke-linecap="round"/>' +
+    '<circle cx="74" cy="40" r="14" fill="#0f766e"/><path d="M50 96c0-13 10-24 24-24s24 11 24 24z" fill="#0f766e"/>' +
+    '<circle cx="130" cy="46" r="12" fill="#2e8f52"/><path d="M110 96c0-11 9-20 20-20s20 9 20 20z" fill="#2e8f52"/>' +
+    '<rect x="196" y="18" width="96" height="84" rx="9" fill="#fff" stroke="#0f766e" stroke-width="3"/>' +
+    '<path d="M212 38l6 6 10-12" fill="none" stroke="#2e8f52" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M238 40h38" stroke="#cfe3dc" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M212 62l6 6 10-12" fill="none" stroke="#2e8f52" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M238 64h38" stroke="#cfe3dc" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M238 86h26" stroke="#e3ede9" stroke-width="4" stroke-linecap="round"/>' +
     '</svg>';
 }
 function sqIcon(kind) {
@@ -3353,16 +3460,28 @@ function sqIcon(kind) {
       '<path d="M36 11a19 19 0 0 1 0 26" fill="none" stroke="#d99a2b" stroke-width="3.2" stroke-linecap="round"/>' +
       '</svg>';
   }
+  if (kind === "now") {
+    return '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+      '<circle cx="24" cy="24" r="18" fill="#e9f5f1" stroke="#2e8f52" stroke-width="3"/>' +
+      '<path d="M15 24l7 7 11-14" fill="none" stroke="#2e8f52" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+  }
+  if (kind === "later") {
+    return '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+      '<circle cx="24" cy="24" r="18" fill="#fff" stroke="#0f766e" stroke-width="3"/>' +
+      '<path d="M24 12v12l8 6" fill="none" stroke="#d99a2b" stroke-width="3.6" stroke-linecap="round"/>' +
+      '</svg>';
+  }
   return '<svg viewBox="0 0 48 48" aria-hidden="true">' +
     '<rect x="5" y="10" width="38" height="28" rx="5" fill="#fff" stroke="#0f766e" stroke-width="3"/>' +
     '<circle cx="16" cy="19" r="3.6" fill="#d99a2b"/>' +
     '<path d="M8 34l10-10 7 7 5-5 9 8" fill="none" stroke="#2e8f52" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
     '</svg>';
 }
-function sqDots() {
+function sqDots(total, cur, filled) {
   let h = '<div class="sq-dots">';
-  for (let i = 0; i < PLACE_QS.length; i++) {
-    const cls = i === qIndex ? "cur" : (styleAnswers[i] ? "on" : "");
+  for (let i = 0; i < total; i++) {
+    const cls = i === cur ? "cur" : (filled && filled[i] ? "on" : "");
     h += '<span class="sq-dot ' + cls + '"></span>';
   }
   return h + '</div>';
@@ -3376,15 +3495,17 @@ function renderStyleQ() {
   const last = qIndex === total - 1;
   const html = '<div class="card style-card">' +
     '<div class="sq-head"><span class="sq-mascot">' + mascot("cheer", "sm") + '</span>' +
-    '<div class="sq-head__txt"><h2>لنتعرف على طريقتك المفضلة في التعلم</h2>' +
-    '<p class="lead">السؤال ' + arNum(qIndex + 1) + ' من ' + arNum(total) + ' - اختر اللي يشبهك أكتر</p></div></div>' +
-    sqDots() +
+    '<div class="sq-head__txt"><h2>لنتعرف عليك أكتر</h2>' +
+    '<p class="lead">السؤال ' + arNum(qIndex + 1) + ' من ' + arNum(total) + ' - اختر اللي يشبهك أكتر</p>' +
+    '<p class="sq-note">ده مش اختبار درجات، مفيش إجابة صح وإجابة غلط.</p></div></div>' +
+    sqDots(PLACE_QS.length, qIndex, styleAnswers) +
     '<div class="sq-scene">' + sqScene(qIndex) + '</div>' +
     '<div class="place-q"><b>' + item.q + '</b><div class="sq-opts">' +
-    '<button class="sq-opt' + (styleAnswers[qIndex] === "سمعي" ? " sel" : "") + '" data-v="سمعي">' +
-    '<span class="sq-ic">' + sqIcon("audio") + '</span><span class="k">أ</span><span class="t">' + item.a + '</span></button>' +
-    '<button class="sq-opt' + (styleAnswers[qIndex] === "بصري" ? " sel" : "") + '" data-v="بصري">' +
-    '<span class="sq-ic">' + sqIcon("visual") + '</span><span class="k">ب</span><span class="t">' + item.b + '</span></button>' +
+    item.opts.map(function (o, k) {
+      return '<button class="sq-opt' + (styleAnswers[qIndex] === o.v ? " sel" : "") + '" data-v="' + esc(o.v) + '">' +
+        '<span class="sq-ic">' + sqIcon(o.ic) + '</span><span class="k">' + (k === 0 ? "أ" : "ب") + '</span>' +
+        '<span class="t">' + o.t + '</span></button>';
+    }).join('') +
     '</div></div></div>';
   setStage(html);
   setNav({
@@ -3394,7 +3515,7 @@ function renderStyleQ() {
     nextDisabled: !styleAnswers[qIndex],
     onNext: () => {
       if (!styleAnswers[qIndex]) return;
-      if (last) { applyStyle(); S.placing = null; saveSession(); renderStudentHome(); setTimeout(() => handInHint(), 450); }
+      if (last) { startTieOrFinish(); }
       else { qIndex++; S.placing = qIndex; saveSession(); renderStyleQ(); }
     },
     onPrev: () => { if (qIndex > 0) { qIndex--; S.placing = qIndex; saveSession(); renderStyleQ(); } else goPrev(); }
@@ -3409,11 +3530,112 @@ function renderStyleQ() {
   });
 }
 
+/* كل بعد من البعدين بيتحسب لوحده بالغلبة: مين كسب أكتر من نص أسئلته.
+   ولو التعادل ٢/٢، بيظهر سؤال حاسم للبعد ده، وإجابته هي اللي تحسم. */
+let tiePlan = [];
+let tiePos = 0;
+let tieAnswers = { style: null, feedback: null };
+
+function dimCount(dim, first, second) {
+  const idx = [];
+  PLACE_QS.forEach(function (it, i) { if (it.dim === dim) idx.push(i); });
+  let c1 = 0, c2 = 0;
+  idx.forEach(function (i) { if (styleAnswers[i] === first) c1++; else if (styleAnswers[i] === second) c2++; });
+  return { first: c1, second: c2, total: idx.length };
+}
+function dimIsTied(dim, first, second) {
+  const c = dimCount(dim, first, second);
+  return !(c.first > c.total / 2) && !(c.second > c.total / 2);
+}
+function tieDims() {
+  const out = [];
+  if (dimIsTied("style", "سمعي", "بصري")) out.push("style");
+  if (dimIsTied("feedback", "فوري", "مؤجل")) out.push("feedback");
+  return out;
+}
+function resolveDim(dim, first, second) {
+  if (!dimIsTied(dim, first, second)) {
+    const c = dimCount(dim, first, second);
+    return c.first > c.second ? first : second;
+  }
+  return tieAnswers[dim] || null;
+}
+function startTieOrFinish() {
+  tiePlan = tieDims();
+  tiePos = 0;
+  if (!tiePlan.length) { finishPlacement(); return; }
+  S.placing = PLACE_QS.length;
+  saveSession();
+  renderTieQ();
+}
+function finishPlacement() {
+  applyStyle();
+  if (S.style) {
+    S.placing = null;
+    saveSession();
+    renderStudentHome();
+    setTimeout(() => handInHint(), 450);
+  }
+}
+function renderTieQ() {
+  markScreenStart("03ب");
+  if (!tiePlan.length) tiePlan = tieDims();
+  if (tiePos < 0) tiePos = 0;
+  if (tiePos >= tiePlan.length) { finishPlacement(); return; }
+  const dim = tiePlan[tiePos];
+  const item = TIE_QS[dim];
+  const total = PLACE_QS.length + tiePlan.length;
+  const num = PLACE_QS.length + tiePos + 1;
+  const cur = PLACE_QS.length + tiePos;
+  const filled = styleAnswers.concat(tiePlan.map(function (d) { return tieAnswers[d]; }));
+  const html = '<div class="card style-card">' +
+    '<div class="sq-head"><span class="sq-mascot">' + mascot("cheer", "sm") + '</span>' +
+    '<div class="sq-head__txt"><h2>لنتعرف عليك أكتر</h2>' +
+    '<p class="lead">السؤال ' + arNum(num) + ' من ' + arNum(total) + ' - اختر اللي يشبهك أكتر</p>' +
+    '<p class="sq-note">ده مش اختبار درجات، مفيش إجابة صح وإجابة غلط.</p></div></div>' +
+    sqDots(total, cur, filled) +
+    '<div class="sq-scene">' + sqScene(dim === "style" ? 2 : 6) + '</div>' +
+    '<div class="place-q"><b>' + item.q + '</b><div class="sq-opts">' +
+    item.opts.map(function (o, k) {
+      return '<button class="sq-opt' + (tieAnswers[dim] === o.v ? " sel" : "") + '" data-v="' + esc(o.v) + '">' +
+        '<span class="sq-ic">' + sqIcon(o.ic) + '</span><span class="k">' + (k === 0 ? "أ" : "ب") + '</span>' +
+        '<span class="t">' + o.t + '</span></button>';
+    }).join('') +
+    '</div></div></div>';
+  setStage(html);
+  setNav({
+    prev: true,
+    mid: "السؤال " + arNum(num) + " من " + arNum(total),
+    nextLabel: (tiePos === tiePlan.length - 1) ? "حفظ والبدء" : "التالي",
+    nextDisabled: !tieAnswers[dim],
+    onNext: () => {
+      if (!tieAnswers[dim]) return;
+      tiePos++;
+      if (tiePos >= tiePlan.length) { finishPlacement(); return; }
+      S.placing = PLACE_QS.length + tiePos;
+      saveSession();
+      renderTieQ();
+    },
+    onPrev: () => {
+      if (tiePos > 0) { tiePos--; S.placing = PLACE_QS.length + tiePos; saveSession(); renderTieQ(); }
+      else { qIndex = PLACE_QS.length - 1; S.placing = qIndex; saveSession(); renderStyleQ(); }
+    }
+  });
+  $$(".sq-opt").forEach((b) => {
+    b.onclick = () => {
+      tieAnswers[dim] = b.getAttribute("data-v");
+      $$(".sq-opt").forEach((x) => x.classList.remove("sel"));
+      b.classList.add("sel");
+      $("#btn-next").disabled = false;
+    };
+  });
+}
 function applyStyle() {
-  const a = styleAnswers.filter((x) => x === "سمعي").length;
-  const v = styleAnswers.filter((x) => x === "بصري").length;
-  S.style = a > v ? "سمعي" : (v > a ? "بصري" : (styleAnswers[0] === "بصري" ? "بصري" : "سمعي"));
-  S.feedback = assignFeedback(S.style);
+  const st = resolveDim("style", "سمعي", "بصري");
+  const fb = resolveDim("feedback", "فوري", "مؤجل");
+  if (!st || !fb) { startTieOrFinish(); return; }
+  S.style = st;
+  S.feedback = fb;
   S.group = GROUP_NAMES[S.style + "|" + S.feedback] || "-";
   saveSession();
   /* نتيجة إجابات التلميذ تدخل ملف التلاميذ، فيظهر في كشف الباحث مجموعته */
@@ -3445,14 +3667,6 @@ function pushScoresToCard() {
   } catch (e) {}
 }
 
-/* توزيع التغذية الراجعة: عشوائي داخل نفس الأسلوب، مع ميل تلقائي نحو المجموعة الأقل عددا حتى يبقى التوازن.
-   لا يختاره الباحث ولا يظهر للتلميذ ولا في الكشف. */
-function assignFeedback(style) {
-  /* لا اختيار من الباحث ولا عشوائية: التوقيت ينتج من نمط إجابات التلميذ نفسه.
-     القاعدة الحالية: عدد إجاباته السمعية فردي ← فوري، وزوجي ← مؤجل. */
-  const a = styleAnswers.filter((x) => x === "سمعي").length;
-  return (a % 2 === 1) ? "فوري" : "مؤجل";
-}
 
 /* ================= استبانة أسلوب التعلم (24 موقفا) ================= */
 /* الاستبانة تطبق ورقيا في الفصل بإشراف الباحث قبل الجلسة بيوم على الأقل، وهذه نسخة للطباعة وللتصحيح.
@@ -4296,25 +4510,53 @@ function passOk(p) { const h = passHash(p); const s = storedHash(); return h ===
 function savePass(p) { try { store.set(AUTH_KEY, JSON.stringify({ h: passHash(p) })); return true; } catch (e) { return false; } }
 
 function openResearcherGate() {
-  if (!hasPass()) return openPassSetup();
-  openModal('<h3>منطقة الباحث</h3><p class="small-note">المدخل الرئيسي للمنصة. كل التعديلات والإدارة من هنا: التلاميذ، الاختبارات، الوسائط، النتائج، ودخول التلاميذ نفسهم.</p>' +
-    '<div style="display:grid;gap:10px">' +
-      '<input type="password" id="rp" placeholder="كلمة المرور" autocomplete="off">' +
-    '</div><div id="rmsg"></div>' +
-    '<div style="margin-top:10px"><button class="btn" id="r-go">دخول</button></div>' +
+  /* منطقة الباحث مقفولة بحساب المدير: مفيش أي بيانات تلاميذ أو نتايج قبل الدخول.
+     البريد وكلمة السر بيتستخدموا للدخول بس، ومش بيتخزنوا في الصفحة ولا بيظهروا في أي شاشة. */
+  openModal('<h3>منطقة الباحث</h3>' +
+    '<p class="small-note"><b>مقفولة بحساب المدير.</b> اكتب بريد المدير وكلمة السر المسجلين في Firebase. مفيش أي بيانات تلاميذ أو نتايج بتظهر قبل الدخول.</p>' +
+    '<form class="rq-form rq-form--login" id="rg-form" method="post" action="#" autocomplete="on">' +
+      '<div class="fld"><label for="rg-email">بريد المدير</label>' +
+        '<input type="email" id="rg-email" name="username" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>' +
+      '<div class="fld"><label for="rg-pass">كلمة السر</label>' +
+        '<input type="password" id="rg-pass" name="password" dir="ltr" autocomplete="current-password"></div>' +
+      '<div class="fld"><button class="btn" id="rg-go" type="submit">دخول</button></div>' +
+    '</form><div id="rg-msg"></div>' +
     '<div style="margin-top:14px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap">' +
       '<a href="#" id="gate-pupil" class="small-note">دخول التلاميذ بالكود</a>' +
       '<a href="#" id="gate-board" class="small-note">للمشرفين</a>' +
     '</div>');
-  const go = () => {
-    if (passOk($("#rp").value)) { RQ_AUTH = true; researcherEnter(); }
-    else $("#rmsg").innerHTML = '<div class="msg no">كلمة المرور غير صحيحة.</div>';
+  $("#modal").classList.add("wide");
+  const go = (ev) => {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const em = ($("#rg-email").value || "").trim();
+    const pw = ($("#rg-pass").value || "");
+    const msg = $("#rg-msg");
+    if (!em || !pw) { msg.innerHTML = '<div class="msg no">اكتب بريد المدير وكلمة السر.</div>'; return; }
+    if (!CLOUD.enabled) { msg.innerHTML = '<div class="msg no">المنصة مش متصلة بالخادم، ومنطقة الباحث بتفتح بحساب المدير من الخادم. راجع الاتصال.</div>'; return; }
+    msg.innerHTML = '<div class="msg info">جاري التحقق…</div>';
+    CLOUD.managerSignIn(em, pw).then((ok) => {
+      if (!ok) {
+        const code = String(CLOUD.lastError() || "");
+        let why = "البريد أو كلمة السر غير صحيحة، أو الحساب مش متاح.";
+        if (/TOO_MANY_ATTEMPTS/.test(code)) why = "محاولات كتير غلط. استنى شوية وجرب تاني.";
+        else if (/USER_DISABLED/.test(code)) why = "الحساب ده موقوف في Firebase.";
+        else if (/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(code)) why = "دخول البريد وكلمة السر مش مفعّل في Firebase.";
+        else if (/Failed to fetch|NetworkError|Load failed|تعذر/i.test(code)) why = "تعذر الاتصال بالخادم. راجع النت وجرب تاني.";
+        msg.innerHTML = '<div class="msg no">' + why + '</div>';
+        return;
+      }
+      try { $("#rg-pass").value = ""; } catch (e) {}
+      closeModal();
+      RQ_AUTH = true;
+      researcherEnter();
+    });
   };
-  $("#rp").onkeydown = (e) => { if (e.key === "Enter") go(); };
-  $("#r-go").onclick = go;
+  $("#rg-form").onsubmit = go;
+  $("#rg-go").onclick = go;
   if ($("#gate-pupil")) $("#gate-pupil").onclick = (e) => { e.preventDefault(); closeModal(); renderLogin(); };
   if ($("#gate-board")) $("#gate-board").onclick = (e) => { e.preventDefault(); closeModal(); openSupervisorGate(); };
-  $("#rp").focus();
+  const emEl = $("#rg-email");
+  if (emEl) emEl.focus();
 }
 
 /* دخول منطقة الباحث: كلمة مرور الباحث + حساب المدير على الخادم */
@@ -5451,7 +5693,7 @@ function openResearcher() {
             : (res === "exists")
               ? "الكود موجود على الخادم بالفعل."
               : (res === "denied")
-                ? "لسه ما اتسجلش على الخادم: سطر قواعد إنشاء ملف التلميذ مش منشور. الكود شغال من الجهاز ده بس."
+                ? "لسه ما اتسجلش على الخادم. الكود شغال من الجهاز ده بس، والمنصة بتحاول تاني لوحدها لما الاتصال يرجع."
                 : "تعذر الوصول للخادم. الكود شغال من الجهاز ده، وهيتسجل لما النت يرجع.";
           const el = $("#add-cloud");
           if (el) { el.textContent = txt; }
@@ -5859,7 +6101,29 @@ function startTestCore(k, phase) {
   setStage(html);
   vidFill();
   setNav({ prev: false, hideNext: true });
-  if ($("#t-back")) $("#t-back").onclick = () => renderStudentHome();
+  /* الاختبار المفتوح: بنسجل مكانه وإجاباته أول بأول، فلو قفل ورجع يكمّل من نفس النقطة */
+  const dkey = k + "_" + ph;
+  const draft = (S.draft && S.draft[dkey]) || null;
+  if (Array.isArray(draft)) {
+    draft.forEach(function (v, i) {
+      if (v === null || v === undefined || v < 0) return;
+      const el = document.querySelector('input[name="tq' + i + '"][value="' + v + '"]');
+      if (el) el.checked = true;
+    });
+  }
+  S.openTest = { k: k, phase: ph };
+  const saveDraft = function () {
+    const picks = items.map(function (it, i) {
+      const sel = document.querySelector('input[name="tq' + i + '"]:checked');
+      return sel ? +sel.value : -1;
+    });
+    S.draft = S.draft || {};
+    S.draft[dkey] = picks;
+    saveSessionLocal();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.test-item input[type=radio]'), function (r) { r.addEventListener('change', saveDraft); });
+  saveSession();
+  if ($("#t-back")) $("#t-back").onclick = () => { S.openTest = null; saveSession(); renderStudentHome(); };
   $("#t-submit").onclick = () => {
     let score = 0, answered = 0, totalMarks = 0;
     const answers = [];
@@ -5878,6 +6142,8 @@ function startTestCore(k, phase) {
     S.tests = S.tests || {};
     S.tests[k] = S.tests[k] || {};
     S.tests[k][ph] = { score: score, total: totalMarks, at: Date.now(), ans: answers };
+    if (S.draft) { try { delete S.draft[k + "_" + ph]; } catch (e) {} }
+    S.openTest = null;
     saveSession();
     pushScoresToCard();
     setStage('<div class="card center"><h2>تم تسليم ' + ttl + '</h2>' +
