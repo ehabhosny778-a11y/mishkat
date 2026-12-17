@@ -2850,7 +2850,7 @@ function renderLogin() {
   setStage(
     '<div class="card center">' +
       '<h1>بيئة تعلم إلكترونية</h1>' +
-      '<p class="lead">الصف الخامس الابتدائي - درس التعبيرات العددية والأنماط</p>' +
+      '<p class="lead">اكتب كودك، واختار صفك، وبعدها نجهز لك درسك.</p>' +
       '<p>اكتب كودك المكون من أربعة أرقام، ثم اضغط دخول.</p>' +
       '<p class="small-note">الأكواد يصدرها الباحث فقط. لا يوجد إنشاء حساب ولا تسجيل من هذه الصفحة.</p>' +
       '<div style="max-width:320px;margin:18px auto">' +
@@ -3210,6 +3210,9 @@ function renderStudentHome() {
       '<span class="stu-lesson__body"><span class="stu-lesson__txt"><span class="num">الدرس ' + arNum(i + 1) + '</span><b>' + esc(l.t) + '</b><small>' + esc(l.d) + '</small></span>' +
       '<span class="stu-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5.5v13l10-6.5z" fill="currentColor"/></svg></span></span></button>';
   });
+  html += '<button class="stu-lesson" data-techlesson="1"><span class="stu-art">' + techLessonArt() + '</span>' +
+    '<span class="stu-lesson__body"><span class="stu-lesson__txt"><span class="num">درس</span><b>الوعي التكنولوجي</b><small>أربعة فيديوهات قصيرة، وبعدها اختبار الوعي البعدي يفتح</small></span>' +
+    '<span class="stu-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5.5v13l10-6.5z" fill="currentColor"/></svg></span></span></button>';
   html += '</div><button class="stu-test act-card" id="act-card"><span class="act-ic">' + svgIc("pencil") + '</span><span class="stu-test__txt"><b>نشاط: التعبيرات والمتغيرات</b><small>٥ أسئلة قصيرة مع تلميحات، وتقدر تحاول أكتر من مرة</small></span><span class="go' + (actLoad().done ? " go--done" : "") + '">' + (actLoad().done ? "تم ✓" : "ابدأ ←") + '</span></button>' +
     '<div class="stu-sec" data-sec="post">الاختبار البعدي</div><div class="stu-tests">' + tCard("tech", "post") + tCard("math", "post") + '</div>';
   const anyTest = !!(S.tests && ((S.tests.math && (S.tests.math.pre || S.tests.math.post)) || (S.tests.tech && (S.tests.tech.pre || S.tests.tech.post))));
@@ -3267,6 +3270,7 @@ function renderStudentHome() {
   }
   if ($("#s-home")) $("#s-home").onclick = (e) => { e.preventDefault(); goHome(); };
   if ($("#stu-handin")) $("#stu-handin").onclick = () => openHandIn();
+  $$("[data-techlesson]").forEach((b) => { b.onclick = () => renderTechLesson(); });
   $$("[data-lesson]").forEach((b) => {
     b.onclick = () => {
       if (!preDone) {
@@ -5470,10 +5474,11 @@ function openResearcher() {
 
   if (RQ.tab === "groups") {
     const gs = ["G1", "G3", "G2", "G4"];
-    html += '<table class="tbl"><tr><th>المجموعة</th><th>العدد</th><th>متوسط الدرجة</th><th>متوسط زمن التدريب</th><th>متوسط الزمن الكلي</th><th>أنهوا</th></tr>';
+    const grows = resultsRows();
+    html += '<table class="tbl"><tr><th>المجموعة</th><th>العدد</th><th>تنور قبلي</th><th>تنور بعدي</th><th>وعي قبلي</th><th>وعي بعدي</th><th>أنهوا</th></tr>';
     gs.forEach((g) => {
-      const sub = list.filter((x) => x.group === g);
-      html += '<tr><td>' + groupLabel(g) + '</td><td>' + sub.length + '</td><td>' + avg(sub, scoreOf) + ' / 4</td><td>' + fmtTime(avg(sub, practiceSec)) + '</td><td>' + fmtTime(avg(sub, totalSec)) + '</td><td>' + sub.filter((x) => x.finished).length + '</td></tr>';
+      const sub = grows.filter((r) => (GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "") === g);
+      html += '<tr><td>' + groupLabel(g) + '</td><td>' + arNum(sub.length) + '</td><td>' + groupStat(sub, "math", "pre") + '</td><td>' + groupStat(sub, "math", "post") + '</td><td>' + groupStat(sub, "tech", "pre") + '</td><td>' + groupStat(sub, "tech", "post") + '</td><td>' + arNum(sub.filter((r) => r.finished).length) + '</td></tr>';
     });
     html += '</table>';
   }
@@ -5794,12 +5799,14 @@ function showPupil(code) {
 }
 
 function exportGroups() {
-  const list = allSessions();
-  const head = ["المجموعة", "عدد التلاميذ", "متوسط الدرجة", "متوسط زمن التدريب بالثواني", "متوسط الزمن الكلي بالثواني", "عدد من أنهوا"];
+  const grows = resultsRows();
+  const head = ["المجموعة", "عدد التلاميذ", "تنور قبلي %", "تنور بعدي %", "وعي قبلي %", "وعي بعدي %", "عدد من أنهوا"];
   const rows = [head.map(csvCell).join(",")];
+  const pct = (x, k, ph) => { const v = pctOf(x, k, ph); return v === null ? "" : Math.round(v); };
   ["G1", "G2", "G3", "G4"].forEach((g) => {
-    const sub = list.filter((x) => x.group === g);
-    rows.push([g, sub.length, avg(sub, scoreOf), avg(sub, practiceSec), avg(sub, totalSec), sub.filter((x) => x.finished).length].map(csvCell).join(","));
+    const sub = grows.filter((r) => (GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "") === g);
+    rows.push([groupLabel(g), sub.length, avg(sub, (x) => pct(x, "math", "pre")), avg(sub, (x) => pct(x, "math", "post")),
+      avg(sub, (x) => pct(x, "tech", "pre")), avg(sub, (x) => pct(x, "tech", "post")), sub.filter((r) => r.finished).length].map(csvCell).join(","));
   });
   download("ملخص_المجموعات.csv", rows.join("\r\n"));
 }
@@ -6040,6 +6047,32 @@ function testFig(f) {
   return "";
 }
 
+function techLessonArt() {
+  return '<svg viewBox="0 0 320 160" role="img" aria-label="الوعي التكنولوجي">' +
+    '<rect width="320" height="160" fill="#fdf6e8"/>' +
+    '<g stroke="#e8d9b8" stroke-width="1" opacity=".5"><path d="M0 40h320M0 80h320M0 120h320M40 0v160M80 0v160M120 0v160M160 0v160M200 0v160M240 0v160M280 0v160"/></g>' +
+    '<rect x="96" y="28" width="128" height="80" rx="9" fill="#0f766e"/>' +
+    '<rect x="106" y="38" width="108" height="60" rx="5" fill="#dff3ec"/>' +
+    '<rect x="132" y="112" width="56" height="8" rx="4" fill="#0f766e"/>' +
+    '<rect x="108" y="120" width="104" height="10" rx="5" fill="#d99a2b"/>' +
+    '<circle cx="246" cy="118" r="11" fill="#2e8f52"/>' +
+  '</svg>';
+}
+/* درس الوعي التكنولوجي: فيديوهات الوعي لوحدها، وبعدها اختبار الوعي البعدي يفتح */
+function renderTechLesson() {
+  document.body.classList.remove("is-home");
+  setStage('<div class="card"><h2>درس الوعي التكنولوجي</h2>' +
+    '<p class="small-note">اتفرج على الفيديوهات للآخر. لما تخلص، اختبار الوعي التكنولوجي البعدي يفتح.</p>' +
+    '<div class="vid-slots">' + vidSlots("tech", "all") + '</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">' +
+      '<button class="btn big" id="tl-back">رجوع لصفحتي</button>' +
+      '<button class="btn ghost" id="tl-test">اختبار الوعي التكنولوجي</button></div></div>');
+  vidFill();
+  setNav({ prev: false, hideNext: true });
+  const bk = $("#tl-back"); if (bk) bk.onclick = () => renderStudentHome();
+  const tt = $("#tl-test"); if (tt) tt.onclick = () => startTest("tech", "post");
+}
+
 function startTest(k, phase) {
   const ph0 = phase === "pre" ? "pre" : "post";
   const doneT = S.tests && S.tests[k] && S.tests[k][ph0];
@@ -6054,12 +6087,15 @@ function startTest(k, phase) {
     return;
   }
   if (phase !== "pre" && S.finished) {
-    vidPendingKeys().then((p) => {
+    const isTech = k === "tech";
+    vidPendingKeys(isTech ? "tech" : "math").then((p) => {
       if (p.length) {
-        openModal('<h3>الاختبار البعدي</h3><p>لازم تتفرج على فيديوهات الشرح للآخر الأول، وبعدها الاختبار يفتح.</p>' +
-          '<div style="margin-top:12px"><button class="btn" id="lk-ok">تمام، هتفرج</button></div>');
+        openModal('<h3>الاختبار البعدي</h3><p>' + (isTech
+          ? 'لازم تتفرج على فيديوهات درس الوعي التكنولوجي للآخر الأول (من «دروسي ← الوعي التكنولوجي»)، وبعدها الاختبار يفتح.'
+          : 'لازم تتفرج على فيديوهات الشرح للآخر الأول، وبعدها الاختبار يفتح.') + '</p>' +
+          '<div style="margin-top:12px"><button class="btn" id="lk-ok">' + (isTech ? 'تمام، افتح الدرس' : 'تمام، هتفرج') + '</button></div>');
         const b = $("#lk-ok");
-        if (b) b.onclick = () => { closeModal(); renderStudentHome(); };
+        if (b) b.onclick = () => { closeModal(); if (isTech) renderTechLesson(); else renderStudentHome(); };
       } else startTestCore(k, phase);
     });
     return;
@@ -6085,7 +6121,7 @@ function startTestCore(k, phase) {
   }
   document.body.classList.remove("is-home");
   let html = '<div class="card test-screen"><h2>' + ttl + '</h2>' +
-    (k === "tech" && ph === "post" ? vidSlots("tech", "all") : "") +
+    '' +
     '<p class="small-note">اقرأ السؤال واختر إجابة واحدة، وفي الآخر اضغط «تسليم الاختبار».</p><div class="test-list">';
   items.forEach((it, i) => {
     html += '<div class="test-item"><div class="ti-q"><span class="ti-n">' + arNum(i + 1) + '</span><span>' + (it.q || "") + '</span></div>' +
@@ -6374,24 +6410,25 @@ function vidFill() {
     vidProbe(src).then((ok) => {
       if (!ok || !document.body.contains(el)) return;
       el.innerHTML = '<div class="vid-card"><div class="vid-h">' + esc(el.getAttribute("data-vt") || "") + '</div>' +
-        '<video controls preload="metadata" playsinline src="' + src + '"></video>' + (vidReqKeys().indexOf(key) >= 0 ? '<div class="vid-seen" data-seen="' + key + '">' + (S.vidSeen && S.vidSeen[key] ? "✓ شفته للآخر" : "لازم تشوفه للآخر") + '</div>' : '') + '</div>';
+        '<video controls preload="metadata" playsinline src="' + src + '"></video>' + (vidReqKeys(vidKindOfKey(key)).indexOf(key) >= 0 ? '<div class="vid-seen" data-seen="' + key + '">' + (S.vidSeen && S.vidSeen[key] ? "✓ شفته للآخر" : "لازم تشوفه للآخر") + '</div>' : '') + '</div>';
       vidTrack(el.querySelector("video"), key);
     });
   });
 }
 /* الفيديوهات المطلوبة قبل البعدي: شرح وأمثلة الرياضيات للصف والأسلوب. الموجود منها فقط */
-function vidReqKeys() {
+function vidKindOfKey(key) { return String(key || "").indexOf("tech") === 0 ? "tech" : "math"; }
+function vidReqKeys(kind) {
   if (!S.style) return [];
   const a = S.style === "سمعي" ? "audio" : "visual";
-  const sc = "g" + (CFG.grade === 6 ? 6 : 5);
+  const sc = kind === "tech" ? "tech" : ("g" + (CFG.grade === 6 ? 6 : 5));
   const n = VID_SCOPES.filter((x) => x[0] === sc)[0][2];
   const out = [];
   for (let i = 1; i <= n; i++) out.push(sc + "e" + i + a);
   out.push(sc + "ex" + a);
   return out;
 }
-function vidPendingKeys() {
-  const keys = vidReqKeys();
+function vidPendingKeys(kind) {
+  const keys = vidReqKeys(kind === "tech" ? "tech" : "math");
   return Promise.all(keys.map((k) => vidProbe(vidSrc(k)))).then((oks) =>
     keys.filter((k, i) => oks[i] && !(S.vidSeen && S.vidSeen[k])));
 }
@@ -6402,7 +6439,7 @@ function vidTrack(v, key) {
   v.addEventListener("timeupdate", () => { if (!v.seeking && v.currentTime > maxT && v.currentTime - maxT < 2.5) maxT = v.currentTime; });
   v.addEventListener("seeking", () => { if (v.currentTime > maxT + 1) { try { v.currentTime = maxT; } catch (e) {} } });
   v.addEventListener("ended", () => {
-    if (!(vidReqKeys().indexOf(key) >= 0)) return;
+    if (!(vidReqKeys(vidKindOfKey(key)).indexOf(key) >= 0)) return;
     S.vidSeen = S.vidSeen || {}; S.vidSeen[key] = true;
     try { saveSession(); } catch (e) {}
     const t = document.querySelector('[data-seen="' + key + '"]'); if (t) { t.textContent = "✓ شفته للآخر"; t.classList.add("ok"); }
@@ -6613,7 +6650,7 @@ function applyServerCards(rows) {
       if (!tt) return;
       ses.tests[p[0]] = ses.tests[p[0]] || {};
       if (!ses.tests[p[0]][p[1]]) {
-        ses.tests[p[0]][p[1]] = { score: sc, total: tt, at: r.doneAt || r.at || 0, ans: [] };
+        ses.tests[p[0]][p[1]] = { score: sc, total: tt, at: r.doneAt || r.at || r.updatedAt || 0, ans: [] };
         scored = true;
       }
     });
