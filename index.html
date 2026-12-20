@@ -33,6 +33,7 @@ button{font-family:inherit}
 #step-label{font-size:15px; opacity:.95; white-space:nowrap}
 #timer{font-size:16px; background:rgba(255,255,255,.16); padding:4px 12px; border-radius:99px; white-space:nowrap}
 #timer.warn{background:#a4281c}
+#timer:not(.on){display:none}
 #tools{display:flex; gap:8px; flex-wrap:wrap}
 .tool-btn{
   background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.35);
@@ -327,6 +328,8 @@ body.modal-open .edit-fab{display:none}
   #tools{gap:5px}
   .tool-btn{padding:4px 8px;font-size:12px;border-radius:9px}
   main{padding:14px 10px 6px}
+  .cloud-pill{bottom:4px;left:4px;font-size:10px;padding:3px 7px;opacity:.9}
+  footer.credits{padding-bottom:28px}
 }
 @media (max-width:600px) and (max-height:560px){
   #step-label{display:none}
@@ -454,7 +457,8 @@ table.rq-tbl td:nth-child(2)::before,table.rq-tbl td:nth-child(3)::before{conten
 /* ===== شاشة الغلاف (الصفحة الأولى) ===== */
 body.is-cover #topbar, body.is-cover #nav { display:none; }
 body.is-cover main { padding:0; max-width:none; }
-.cv{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;
+body.is-cover footer.credits{display:none}
+.cv{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
  padding:clamp(14px,3vh,40px) clamp(18px,4vw,56px);
  background:radial-gradient(74% 66% at 50% 47%,rgba(255,255,255,.98) 0%,rgba(255,255,255,.88) 44%,rgba(255,255,255,0) 80%),linear-gradient(160deg,#053f3a 0%,#0a6058 28%,#1f8a6d 56%,#6ec0a2 82%,#a9dcc6 100%)}
 .cv-grid{position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,#0f766e14 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,#0f766e14 0 1px,transparent 1px 44px);opacity:.26}
@@ -474,8 +478,20 @@ body.is-cover main { padding:0; max-width:none; }
  cursor:pointer;font-family:inherit;padding:0 22px;transition:transform .16s ease,box-shadow .16s ease}
 .cv-btn:hover{transform:translateY(-2px);box-shadow:0 18px 36px rgba(15,70,64,.32),inset 0 1px 0 rgba(255,255,255,.35)}
 .cv-btn:active{transform:translateY(0)}
+/* شاشة اللابتوب/البروجكتور: الغلاف كله على شاشة واحدة بدون تمرير */
+@media (min-width:900px){
+  .cv{height:100vh;min-height:0;overflow:hidden;padding:clamp(8px,2vh,24px) clamp(18px,4vw,56px)}
+  .cv-stage{gap:clamp(4px,.8vh,11px)}
+  .cv-mark{width:clamp(72px,12.6vh,184px)}
+  .cv-word{width:clamp(236px,min(56vw,44vh),500px)}
+  .cv-tag{font-size:clamp(13px,1.7vh,19px);line-height:1.5;max-width:700px}
+  .cv-credits{gap:clamp(4px,.8vh,9px);margin-top:clamp(1px,.4vh,6px)}
+  .cv-uni{margin-bottom:clamp(1px,.3vh,5px)}
+  .cv-grade{font-size:clamp(11px,1.5vh,16px);padding:.32em 1.4em}
+  .cv-btn{margin-top:clamp(4px,1vh,12px);min-height:clamp(46px,6.4vh,58px)}
+}
 /* داخل عارض الملفات: مساحة سفلية بهدف ظهور زر الدخول كاملا بدون تمرير */
-.is-embedded .cv{padding-bottom:clamp(96px,12.5vh,150px)}
+.is-embedded .cv{padding-bottom:clamp(96px,12.5vh,150px);height:auto;min-height:100vh;overflow:visible}
 @media (max-width:899px){
   .is-embedded .cv{padding-bottom:268px}
   .is-embedded .cv-uni{font-size:11px;margin-bottom:2px}
@@ -790,7 +806,15 @@ table.rq-tbl .rq-off{display:inline-block;margin-inline-start:6px;font-size:11px
 .vid-h{font-weight:700;color:#0f766e;margin-bottom:6px}
 .vid-card video{display:block;margin:0 auto;max-width:100%;max-height:60vh;border-radius:10px;background:#000}
 .vid-modal video{max-height:68vh}
-.cv-vid{position:fixed;top:14px;left:14px;z-index:5;margin:0}
+/* فيديو الترحيب الطولي على الكمبيوتر: النافذة على مقاس الفيديو، بدون فراغ أبيض أو سكرول داخلي */
+@media (min-width:900px){
+  #modal.vid-portrait{max-width:none;width:fit-content;max-height:94vh;overflow:hidden;padding:10px 10px 12px;background:#0b1f1c}
+  #modal.vid-portrait .vid-card{margin:0;padding:0;border:0;background:transparent;border-radius:0}
+  #modal.vid-portrait video{width:auto;height:auto;max-width:min(430px,86vw);max-height:72vh;display:block;margin:0 auto;border-radius:12px}
+  #modal.vid-portrait .center{margin-top:8px!important}
+  #modal.vid-portrait .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+}
+.cv-vid{position:static;z-index:5;margin:0;display:flex;justify-content:center}
 .cv-vid:empty{display:none}
 .vid-welcome-btn{background:rgba(255,255,255,.85);font-size:14px;border:2px solid #0f766e;color:#0f766e;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
 .vtab{display:grid;gap:8px;margin-top:8px}
@@ -1161,7 +1185,7 @@ const CLOUD = (function () {
     if (s === "off") { el.style.display = "none"; return; }
     el.style.display = "block";
     el.className = "cloud-pill cloud-pill--" + s;
-    el.textContent = txt || (s === "online" ? "متصل بالخادم" : s === "connecting" ? "جاري الاتصال…" : s === "offline" ? "بلا إنترنت — محفوظ على الجهاز" : "تعذر الاتصال — اضغط للمحاولة");
+    el.textContent = txt || (s === "online" ? "متصل بالإنترنت" : s === "connecting" ? "جاري الاتصال…" : s === "offline" ? "بلا إنترنت — محفوظ على الجهاز" : "تعذر الاتصال — اضغط للمحاولة");
   }
   function netFail() { setStatus(navigator.onLine === false ? "offline" : "error"); }
   function pill() {
@@ -1843,6 +1867,7 @@ function evalExpr(expr) {
 /* ================= النوافذ ================= */
 function openModal(html, opts) {
   $("#modal").classList.remove("wide");
+  $("#modal").classList.remove("vid-portrait");
   $("#modal").scrollTop = 0;
   const tail = (opts && opts.noClose) ? "" : '<div style="margin-top:14px" class="center"><button class="btn ghost" data-close>إغلاق</button></div>';
   $("#modal").innerHTML = html + tail;
@@ -1883,11 +1908,11 @@ function openCalc() {
     '</div>' +
     '<div class="calc-disp" id="calc-disp" dir="ltr">0</div>' +
     '<div class="calc-grid">' +
-      key("C", "k-c", "C") + key("(", "k-op", "(") + key(")", "k-op", ")") + key("/", "k-op", "÷") +
+      key("C", "k-c", "مسح") + key("(", "k-op", "(") + key(")", "k-op", ")") + key("/", "k-op", "÷") +
       key("7", "k-num", "7") + key("8", "k-num", "8") + key("9", "k-num", "9") + key("*", "k-op", "×") +
       key("4", "k-num", "4") + key("5", "k-num", "5") + key("6", "k-num", "6") + key("-", "k-op", "−") +
       key("1", "k-num", "1") + key("2", "k-num", "2") + key("3", "k-num", "3") + key("+", "k-op", "+") +
-      key("^", "k-op", "x^y") + key("0", "k-num", "0") + key(".", "k-num", ".") + key("=", "k-eq", "=") +
+      key("^", "k-op", "أس") + key("0", "k-num", "0") + key(".", "k-num", ".") + key("=", "k-eq", "=") +
     '</div>' +
     '<button class="calc-back" id="calc-back">' +'<svg class="bs" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14312e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>' +' مسح آخر رقم</button>' +
     '<div id="calc-out"></div>',
@@ -1940,10 +1965,10 @@ function openNote() {
 function openSafe() {
   S.tools.safe++; saveSession();
   openModal('<h3>الأمان الرقمي</h3>' +
-    '<div class="mini"><b>كلمة المرور</b>لا تعط كودك ولا كلمة المرور لأي زميل، ولا تكتبهما على ورقة تتركها.</div>' +
+    '<div class="mini"><b>الكود بتاعك</b>متديش كودك لأي زميل، ومتكتبهوش على ورقة تسيبها.</div>' +
     '<div class="mini" style="margin-top:10px"><b>الروابط المجهولة</b>لا تفتح رابطا وصلك من شخص لا تعرفه، واسأل المعلم أولا.</div>' +
     '<div class="mini" style="margin-top:10px"><b>البيانات الشخصية</b>لا تكتب اسمك الكامل ولا عنوانك ولا رقم هاتفك في أي مكان على الإنترنت.</div>' +
-    '<div class="mini" style="margin-top:10px"><b>وقت الشاشة</b>خذ راحة قصيرة كل عشرين دقيقة، وابعد عينيك عن الشاشة قليلا.</div>');
+    '<div class="mini" style="margin-top:10px"><b>وقت الشاشة</b>خد راحة شوية كل عشرين دقيقة، وبعد عينيك عن الشاشة شوية.</div>');
 }
 /* ================= مساعد البيئة ================= */
 const HELP_KB = [
@@ -2041,6 +2066,8 @@ function currentStepId() { return STEPS[S.step] || null; }
 let timerId = null, remain = CFG.sessionMinutes * 60;
 function startTimer() {
   if (timerId) return;
+  const tEl = $("#timer");
+  if (tEl) tEl.classList.add("on");
   $("#timer").textContent = fmtTime(remain);
   timerId = setInterval(() => {
     remain--;
@@ -2757,7 +2784,7 @@ function renderSupervisors() {
         '<p>«مشكاة» بيئة تعلم إلكترونية تعمل من المتصفح على الموبايل والكمبيوتر. التلميذ يدخل بكود من أربعة أرقام يصدره الباحث، ويختار صفه، ثم يجيب ثمانية أسئلة تحدد أسلوبه ومجموعته، فيشاهد شرح الدرس بالنسخة المناسبة لأسلوبه (مسموعة أو مرئية)، ويحل نشاطا قصيرا، ثم يؤدي الاختبار البعدي. لكل شاشة مسار واضح: ترحيب، قبلي، درس، بعدي، تسليم.</p>' +
         '<ul class="sv-list">' +
           '<li>محتوى مقرر على الصفين الخامس والسادس في التعبيرات العددية.</li>' +
-          '<li>شرح مسموع وشرح مرئي لكل موضوع، وفيديوهات قصيرة.</li>' +
+          '<li>شرح مسموع بالصوت، وشرح مرئي بخطوات ملونة مكتوبة لكل موضوع، وفيديوهات قصيرة جوه الدرس.</li>' +
           '<li>آلة حاسبة ومساعد للأسئلة التقنية داخل المنصة.</li>' +
           '<li>منطقة باحث لإدارة التلاميذ والاختبارات والنتائج والتصدير إلى Excel.</li>' +
           '<li>تسجيل وقت الدخول والمدة الفعلية على المنصة لكل مستخدم.</li>' +
@@ -2899,25 +2926,25 @@ function renderLogin() {
   sfMode(true);
   const go = async () => {
     const code = ($("#code-in").value || "").trim();
-    if (!/^\d{4}$/.test(code)) { $("#login-msg").innerHTML = '<div class="msg no">اكتب الكود المكون من أربعة أرقام.</div>'; return; }
+    if (!/^\d{4}$/.test(code)) { $("#login-msg").innerHTML = '<div class="msg no">اكتب الأربع أرقام.</div>'; return; }
     let pupil = rosterPupil(code);
     if (CLOUD.enabled) {
       if (!CLOUD.ready) {
         $("#login-msg").innerHTML = '<div class="msg info">جاري الاتصال بالخادم…</div>';
         const okc = await CLOUD.init();
-        if (!okc && !pupil) { $("#login-msg").innerHTML = '<div class="msg no">تعذر الاتصال بالخادم. راجع النت وجرب تاني.</div>'; return; }
+        if (!okc && !pupil) { $("#login-msg").innerHTML = '<div class="msg no">مفيش نت. راجع الاتصال وجرب تاني.</div>'; return; }
       }
       const remote = CLOUD.ready ? await CLOUD.loadPupil(code) : undefined;
       if (remote === undefined) {
-        if (!pupil) { $("#login-msg").innerHTML = '<div class="msg no">تعذر الاتصال بالخادم. راجع النت وجرب تاني.</div>'; return; }
+        if (!pupil) { $("#login-msg").innerHTML = '<div class="msg no">مفيش نت. راجع الاتصال وجرب تاني.</div>'; return; }
         try { CLOUD.warn("بلا إنترنت: هتشتغل على الجهاز ده، وكل حاجة بتتسجل محليًا وتترفع أول ما النت يرجع."); } catch (e) {}
       }
-      if (remote && remote.active === false) { $("#login-msg").innerHTML = '<div class="msg no">هذا الكود موقوف. راجع المعلم.</div>'; return; }
+      if (remote && remote.active === false) { $("#login-msg").innerHTML = '<div class="msg no">الكود ده موقوف. راجع معلمك.</div>'; return; }
       if (remote) pupil = remote;
       if (CLOUD.ready) await CLOUD.loadSession(code);
     }
-    if (pupil && pupil.active === false) { $("#login-msg").innerHTML = '<div class="msg no">هذا الكود موقوف. راجع المعلم.</div>'; return; }
-    if (!pupil) { $("#login-msg").innerHTML = '<div class="msg no">هذا الكود غير مسجل، راجع المعلم.</div>'; return; }
+    if (pupil && pupil.active === false) { $("#login-msg").innerHTML = '<div class="msg no">الكود ده موقوف. راجع معلمك.</div>'; return; }
+    if (!pupil) { $("#login-msg").innerHTML = '<div class="msg no">الكود ده مش مسجل، راجع معلمك.</div>'; return; }
     const prev = loadAll()[pupil.code] || null;
     S.code = pupil.code; S.pupil = pupil;
     S.style = (prev && prev.style) || pupil.style || null;
@@ -3405,6 +3432,7 @@ function renderHandInScreen() {
 function openWelcomeVid() {
   openModal('<div class="vid-card vid-modal"><video controls playsinline preload="auto" src="' + vidSrc("welcome") + '"></video></div>' +
     '<div class="center" style="margin-top:10px"><button class="btn ghost" id="vid-skip2">تخطي</button></div>', { noClose: true });
+  $("#modal").classList.add("vid-portrait");
   const v = $("#modal video");
   const done = () => { try { if (v) v.pause(); } catch (e) {} S.welcomeDone = true; closeModal(); renderStudentHome(); };
   if (v) v.addEventListener("ended", done);
@@ -4635,7 +4663,7 @@ function openResearcherGate() {
   /* منطقة الباحث مقفولة بحساب المدير: مفيش أي بيانات تلاميذ أو نتايج قبل الدخول.
      البريد وكلمة السر بيتستخدموا للدخول بس، ومش بيتخزنوا في الصفحة ولا بيظهروا في أي شاشة. */
   openModal('<h3>منطقة الباحث</h3>' +
-    '<p class="small-note"><b>مقفولة بحساب المدير.</b> اكتب بريد المدير وكلمة السر المسجلين في Firebase. مفيش أي بيانات تلاميذ أو نتايج بتظهر قبل الدخول.</p>' +
+    '<p class="small-note"><b>مقفولة بحساب المدير.</b> اكتب بريد المدير وكلمة السر المسجلين لمنطقة الباحث. مفيش أي بيانات تلاميذ أو نتايج بتظهر قبل الدخول.</p>' +
     '<form class="rq-form rq-form--login" id="rg-form" method="post" action="#" autocomplete="on">' +
       '<div class="fld"><label for="rg-email">بريد المدير</label>' +
         '<input type="email" id="rg-email" name="username" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>' +
@@ -4661,8 +4689,8 @@ function openResearcherGate() {
         const code = String(CLOUD.lastError() || "");
         let why = "البريد أو كلمة السر غير صحيحة، أو الحساب مش متاح.";
         if (/TOO_MANY_ATTEMPTS/.test(code)) why = "محاولات كتير غلط. استنى شوية وجرب تاني.";
-        else if (/USER_DISABLED/.test(code)) why = "الحساب ده موقوف في Firebase.";
-        else if (/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(code)) why = "دخول البريد وكلمة السر مش مفعّل في Firebase.";
+        else if (/USER_DISABLED/.test(code)) why = "الحساب ده موقوف.";
+        else if (/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(code)) why = "دخول البريد وكلمة السر مش مفعّل.";
         else if (/Failed to fetch|NetworkError|Load failed|تعذر/i.test(code)) why = "تعذر الاتصال بالخادم. راجع النت وجرب تاني.";
         msg.innerHTML = '<div class="msg no">' + why + '</div>';
         return;
@@ -5146,7 +5174,7 @@ function openManagerSignIn(then, why) {
   if (!RQ_AUTH) return;
   openModal('<h3>دخول المدير</h3>' +
     '<p class="small-note"><b>' + esc(why || "عملية على بيانات الخادم") + ' محتاجة حساب المدير، فاكتب البريد وكلمة السر.</b></p>' +
-    '<p class="small-note">الحذف النهائي وتغيير الكود محتاجين حساب المدير اللي اتعمل في Firebase. البريد وكلمة السر بيفضلوا في ذاكرة الصفحة للجلسة دي وبس، ومش بيتخزنوا ولا بيظهروا في أي شاشة تانية.</p>' +
+    '<p class="small-note">الحذف النهائي وتغيير الكود محتاجين حساب المدير اللي اتعمل لمنطقة الباحث. البريد وكلمة السر بيفضلوا في ذاكرة الصفحة للجلسة دي وبس، ومش بيتخزنوا ولا بيظهروا في أي شاشة تانية.</p>' +
     '<form class="rq-form rq-form--login" id="mg-form" method="post" action="#" autocomplete="on">' +
       '<div class="fld"><label for="mg-email">البريد</label><input type="email" id="mg-email" name="username" dir="ltr" autocomplete="username" autocapitalize="none" autocorrect="off" placeholder="admin@example.com"></div>' +
       '<div class="fld"><label for="mg-pass">كلمة السر</label><input type="password" id="mg-pass" name="password" dir="ltr" autocomplete="current-password"></div>' +
@@ -5164,11 +5192,11 @@ function openManagerSignIn(then, why) {
     CLOUD.managerSignIn(em, pw).then((ok) => {
       if (!ok) {
         const code = String(CLOUD.lastError() || "");
-        let why = "البريد أو كلمة السر غير صحيحة، أو الحساب مش متاح. راجع الإعداد في Firebase.";
-        if (/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(code)) why = "دخول البريد وكلمة السر مش مفعّل في Firebase (Authentication ← Sign-in method).";
+        let why = "البريد أو كلمة السر غير صحيحة، أو الحساب مش متاح. راجع الإعداد في منطقة الباحث.";
+        if (/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(code)) why = "دخول البريد وكلمة السر مش مفعّل. راجع إعدادات الحساب.";
         else if (/TOO_MANY_ATTEMPTS/.test(code)) why = "محاولات كتير غلط. استنى شوية وجرب تاني.";
-        else if (/USER_DISABLED/.test(code)) why = "الحساب ده موقوف في Firebase.";
-        else if (/API_KEY|referer|blocked|PERMISSION/i.test(code)) why = "مفتاح Firebase بيرفض الطلب من العنوان ده.";
+        else if (/USER_DISABLED/.test(code)) why = "الحساب ده موقوف.";
+        else if (/API_KEY|referer|blocked|PERMISSION/i.test(code)) why = "الاتصال بقاعدة البيانات مرفوض من العنوان ده.";
         else if (/Failed to fetch|NetworkError|Load failed/i.test(code)) why = "تعذر الاتصال بالخادم. راجع النت وجرب تاني.";
         $("#mg-msg").innerHTML = '<div class="msg no">' + why + (code ? ' <span dir="ltr" style="display:inline-block">[' + esc(code) + ']</span>' : '') + '</div>';
         return;
@@ -5310,7 +5338,7 @@ function openDeleteConfirm(code) {
       };
       if (!CLOUD.enabled) { finish(); return; }
       CLOUD.deletePupilDeep(code).then((ok) => {
-        if (!ok) { msg.innerHTML = '<div class="msg no">تعذر الحذف من الخادم' + (cloudFailText() ? ' (' + esc(cloudFailText()) + ')' : '') + '. راجع صلاحية حساب المدير في Firebase.</div>'; return; }
+        if (!ok) { msg.innerHTML = '<div class="msg no">تعذر الحذف من الخادم' + (cloudFailText() ? ' (' + esc(cloudFailText()) + ')' : '') + '. راجع صلاحية حساب المدير.</div>'; return; }
         finish();
       });
     }));
@@ -6563,6 +6591,7 @@ function vidWelcome() {
     $("#cv-vbtn").onclick = () => {
       openModal('<div class="vid-card vid-modal"><video controls playsinline preload="auto" src="' + vidSrc("welcome") + '"></video></div>' +
         '<div class="center" style="margin-top:10px"><button class="btn ghost" id="vid-skip">تخطي</button></div>', { noClose: true });
+      $("#modal").classList.add("vid-portrait");
       const v = $("#modal video");
       const stop = () => { try { if (v) v.pause(); } catch (e) {} closeModal(); };
       $("#vid-skip").onclick = stop;
@@ -6712,7 +6741,7 @@ function visitsHtml() {
     '</div>';
   });
   html += '</div>';
-  html += '<p class="small-note">زيارات الباحث بتتسجل على جهازه. زيارات التلاميذ والمشرفين بتظهر من أجهزتهم بعد نشر قواعد «visits» على Firebase.</p></div>';
+  html += '<p class="small-note">زيارات الباحث بتتسجل على جهازه. زيارات التلاميذ والمشرفين بتظهر من أجهزتهم بعد تفعيل قواعد «visits» في قاعدة البيانات.</p></div>';
   return html;
 }
 function visitSync() {
@@ -6853,13 +6882,13 @@ function handInHint() {
 /* صفحة المشرفين: كود ثابت واحد للمشرفين */
 function openSupervisorGate() {
   openModal('<h3>صفحة المشرفين</h3>' +
-    '<p class="small-note">اكتب كود المشرفين اللي أخده من الباحث.</p>' +
+    '<p class="small-note">اكتب كود المشرفين اللي وصلك من الباحث. ده غير كود التلميذ.</p>' +
     '<div style="max-width:220px;margin:10px auto"><input type="text" id="sv-code" class="code-input" inputmode="numeric" maxlength="8" placeholder="••••••" dir="ltr" autocomplete="off"></div>' +
     '<div id="sv-msg"></div>' +
     '<div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><button class="btn" id="sv-go">دخول</button></div>');
   const go = () => {
     const v = String(($("#sv-code").value || "")).replace(/\D/g, "");
-    if (v !== supervisorCode()) { $("#sv-msg").innerHTML = '<div class="msg no">الكود غير صحيح. راجع الباحث.</div>'; return; }
+    if (v !== supervisorCode()) { $("#sv-msg").innerHTML = '<div class="msg no">الكود مش صح. راجع الباحث.</div>'; return; }
     closeModal();
     visitStart("supervisor", {});
     renderSupervisors();
@@ -6926,7 +6955,7 @@ function svResultsHtml() {
   const s = BOARD_SUMMARY;
   if (!s) {
     return '<div class="sv-sec sv-pending"><h2><span class="n">٨</span> النتائج المجمعة</h2>' +
-      '<p>الأرقام المجمعة بتظهر هنا بعد ما يفتح الباحث منطقة الباحث على الخادم مرة واحدة. الملخص بيتبعت بدون أسماء وبدون أكواد.</p></div>';
+      '<p>النتائج المجمعة لسه مش جاهزة. هتظهر هنا أول ما تكون متاحة، والأرقام من غير أسماء ومن غير أكواد.</p></div>';
   }
   const pc = function (v) { return (v === null || v === undefined) ? "—" : arNum(v) + "٪"; };
   const rate = function (a, b) { return b ? arNum(Math.round(a * 100 / b)) + "٪" : "—"; };
