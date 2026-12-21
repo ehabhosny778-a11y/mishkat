@@ -556,32 +556,116 @@ body.is-cover footer.credits{display:none}
 /* ===== ملخص المشرفين ===== */
 body.is-brief { background-color:#eef7f3; background-image:none; overflow-x:hidden; }
 body.is-brief #nav, body.is-brief #topbar { display:none; }
-.sv { position:relative; max-width:1080px; margin:0 auto; padding:6px 0 30px; }
-.sv-grid-bg { position:absolute; top:-20px; bottom:-20px; left:50%; transform:translateX(-50%); width:100vw; background-image: repeating-linear-gradient(0deg,#0f766e10 0 1px,transparent 1px 44px), repeating-linear-gradient(90deg,#0f766e10 0 1px,transparent 1px 44px); opacity:.5; pointer-events:none; }
-.sv-head { position:relative; display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:14px 4px 18px; border-bottom:1px solid #d9e7e0; margin-bottom:18px; }
-.sv-head .sv-mark svg { width:64px; height:44px; display:block; }
-.sv-head h1 { margin:0; font-size:clamp(22px,3vh,30px); color:#0b3b36; }
-.sv-head .sv-sub { font-size:13.5px; color:#5c7a74; margin-top:2px; }
-.sv-head .sv-back { margin-inline-start:auto; font-size:14px; color:#0f766e; text-decoration:none; border:1px solid #cfe3dc; border-radius:12px; padding:8px 14px; background:#fff; }
-.sv-sec { position:relative; background:#fff; border:1px solid #e0efe9; border-radius:20px; padding:16px 18px; box-shadow:0 8px 20px rgba(15,70,64,.07); margin-bottom:14px; }
-.sv-sec h2 { margin:0 0 10px; font-size:16px; color:#0f766e; display:flex; align-items:center; gap:8px; }
-.sv-sec h2 .n { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:#fdf3e0; color:#8a5a00; font-size:13px; font-weight:800; }
-.sv-sec p { margin:0; font-size:16px; line-height:1.85; color:#23403b; }
-.sv-two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-@media (max-width:820px){ .sv-two { grid-template-columns:1fr; } }
-.sv-groups { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
-@media (max-width:820px){ .sv-groups { grid-template-columns:1fr 1fr; } }
-.sv-g { border:1px solid #dbeae4; border-radius:16px; padding:12px 10px; text-align:center; background:#fbfefd; }
-.sv-g b { display:block; font-size:15px; color:#0b3b36; }
-.sv-g span { display:block; font-size:12.5px; color:#5c7a74; margin-top:2px; }
-.sv-g .num { font-size:26px; font-weight:800; color:#0f766e; line-height:1.2; }
-.sv-list { margin:0; padding-inline-start:18px; font-size:15.5px; line-height:1.95; color:#23403b; }
-.sv-note { font-size:13px; color:#6f8a85; margin-top:8px; }
-.sv-pending { border-style:dashed; border-color:#efd39b; background:#fffdf7; }
-.sv-pending p { color:#8a5a00; font-weight:700; }
-.sv-tbl { width:100%; border-collapse:collapse; font-size:15px; }
-.sv-tbl td { border:1px solid #e0efe9; padding:8px 10px; color:#23403b; }
-.sv-tbl td:first-child { width:46%; color:#5c7a74; background:#f7fcfa; }
+main.svb-stage { max-width:none; width:100%; padding:0; }
+.svb { color:#12312e; font-size:16px; line-height:1.85; }
+.svb-band { background:#0f766e; border-bottom:3px solid #d99a2b; color:#fff; }
+.svb-band-in { max-width:1120px; margin:0 auto; padding:26px 26px 30px; display:flex; align-items:center; gap:18px; }
+.svb-plate { flex:0 0 auto; width:74px; height:74px; border-radius:20px; background:#fff; display:grid; place-items:center; box-shadow:0 6px 16px rgba(0,0,0,.14); }
+.svb-plate svg { width:52px; height:52px; display:block; }
+.svb-band-txt { min-width:0; }
+.svb-uni { font-size:12.5px; letter-spacing:.2em; color:#cdeae4; font-weight:600; }
+.svb-band-txt h1 { margin:3px 0 2px; font-family:"SF Arabic","Geeza Pro","Dubai","Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif; font-size:27px; font-weight:600; letter-spacing:-.3px; line-height:1.5; color:#fff; }
+.svb-sub { font-size:13.5px; color:#d6ece7; line-height:1.7; }
+.svb-band-side { margin-inline-start:auto; display:flex; flex-direction:column; gap:8px; align-items:flex-end; }
+.svb-stamp { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); border-radius:14px; padding:8px 14px; font-size:13px; line-height:1.7; text-align:right; color:#fff; }
+.svb-stamp b { display:block; font-size:14px; font-weight:700; }
+.svb-stamp span { color:#d6ece7; }
+.svb-back { font-size:13px; color:#eaf7f4; text-decoration:none; border:1px solid rgba(255,255,255,.45); border-radius:12px; padding:6px 13px; background:none; }
+.svb-wrap { max-width:1120px; margin:0 auto; padding:0 26px 34px; }
+.svb-ident { background:#fff; border:1px solid #dbeae4; border-radius:22px; padding:20px 24px; margin-top:-18px; box-shadow:0 10px 24px rgba(15,70,64,.09); }
+.svb-lbl { font-size:12px; letter-spacing:.2em; color:#a9772a; font-weight:700; }
+.svb-title { margin:6px 0 16px; font-size:16.5px; line-height:1.9; color:#0b3b36; }
+.svb-sups { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.svb-sup { display:flex; gap:12px; align-items:flex-start; background:#fbfdfc; border:1px solid #dbeae4; border-radius:16px; padding:12px 14px; }
+.svb-sup .ic { flex:0 0 auto; width:38px; height:38px; border-radius:12px; background:#e6f4f0; border:1px solid #cfe6df; display:grid; place-items:center; color:#0f766e; }
+.svb-sup .ic svg { width:20px; height:20px; display:block; }
+.svb-sup .nm { display:block; font-size:15.5px; font-weight:700; color:#0b3b36; line-height:1.6; }
+.svb-sup .pos { display:block; font-size:12.5px; color:#5c6f6b; line-height:1.6; margin-top:1px; }
+.svb-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; }
+.svb-kpi { background:#fff; border:1px solid #dbeae4; border-radius:18px; padding:14px 16px; box-shadow:0 6px 16px rgba(15,70,64,.06); }
+.svb-kpi .g { font-size:14px; font-weight:700; color:#0b3b36; }
+.svb-kpi .g small { font-weight:400; color:#5c6f6b; font-size:12px; display:block; margin-top:1px; }
+.svb-kpi .v { font-family:"SF Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif; font-size:30px; font-weight:700; color:#0f766e; line-height:1.35; margin-top:6px; }
+.svb-kpi .d { font-size:12.5px; color:#5c6f6b; }
+.svb-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+.svb-card { background:#fff; border:1px solid #dbeae4; border-radius:20px; padding:18px 20px; box-shadow:0 6px 16px rgba(15,70,64,.06); }
+.svb-card.wide { grid-column:1 / -1; }
+.svb-card h2 { margin:0 0 10px; font-family:"SF Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif; font-size:16px; font-weight:600; color:#0f766e; display:flex; align-items:center; gap:9px; line-height:1.5; }
+.svb-card h2 .n { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#fdf3e0; color:#a9772a; font-size:12.5px; font-weight:700; flex:0 0 auto; }
+.svb-card p { margin:0 0 9px; font-size:16px; line-height:1.85; }
+.svb-card p:last-child { margin-bottom:0; }
+.svb-list { margin:0; padding-inline-start:19px; font-size:15.5px; line-height:1.9; }
+.svb-list li { margin-bottom:3px; }
+.svb-cols2 { column-count:2; column-gap:34px; }
+.svb-cols2 li { break-inside:avoid; }
+.svb-q { margin:0; padding:0; list-style:none; counter-reset:q; font-size:16px; line-height:1.85; }
+.svb-q li { position:relative; padding-inline-start:24px; margin-bottom:6px; }
+.svb-q li::before { counter-increment:q; content:counter(q, arabic-indic) "."; position:absolute; inset-inline-start:0; color:#0f766e; font-weight:700; }
+.svb-note { font-size:12.5px; color:#86a09a; margin-top:8px; }
+.svb-split { display:grid; grid-template-columns:1.55fr 1fr; gap:20px; align-items:start; }
+.svb-tbl { width:100%; border-collapse:collapse; font-size:14.5px; }
+.svb-tbl th, .svb-tbl td { padding:9px 12px; text-align:right; border-bottom:1px solid #eef4f1; }
+.svb-tbl thead th { background:#e6f4f0; color:#0b5b54; font-weight:700; font-size:13.5px; border-bottom:1px solid #cfe6df; }
+.svb-tbl tbody tr:nth-child(even) td { background:#fbfdfc; }
+.svb-tbl tbody tr:last-child td { border-bottom:0; }
+.svb-tbl th.k { background:#f7fbf9; color:#5c6f6b; font-weight:600; width:34%; }
+.svb-tbl .num { text-align:center; font-variant-numeric:tabular-nums; }
+.svb-matrix th { text-align:center; }
+.svb-matrix tbody th { background:#f7fbf9; color:#5c6f6b; text-align:right; }
+.svb-matrix td { text-align:center; font-weight:700; color:#0b5b54; }
+.svb-cap { font-size:12.5px; color:#86a09a; margin-top:8px; }
+.svb-pending { border:1px dashed #ecd9ac; background:#fffdf6; border-radius:14px; padding:14px 16px; color:#7a5a12; font-size:14.5px; }
+.svb-mini { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:10px; }
+.svb-mini > div { background:#f7fbf9; border:1px solid #e6f0eb; border-radius:14px; padding:10px 12px; font-size:13px; color:#5c6f6b; }
+.svb-mini b { display:block; font-size:19px; color:#0b3b36; margin-top:2px; }
+.svb-res-row { border:1px solid #dbeae4; border-radius:14px; padding:10px 12px; margin-bottom:8px; background:#fff; }
+.svb-res-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+.svb-res-top b { font-size:16px; color:#0b3b36; }
+.svb-res-top .v { font-size:20px; font-weight:700; color:#0f766e; }
+.svb-res-meta { display:flex; gap:14px; flex-wrap:wrap; margin-top:6px; font-size:14px; color:#5c6f6b; }
+.svb-foot { margin:22px 0 0; display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:12.5px; color:#86a09a; border-top:1px solid #d9e7e0; padding-top:12px; }
+@media (max-width:820px){
+  .svb-band-in { flex-wrap:wrap; gap:12px; padding-top:18px; padding-bottom:24px; padding-inline:14px; }
+  .svb-plate { width:56px; height:56px; border-radius:16px; }
+  .svb-plate svg { width:40px; height:40px; }
+  .svb-band-txt { flex:1 1 0; min-width:0; }
+  .svb-band-txt h1 { font-size:18px; line-height:1.55; }
+  .svb-sub { font-size:12px; line-height:1.65; }
+  .svb-band-side { margin-inline-start:0; width:100%; flex-direction:row; justify-content:flex-start; align-items:center; gap:8px; flex-wrap:wrap; }
+  .svb-stamp { max-width:100%; padding:6px 11px; font-size:12px; border-radius:12px; }
+  .svb-stamp b { font-size:13px; }
+  .svb-wrap { padding:0 14px 24px; }
+  .svb-ident { margin-top:-14px; padding:16px 15px; border-radius:18px; }
+  .svb-title { font-size:15px; line-height:1.85; }
+  .svb-sups { grid-template-columns:1fr; }
+  .svb-kpis { grid-template-columns:1fr 1fr; gap:10px; }
+  .svb-kpi { padding:12px 13px; border-radius:16px; }
+  .svb-kpi .v { font-size:26px; }
+  .svb-grid { grid-template-columns:1fr; gap:12px; }
+  .svb-card { padding:15px 15px; border-radius:18px; }
+  .svb-cols2 { column-count:1; }
+  .svb-split { grid-template-columns:1fr; gap:14px; }
+  .svb-tbl { font-size:13.5px; }
+  .svb-tbl th, .svb-tbl td { padding:7px 8px; }
+  .svb-mini { grid-template-columns:1fr 1fr; }
+  .svb-foot { flex-direction:column; align-items:flex-start; gap:6px; }
+  /* جدول المجموعات: صفوف مقروءة بدل ستة أعمدة على شاشة ضيقة */
+  table.svb-gtbl { border:0; }
+  .svb-gtbl thead { display:none; }
+  .svb-gtbl, .svb-gtbl tbody { display:block; border:0; }
+  .svb-gtbl tr { display:flex; flex-wrap:wrap; gap:3px 9px; border:1px solid #dbeae4; border-radius:14px; padding:10px 12px; margin-bottom:8px; background:#fff; }
+  .svb-gtbl td { display:block; border:0; padding:0; text-align:right; }
+  .svb-gtbl td.c-name { order:1; font-weight:700; color:#0b3b36; font-size:15px; }
+  .svb-gtbl td.c-total { order:2; margin-inline-start:auto; white-space:nowrap; font-weight:700; color:#0f766e; font-size:15px; }
+  .svb-gtbl td.c-total::before { content:"الإجمالي "; font-weight:400; font-size:12.5px; color:#86a09a; }
+  .svb-gtbl td.c-fb { order:3; font-size:13px; color:#5c6f6b; }
+  .svb-gtbl td.c-fb::after { content:" +"; }
+  .svb-gtbl td.c-style { order:4; font-size:13px; color:#5c6f6b; }
+  .svb-gtbl td.c-g5, .svb-gtbl td.c-g6 { order:5; font-size:13px; color:#5c6f6b; }
+  .svb-gtbl td.c-g5::before { content:"· خامس "; }
+  .svb-gtbl td.c-g5::after { content:" ·"; }
+  .svb-gtbl td.c-g6::before { content:"سادس "; }
+}
 
 .cv-motif { position:absolute; inset:0; pointer-events:none;
   -webkit-mask-image: radial-gradient(ellipse 27% 38% at 50% 50%, transparent 40%, #000 100%);
@@ -2705,100 +2789,199 @@ function renderCover() {
 
 
 /* ================= ملخص للمشرفين ================= */
+const SV_SUPS = [
+  { nm: "أ.د. محمد سعد الدين محمد", pos: "أستاذ تكنولوجيا التعليم ورئيس القسم", ic: "cap" },
+  { nm: "د. مريم عبد العظيم عبد الرحيم", pos: "مدرس بقسم مناهج وطرق تدريس الرياضيات", ic: "book2" }
+];
+const SV_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const SV_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+function svStamp() {
+  const d = new Date();
+  const date = SV_DAYS[d.getDay()] + " " + arNum(d.getDate()) + " " + SV_MONTHS[d.getMonth()] + " " + arNum(d.getFullYear());
+  let h = d.getHours();
+  const mi = d.getMinutes();
+  const per = h < 12 ? "صباحاً" : "مساءً";
+  let h12 = h % 12;
+  if (h12 === 0) h12 = 12;
+  const time = arNum(h12) + ":" + (mi < 10 ? "٠" : "") + arNum(mi) + " " + per;
+  return { date: date, time: time };
+}
+/* أعداد المجموعات: من كشف الجهاز، أو من كشف الخادم، أو من ملخص المشرفين */
+function svEmptyCounts() {
+  return {
+    G1: { n: 0, g5: 0, g6: 0 }, G2: { n: 0, g5: 0, g6: 0 },
+    G3: { n: 0, g5: 0, g6: 0 }, G4: { n: 0, g5: 0, g6: 0 },
+    placed: 0, notStarted: 0, src: ""
+  };
+}
+function svCountsLocal() {
+  const c = svEmptyCounts();
+  rosterRows().forEach(function (r) {
+    const g = groupOf(r.code) || GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "";
+    if (!c[g]) { c.notStarted++; return; }
+    c[g].n++; c.placed++;
+    if (r.grade === 6) c[g].g6++; else if (r.grade === 5) c[g].g5++;
+  });
+  c.src = "local";
+  return c;
+}
+function svCountsFromPupils(list) {
+  const c = svEmptyCounts();
+  (list || []).forEach(function (p) {
+    if (!p || p.active === false) return;
+    const g = GROUP_NAMES[(p.style || "") + "|" + (p.feedback || "")] || "";
+    if (!c[g]) { c.notStarted++; return; }
+    c[g].n++; c.placed++;
+    if (p.grade === 6) c[g].g6++; else if (p.grade === 5) c[g].g5++;
+  });
+  c.src = "server";
+  return c;
+}
+function svCountsFromSummary(s) {
+  const c = svEmptyCounts();
+  ((s && s.groups) || []).forEach(function (g) {
+    if (!c[g.g]) return;
+    c[g.g].n = Number(g.n) || 0;
+    c.placed += Number(g.n) || 0;
+  });
+  const t = Number((s && s.total) || 0);
+  c.notStarted = Math.max(0, t - c.placed);
+  c.src = "summary";
+  return c;
+}
+function svGroupsHtml(c) {
+  let out = "";
+  ["G1", "G3", "G2", "G4"].forEach(function (g) {
+    const i = GROUP_INFO[g];
+    const v = c[g] || { n: 0, g5: 0, g6: 0 };
+    out += '<div class="svb-kpi"><div class="g">' + i.m + ' <small>' + i.fb + " + " + i.style + '</small></div>' +
+      '<div class="v">' + v.n + '</div>' +
+      '<div class="d">خامس ' + v.g5 + ' · سادس ' + v.g6 + '</div></div>';
+  });
+  return out;
+}
+function svGroupsNote(c) {
+  return "إجمالي من بدأ: " + c.placed + " تلميذا، ولم يبدأ بعد: " + c.notStarted + ". الأعداد فقط، دون أسماء أو أكواد.";
+}
+function svGroupRowsHtml(c) {
+  let out = "";
+  ["G1", "G3", "G2", "G4"].forEach(function (g) {
+    const i = GROUP_INFO[g];
+    const v = c[g] || { n: 0, g5: 0, g6: 0 };
+    out += '<tr><td class="c-name">' + i.m + '</td><td class="c-fb">' + i.fb + '</td><td class="c-style">' + i.style + '</td>' +
+      '<td class="num c-g5">' + v.g5 + '</td><td class="num c-g6">' + v.g6 + '</td><td class="num c-total">' + v.n + '</td></tr>';
+  });
+  return out;
+}
+function svPaintCounts(c) {
+  const box = $("#sv-groups"); if (box) box.innerHTML = svGroupsHtml(c);
+  const note = $("#sv-gnote"); if (note) note.textContent = svGroupsNote(c);
+  const tb = $("#sv-gtbody"); if (tb) tb.innerHTML = svGroupRowsHtml(c);
+}
 function renderSupervisors() {
   sfMode(false);
   document.body.classList.remove("is-cover");
   document.body.classList.remove("is-home");
   document.body.classList.add("is-brief");
-  const rows = rosterRows();
-  const counts = { G1: [0, 0], G3: [0, 0], G2: [0, 0], G4: [0, 0] };
-  let notStarted = 0, total = 0;
-  rows.forEach((r) => {
-    const g = groupOf(r.code);
-    const gr = gradeOf(r);
-    if (counts[g]) { if (gr === 6) counts[g][1]++; else if (gr === 5) counts[g][0]++; total++; } else notStarted++;
-  });
-  let groups = "";
-  ["G1", "G3", "G2", "G4"].forEach((g) => {
-    const i = GROUP_INFO[g];
-    groups += '<div class="sv-g"><b>' + i.m + '</b><span>' + i.fb + ' + ' + i.style + '</span>' +
-      '<div class="num">' + (counts[g][0] + counts[g][1]) + '</div>' +
-      '<span>خامس ' + counts[g][0] + ' · سادس ' + counts[g][1] + '</span></div>';
+  const cnt = svCountsLocal();
+  const stamp = svStamp();
+  const mark = coverMarkSVG().replace('class="cv-mark"', 'class="svb-mark"');
+  let sups = "";
+  SV_SUPS.forEach(function (s) {
+    sups += '<div class="svb-sup"><span class="ic">' + ico(s.ic) + '</span><span><span class="nm">' + s.nm + '</span><span class="pos">' + s.pos + '</span></span></div>';
   });
   setStage(
-    '<div class="sv">' +
-      '<div class="sv-grid-bg"></div>' +
-      '<div class="sv-head">' +
-        '<span class="sv-mark">' + coverMarkSVG().replace('class="cv-mark"', 'class="sv-logo"') + '</span>' +
-        '<div><h1>مشكاة — ملخص للمشرفين</h1><div class="sv-sub">بيئة تعلم إلكترونية لتنمية مهارات التنور الرياضياتي والوعي التكنولوجي</div></div>' +
-        '<a href="#" class="sv-back" id="sv-back">رجوع للرئيسية</a>' +
+    '<div class="svb">' +
+      '<div class="svb-band"><div class="svb-band-in">' +
+        '<span class="svb-plate">' + mark + '</span>' +
+        '<div class="svb-band-txt">' +
+          '<div class="svb-uni">جامعة الوادي الجديد</div>' +
+          '<h1>مشكاة — ملخص للمشرفين</h1>' +
+          '<div class="svb-sub">بيئة تعلم إلكترونية لتنمية مهارات التنور الرياضياتي والوعي التكنولوجي</div>' +
+        '</div>' +
+        '<div class="svb-band-side">' +
+          '<div class="svb-stamp"><b>' + stamp.date + '</b><span>' + stamp.time + '</span></div>' +
+          '<a href="#" class="svb-back" id="sv-back">رجوع للرئيسية</a>' +
+        '</div>' +
+      '</div></div>' +
+      '<div class="svb-wrap">' +
+        '<div class="svb-ident">' +
+          '<div class="svb-lbl">عنوان الدراسة</div>' +
+          '<p class="svb-title">التفاعل بين نمطي التغذية الراجعة (الفورية / المؤجلة) وأسلوب التعلم (سمعي / بصري) في بيئة تعلم إلكترونية وأثره على تنمية مهارات التنور الرياضياتي والوعي التكنولوجي لدى تلاميذ التعليم الأساسي.</p>' +
+          '<div class="svb-sups">' + sups + '</div>' +
+        '</div>' +
+        '<div class="svb-kpis" id="sv-groups">' + svGroupsHtml(cnt) + '</div>' +
+        '<div class="svb-grid">' +
+          '<div class="svb-card wide"><h2><span class="n">١</span> المشكلة وأسئلة الدراسة</h2>' +
+            '<p>تنمية مهارات التنور الرياضياتي والوعي التكنولوجي تحتاج بيئة تعلم إلكترونية تراعي الفروق بين التلاميذ في أسلوب التعلم، وتوقيت التغذية الراجعة المناسب لكل أسلوب. الدراسة الحالية تبحث في أثر التفاعل بين هذين المتغيرين داخل بيئة تعلم إلكترونية.</p>' +
+            '<ol class="svb-q">' +
+              '<li>ما أثر التفاعل بين نمطي التغذية الراجعة (الفورية / المؤجلة) وأسلوب التعلم (سمعي / بصري) في بيئة تعلم إلكترونية على تنمية مهارات التنور الرياضياتي لدى تلاميذ الصفين الخامس والسادس الابتدائي؟</li>' +
+              '<li>ما أثر هذا التفاعل على تنمية الوعي التكنولوجي لدى التلاميذ؟</li>' +
+              '<li>هل توجد فروق دالة إحصائيا بين متوسطات درجات المجموعات الأربع تعزى إلى التفاعل بين المتغيرين؟</li>' +
+            '</ol>' +
+            '<div class="svb-note">الصياغة مختصرة من عنوان الدراسة وتصميمها؛ التفاصيل الكاملة في خطة البحث.</div></div>' +
+          '<div class="svb-card wide"><h2><span class="n">٢</span> الأهداف</h2>' +
+            '<ul class="svb-list svb-cols2">' +
+              '<li>تنمية مهارات التنور الرياضياتي لدى تلاميذ الصفين الخامس والسادس الابتدائي.</li>' +
+              '<li>تنمية الوعي التكنولوجي لدى التلاميذ.</li>' +
+              '<li>الكشف عن أثر التفاعل بين نمطي التغذية الراجعة وأسلوب التعلم في البيئة الإلكترونية.</li>' +
+              '<li>تقديم بيئة تعلم إلكترونية جاهزة للاستخدام في تدريس التعبيرات العددية.</li>' +
+            '</ul></div>' +
+          '<div class="svb-card wide"><h2><span class="n">٣</span> التصميم التجريبي</h2>' +
+            '<div class="svb-split">' +
+              '<table class="svb-tbl"><tbody>' +
+                '<tr><th class="k">نوع التصميم</th><td>عاملي ٢ × ٢</td></tr>' +
+                '<tr><th class="k">العامل الأول</th><td>توقيت التغذية الراجعة: فورية / مؤجلة</td></tr>' +
+                '<tr><th class="k">العامل الثاني</th><td>أسلوب التعلم: سمعي / بصري</td></tr>' +
+                '<tr><th class="k">الصفوف</th><td>الخامس والسادس الابتدائي</td></tr>' +
+                '<tr><th class="k">التوزيع</th><td>أربع مجموعات تجريبية، والتوزيع غير عشوائي (تكافؤ)</td></tr>' +
+                '<tr><th class="k">مدة الجلسة</th><td>' + arNum(CFG.sessionMinutes) + ' دقيقة</td></tr>' +
+              '</tbody></table>' +
+              '<table class="svb-tbl svb-matrix"><thead><tr><th></th><th>سمعي</th><th>بصري</th></tr></thead><tbody>' +
+                '<tr><th>فورية</th><td>' + GROUP_INFO.G1.m + '</td><td>' + GROUP_INFO.G3.m + '</td></tr>' +
+                '<tr><th>مؤجلة</th><td>' + GROUP_INFO.G2.m + '</td><td>' + GROUP_INFO.G4.m + '</td></tr>' +
+              '</tbody></table>' +
+            '</div></div>' +
+          '<div class="svb-card"><h2><span class="n">٤</span> الأدوات</h2>' +
+            '<ul class="svb-list">' +
+              '<li>اختبار التنور الرياضياتي (قبلي / بعدي).</li>' +
+              '<li>اختبار الوعي التكنولوجي (قبلي / بعدي).</li>' +
+              '<li>بطاقة ملاحظة الأداء العملي.</li>' +
+              '<li>استبانة أسلوب التعلم (٢٤ موقفا) لتحديد الأسلوب السائد.</li>' +
+              '<li>أسئلة المنصة الثمانية: تحدد أسلوب التلميذ ومجموعته داخل البيئة.</li>' +
+            '</ul></div>' +
+          '<div class="svb-card"><h2><span class="n">٥</span> خطوات التنفيذ</h2>' +
+            '<ol class="svb-list">' +
+              '<li>إعداد الأدوات وعرضها على المحكمين وحساب الصدق والثبات.</li>' +
+              '<li>اختيار العينة، وتطبيق استبانة أسلوب التعلم، وتكافؤ المجموعات.</li>' +
+              '<li>الاختبار القبلي: التنور الرياضياتي والوعي التكنولوجي.</li>' +
+              '<li>تنفيذ التجربة على المنصة للمجموعات الأربع.</li>' +
+              '<li>الاختبار البعدي وتطبيق بطاقة الملاحظة.</li>' +
+              '<li>المعالجة الإحصائية وتحليل النتائج وتفسيرها.</li>' +
+            '</ol></div>' +
+          '<div class="svb-card wide"><h2><span class="n">٦</span> نبذة عن المنصة</h2>' +
+            '<p>«مشكاة» بيئة تعلم إلكترونية تعمل من المتصفح على الموبايل والكمبيوتر. التلميذ يدخل بكود من أربعة أرقام يصدره الباحث، ويختار صفه، ثم يجيب ثمانية أسئلة تحدد أسلوبه ومجموعته، فيشاهد شرح الدرس بالنسخة المناسبة لأسلوبه (مسموعة أو مرئية)، ويحل نشاطا قصيرا، ثم يؤدي الاختبار البعدي. لكل شاشة مسار واضح: ترحيب، قبلي، درس، بعدي، تسليم.</p>' +
+            '<ul class="svb-list">' +
+              '<li>محتوى مقرر على الصفين الخامس والسادس في التعبيرات العددية.</li>' +
+              '<li>شرح مسموع بالصوت، وشرح مرئي بخطوات ملونة مكتوبة لكل موضوع، وفيديوهات قصيرة جوه الدرس.</li>' +
+              '<li>آلة حاسبة ومساعد للأسئلة التقنية داخل المنصة.</li>' +
+              '<li>منطقة باحث لإدارة التلاميذ والاختبارات والنتائج والتصدير إلى Excel.</li>' +
+              '<li>تسجيل وقت الدخول والمدة الفعلية على المنصة لكل مستخدم.</li>' +
+            '</ul></div>' +
+          '<div class="svb-card wide"><h2><span class="n">٧</span> المجموعات وأعداد التلاميذ</h2>' +
+            '<table class="svb-tbl svb-gtbl"><thead><tr><th>المجموعة</th><th>التغذية الراجعة</th><th>أسلوب التعلم</th><th class="num c-g5">الصف الخامس</th><th class="num c-g6">الصف السادس</th><th class="num c-total">الإجمالي</th></tr></thead>' +
+            '<tbody id="sv-gtbody">' + svGroupRowsHtml(cnt) + '</tbody></table>' +
+            '<div class="svb-cap" id="sv-gnote">' + svGroupsNote(cnt) + '</div></div>' +
+          '<div class="svb-card wide"><h2><span class="n">٨</span> النتائج المجمعة</h2><div id="sv-res">' + svResultsHtml() + '</div></div>' +
+        '</div>' +
+        '<div class="svb-foot"><span>مشكاة · بيئة تعلم إلكترونية · جامعة الوادي الجديد</span><span>' + stamp.date + '</span></div>' +
       '</div>' +
-      '<div class="sv-sec"><h2><span class="n">١</span> المشكلة وأسئلة الدراسة</h2>' +
-        '<p>تنمية مهارات التنور الرياضياتي والوعي التكنولوجي تحتاج بيئة تعلم إلكترونية تراعي الفروق بين التلاميذ في أسلوب التعلم، وتوقيت التغذية الراجعة المناسب لكل أسلوب. الدراسة الحالية تبحث في أثر التفاعل بين هذين المتغيرين داخل بيئة تعلم إلكترونية.</p>' +
-        '<p><b>عنوان الدراسة:</b> التفاعل بين نمطي التغذية الراجعة (الفورية / المؤجلة) وأسلوب التعلم (سمعي / بصري) في بيئة تعلم إلكترونية وأثره على تنمية مهارات التنور الرياضياتي والوعي التكنولوجي لدى تلاميذ التعليم الأساسي.</p>' +
-        '<ul class="sv-list">' +
-          '<li>ما أثر التفاعل بين نمطي التغذية الراجعة (الفورية / المؤجلة) وأسلوب التعلم (سمعي / بصري) في بيئة تعلم إلكترونية على تنمية مهارات التنور الرياضياتي لدى تلاميذ الصفين الخامس والسادس الابتدائي؟</li>' +
-          '<li>ما أثر هذا التفاعل على تنمية الوعي التكنولوجي لدى التلاميذ؟</li>' +
-          '<li>هل توجد فروق دالة إحصائيا بين متوسطات درجات المجموعات الأربع تعزى إلى التفاعل بين المتغيرين؟</li>' +
-        '</ul>' +
-        '<p class="sv-note">الصياغة مختصرة من عنوان الدراسة وتصميمها؛ التفاصيل الكاملة في خطة البحث.</p></div>' +
-      '<div class="sv-sec"><h2><span class="n">٢</span> الأهداف</h2>' +
-        '<ul class="sv-list">' +
-          '<li>تنمية مهارات التنور الرياضياتي لدى تلاميذ الصفين الخامس والسادس الابتدائي.</li>' +
-          '<li>تنمية الوعي التكنولوجي لدى التلاميذ.</li>' +
-          '<li>الكشف عن أثر التفاعل بين نمطي التغذية الراجعة وأسلوب التعلم في البيئة الإلكترونية.</li>' +
-          '<li>تقديم بيئة تعلم إلكترونية جاهزة للاستخدام في تدريس التعبيرات العددية.</li>' +
-        '</ul></div>' +
-      '<div class="sv-sec"><h2><span class="n">٣</span> التصميم التجريبي</h2>' +
-        '<table class="sv-tbl">' +
-          '<tr><td>نوع التصميم</td><td>عاملي ٢ × ٢</td></tr>' +
-          '<tr><td>العامل الأول</td><td>توقيت التغذية الراجعة: فورية / مؤجلة</td></tr>' +
-          '<tr><td>العامل الثاني</td><td>أسلوب التعلم: سمعي / بصري</td></tr>' +
-          '<tr><td>الصفوف</td><td>الخامس والسادس الابتدائي</td></tr>' +
-          '<tr><td>التوزيع</td><td>أربع مجموعات تجريبية، والتوزيع غير عشوائي (تكافؤ)</td></tr>' +
-          '<tr><td>مدة الجلسة</td><td>' + arNum(CFG.sessionMinutes) + ' دقيقة</td></tr>' +
-        '</table>' +
-        '<table class="sv-tbl" style="margin-top:10px">' +
-          '<tr><th></th><th>سمعي</th><th>بصري</th></tr>' +
-          '<tr><th>فورية</th><td>' + GROUP_INFO.G1.m + '</td><td>' + GROUP_INFO.G3.m + '</td></tr>' +
-          '<tr><th>مؤجلة</th><td>' + GROUP_INFO.G2.m + '</td><td>' + GROUP_INFO.G4.m + '</td></tr>' +
-        '</table></div>' +
-      '<div class="sv-two">' +
-        '<div class="sv-sec"><h2><span class="n">٤</span> الأدوات</h2>' +
-          '<ul class="sv-list">' +
-            '<li>اختبار التنور الرياضياتي (قبلي / بعدي).</li>' +
-            '<li>اختبار الوعي التكنولوجي (قبلي / بعدي).</li>' +
-            '<li>بطاقة ملاحظة الأداء العملي.</li>' +
-            '<li>استبانة أسلوب التعلم (٢٤ موقفا) لتحديد الأسلوب السائد.</li>' +
-            '<li>أسئلة المنصة الثمانية: تحدد أسلوب التلميذ ومجموعته داخل البيئة.</li>' +
-          '</ul></div>' +
-        '<div class="sv-sec"><h2><span class="n">٥</span> خطوات التنفيذ</h2>' +
-          '<ol class="sv-list">' +
-            '<li>إعداد الأدوات وعرضها على المحكمين وحساب الصدق والثبات.</li>' +
-            '<li>اختيار العينة، وتطبيق استبانة أسلوب التعلم، وتكافؤ المجموعات.</li>' +
-            '<li>الاختبار القبلي: التنور الرياضياتي والوعي التكنولوجي.</li>' +
-            '<li>تنفيذ التجربة على المنصة للمجموعات الأربع.</li>' +
-            '<li>الاختبار البعدي وتطبيق بطاقة الملاحظة.</li>' +
-            '<li>المعالجة الإحصائية وتحليل النتائج وتفسيرها.</li>' +
-          '</ol></div>' +
-      '</div>' +
-      '<div class="sv-sec"><h2><span class="n">٦</span> نبذة عن المنصة</h2>' +
-        '<p>«مشكاة» بيئة تعلم إلكترونية تعمل من المتصفح على الموبايل والكمبيوتر. التلميذ يدخل بكود من أربعة أرقام يصدره الباحث، ويختار صفه، ثم يجيب ثمانية أسئلة تحدد أسلوبه ومجموعته، فيشاهد شرح الدرس بالنسخة المناسبة لأسلوبه (مسموعة أو مرئية)، ويحل نشاطا قصيرا، ثم يؤدي الاختبار البعدي. لكل شاشة مسار واضح: ترحيب، قبلي، درس، بعدي، تسليم.</p>' +
-        '<ul class="sv-list">' +
-          '<li>محتوى مقرر على الصفين الخامس والسادس في التعبيرات العددية.</li>' +
-          '<li>شرح مسموع بالصوت، وشرح مرئي بخطوات ملونة مكتوبة لكل موضوع، وفيديوهات قصيرة جوه الدرس.</li>' +
-          '<li>آلة حاسبة ومساعد للأسئلة التقنية داخل المنصة.</li>' +
-          '<li>منطقة باحث لإدارة التلاميذ والاختبارات والنتائج والتصدير إلى Excel.</li>' +
-          '<li>تسجيل وقت الدخول والمدة الفعلية على المنصة لكل مستخدم.</li>' +
-        '</ul></div>' +
-      '<div class="sv-sec"><h2><span class="n">٧</span> المجموعات وأعداد التلاميذ</h2>' +
-        '<div class="sv-groups">' + groups + '</div>' +
-        '<p class="sv-note">إجمالي من بدأ: ' + total + ' تلميذا، ولم يبدأ بعد: ' + notStarted + '. الأعداد فقط، دون أسماء أو أكواد.</p></div>' +
-      '<div id="sv-res">' + svResultsHtml() + '</div>' +
     '</div>'
   );
+  const stg = document.getElementById("stage");
+  if (stg) stg.classList.add("svb-stage");
   const back = $("#sv-back");
-  if (back) back.onclick = (e) => { e.preventDefault(); document.body.classList.remove("is-brief"); renderHome(); };
+  if (back) back.onclick = function (e) { e.preventDefault(); document.body.classList.remove("is-brief"); renderHome(); };
   try { boardLoad(); } catch (e) {}
   setNav({ prev: false, hideNext: true });
 }
@@ -6949,42 +7132,51 @@ function publishSummary() {
 function boardLoad() {
   if (!CLOUD.enabled) return;
   CLOUD.init()
-    .then(function () { return CLOUD.summaryGet(); })
-    .then(function (s) { if (s) { BOARD_SUMMARY = s; const box = $("#sv-res"); if (box) box.innerHTML = svResultsHtml(); } })
+    .then(function () {
+      return Promise.all([
+        CLOUD.summaryGet().catch(function () { return null; }),
+        CLOUD.listPupilsPublic().catch(function () { return []; })
+      ]);
+    })
+    .then(function (res) {
+      const s = res[0];
+      const pupils = res[1] || [];
+      if (s) { BOARD_SUMMARY = s; const box = $("#sv-res"); if (box) box.innerHTML = svResultsHtml(); }
+      let cnt = null;
+      if (pupils.length) cnt = svCountsFromPupils(pupils);
+      else if (s && s.groups) cnt = svCountsFromSummary(s);
+      if (cnt) svPaintCounts(cnt);
+    })
     .catch(function () {});
 }
 function svResultsHtml() {
   const s = BOARD_SUMMARY;
   if (!s) {
-    return '<div class="sv-sec sv-pending"><h2><span class="n">٨</span> النتائج المجمعة</h2>' +
-      '<p>النتائج المجمعة لسه مش جاهزة. هتظهر هنا أول ما تكون متاحة، والأرقام من غير أسماء ومن غير أكواد.</p></div>';
+    return '<div class="svb-pending">النتائج المجمعة لسه مش جاهزة. هتظهر هنا أول ما تكون متاحة، والأرقام من غير أسماء ومن غير أكواد.</div>';
   }
   const pc = function (v) { return (v === null || v === undefined) ? "—" : arNum(v) + "٪"; };
   const rate = function (a, b) { return b ? arNum(Math.round(a * 100 / b)) + "٪" : "—"; };
   let rows = "";
   (s.groups || []).forEach(function (g) {
     const i = GROUP_INFO[g.g] || {};
-    rows += '<div style="border:1px solid #d7e8e2;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff">' +
-      '<div style="display:flex;justify-content:space-between;align-items:baseline">' +
-        '<b style="font-size:18px">' + esc(i.m || g.g) + ' — ' + esc((i.fb || "") + " + " + (i.style || "")) + '</b>' +
-        '<span style="font-size:22px;font-weight:700;color:#0f766e">' + arNum(g.n) + '</span>' +
-      '</div>' +
-      '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:16px;color:#5c6f6b">' +
+    rows += '<div class="svb-res-row">' +
+      '<div class="svb-res-top"><b>' + esc(i.m || g.g) + ' — ' + esc((i.fb || "") + " + " + (i.style || "")) + '</b>' +
+      '<span class="v">' + arNum(g.n) + '</span></div>' +
+      '<div class="svb-res-meta">' +
         '<span>التنور: <b>' + pc(g.mp) + ' ← ' + pc(g.mq) + '</b></span>' +
         '<span>الوعي: <b>' + pc(g.tp) + ' ← ' + pc(g.tq) + '</b></span>' +
       '</div>' +
-      '<div style="margin-top:4px;font-size:15px;color:#5c6f6b">خلصوا الدروس: ' + arNum(g.lessons) + ' من ' + arNum(g.n) + ' · خلصوا البعدي: ' + arNum(g.posts) + ' من ' + arNum(g.n) + '</div>' +
+      '<div class="svb-res-meta">خلصوا الدروس: ' + arNum(g.lessons) + ' من ' + arNum(g.n) + ' · خلصوا البعدي: ' + arNum(g.posts) + ' من ' + arNum(g.n) + '</div>' +
     '</div>';
   });
-  return '<div class="sv-sec"><h2><span class="n">٨</span> النتائج المجمعة</h2>' +
-    '<div class="grid2" style="margin-bottom:10px">' +
-      '<div class="mini"><b>عدد التلاميذ</b>' + arNum(s.total || 0) + '</div>' +
-      '<div class="mini"><b>بدأوا فعلا</b>' + arNum(s.started || 0) + ' (' + rate(s.started || 0, s.total || 0) + ')</div>' +
-      '<div class="mini"><b>خلصوا الدروس</b>' + arNum(s.lessons || 0) + ' (' + rate(s.lessons || 0, s.total || 0) + ')</div>' +
-      '<div class="mini"><b>خلصوا الاختبارين البعديين</b>' + arNum(s.posts || 0) + ' (' + rate(s.posts || 0, s.total || 0) + ')</div>' +
+  return '<div class="svb-mini">' +
+      '<div><b>عدد التلاميذ</b>' + arNum(s.total || 0) + '</div>' +
+      '<div><b>بدأوا فعلا</b>' + arNum(s.started || 0) + ' (' + rate(s.started || 0, s.total || 0) + ')</div>' +
+      '<div><b>خلصوا الدروس</b>' + arNum(s.lessons || 0) + ' (' + rate(s.lessons || 0, s.total || 0) + ')</div>' +
+      '<div><b>خلصوا الاختبارين البعديين</b>' + arNum(s.posts || 0) + ' (' + rate(s.posts || 0, s.total || 0) + ')</div>' +
     '</div>' +
     '<div>' + rows + '</div>' +
-    '<p class="sv-note">المتوسطات كنسبة مئوية من الدرجة الكاملة. أرقام مجمعة فقط، دون أسماء أو أكواد.</p></div>';
+    '<p class="svb-note">المتوسطات كنسبة مئوية من الدرجة الكاملة. أرقام مجمعة فقط، دون أسماء أو أكواد.</p>';
 }
 
 /* ================= التنقل والتشغيل ================= */
