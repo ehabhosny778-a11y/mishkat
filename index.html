@@ -2843,7 +2843,7 @@ function svCountsFromPupils(list) {
   c.ok = true; c.src = "server";
   return c;
 }
-function svDash(v, ok) { return ok ? arNum(v) : "—"; }
+function svDash(v, ok) { return ok ? String(v) : "—"; }
 function svGroupsHtml(c) {
   let out = "";
   ["G1", "G3", "G2", "G4"].forEach(function (g) {
@@ -2857,8 +2857,8 @@ function svGroupsHtml(c) {
 }
 function svGroupsNote(c) {
   if (!c.ok) return "الأعداد هتظهر هنا أول ما تتصل الصفحة بالسحابة. مفيش أرقام محفوظة على الجهاز.";
-  return "داخل الأعداد: " + arNum(c.placed) + " تلميذا. خارج الأعداد: صف غير محدد " + arNum(c.noGrade) +
-    " · لسه مابدأ " + arNum(c.notStarted) + ". الأعداد فقط، دون أسماء أو أكواد.";
+  return "داخل الأعداد: " + c.placed + " تلميذا. خارج الأعداد: صف غير محدد " + c.noGrade +
+    " · لسه مابدأ " + c.notStarted + ". الأعداد فقط، دون أسماء أو أكواد.";
 }
 function svGroupRowsHtml(c) {
   let out = "", t5 = 0, t6 = 0, tn = 0;
