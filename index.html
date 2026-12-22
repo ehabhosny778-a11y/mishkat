@@ -614,6 +614,7 @@ main.svb-stage { max-width:none; width:100%; padding:0; }
 .svb-matrix tbody th { background:#f7fbf9; color:#5c6f6b; text-align:right; }
 .svb-matrix td { text-align:center; font-weight:700; color:#0b5b54; }
 .svb-cap { font-size:12.5px; color:#86a09a; margin-top:8px; }
+.svb-trow td { font-weight:700; background:#f4faf7; border-top:2px solid #dbeae4; }
 .svb-pending { border:1px dashed #ecd9ac; background:#fffdf6; border-radius:14px; padding:14px 16px; color:#7a5a12; font-size:14.5px; }
 .svb-mini { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:10px; }
 .svb-mini > div { background:#f7fbf9; border:1px solid #e6f0eb; border-radius:14px; padding:10px 12px; font-size:13px; color:#5c6f6b; }
@@ -2806,71 +2807,70 @@ function svStamp() {
   const time = arNum(h12) + ":" + (mi < 10 ? "٠" : "") + arNum(mi) + " " + per;
   return { date: date, time: time };
 }
-/* أعداد المجموعات: من كشف الجهاز، أو من كشف الخادم، أو من ملخص المشرفين */
+/* أعداد المجموعات: مصدر واحد = كشف التلاميذ على السحابة.
+   التلميذ من غير صف مسجل أو اللي لسه مابدأش بره أعداد المجموعات،
+   والتلميذ التجريبي ٩٩٩٩ مستبعد من كل رقم. */
 function svEmptyCounts() {
   return {
     G1: { n: 0, g5: 0, g6: 0 }, G2: { n: 0, g5: 0, g6: 0 },
     G3: { n: 0, g5: 0, g6: 0 }, G4: { n: 0, g5: 0, g6: 0 },
-    placed: 0, notStarted: 0, src: ""
+    placed: 0, notStarted: 0, noGrade: 0, ok: false, src: ""
   };
 }
-function svCountsLocal() {
-  const c = svEmptyCounts();
-  rosterRows().forEach(function (r) {
-    const g = groupOf(r.code) || GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "";
-    if (!c[g]) { c.notStarted++; return; }
-    c[g].n++; c.placed++;
-    if (r.grade === 6) c[g].g6++; else if (r.grade === 5) c[g].g5++;
-  });
-  c.src = "local";
-  return c;
+function svIsTestPupil(p) {
+  const raw = (p && (p.code || p.__id || p.id || p.key)) || "";
+  const code = String(raw).replace(/\D/g, "");
+  if (code === "9999") return true;
+  const nm = String((p && (p.name || p.studentName)) || "");
+  return /تجريب/.test(nm);
 }
 function svCountsFromPupils(list) {
   const c = svEmptyCounts();
   (list || []).forEach(function (p) {
     if (!p || p.active === false) return;
+    if (svIsTestPupil(p)) return;
     const g = GROUP_NAMES[(p.style || "") + "|" + (p.feedback || "")] || "";
     if (!c[g]) { c.notStarted++; return; }
-    c[g].n++; c.placed++;
-    if (p.grade === 6) c[g].g6++; else if (p.grade === 5) c[g].g5++;
+    const gr = Number(p.grade);
+    if (gr === 5 || gr === 6) {
+      c[g].n++;
+      if (gr === 6) c[g].g6++; else c[g].g5++;
+      c.placed++;
+    } else {
+      c.noGrade++;
+    }
   });
-  c.src = "server";
+  c.ok = true; c.src = "server";
   return c;
 }
-function svCountsFromSummary(s) {
-  const c = svEmptyCounts();
-  ((s && s.groups) || []).forEach(function (g) {
-    if (!c[g.g]) return;
-    c[g.g].n = Number(g.n) || 0;
-    c.placed += Number(g.n) || 0;
-  });
-  const t = Number((s && s.total) || 0);
-  c.notStarted = Math.max(0, t - c.placed);
-  c.src = "summary";
-  return c;
-}
+function svDash(v, ok) { return ok ? arNum(v) : "—"; }
 function svGroupsHtml(c) {
   let out = "";
   ["G1", "G3", "G2", "G4"].forEach(function (g) {
     const i = GROUP_INFO[g];
     const v = c[g] || { n: 0, g5: 0, g6: 0 };
     out += '<div class="svb-kpi"><div class="g">' + i.m + ' <small>' + i.fb + " + " + i.style + '</small></div>' +
-      '<div class="v">' + v.n + '</div>' +
-      '<div class="d">خامس ' + v.g5 + ' · سادس ' + v.g6 + '</div></div>';
+      '<div class="v">' + svDash(v.n, c.ok) + '</div>' +
+      '<div class="d">خامس ' + svDash(v.g5, c.ok) + ' · سادس ' + svDash(v.g6, c.ok) + '</div></div>';
   });
   return out;
 }
 function svGroupsNote(c) {
-  return "إجمالي من بدأ: " + c.placed + " تلميذا، ولم يبدأ بعد: " + c.notStarted + ". الأعداد فقط، دون أسماء أو أكواد.";
+  if (!c.ok) return "الأعداد هتظهر هنا أول ما تتصل الصفحة بالسحابة. مفيش أرقام محفوظة على الجهاز.";
+  return "داخل الأعداد: " + arNum(c.placed) + " تلميذا. خارج الأعداد: صف غير محدد " + arNum(c.noGrade) +
+    " · لسه مابدأ " + arNum(c.notStarted) + ". الأعداد فقط، دون أسماء أو أكواد.";
 }
 function svGroupRowsHtml(c) {
-  let out = "";
+  let out = "", t5 = 0, t6 = 0, tn = 0;
   ["G1", "G3", "G2", "G4"].forEach(function (g) {
     const i = GROUP_INFO[g];
     const v = c[g] || { n: 0, g5: 0, g6: 0 };
+    t5 += v.g5; t6 += v.g6; tn += v.n;
     out += '<tr><td class="c-name">' + i.m + '</td><td class="c-fb">' + i.fb + '</td><td class="c-style">' + i.style + '</td>' +
-      '<td class="num c-g5">' + v.g5 + '</td><td class="num c-g6">' + v.g6 + '</td><td class="num c-total">' + v.n + '</td></tr>';
+      '<td class="num c-g5">' + svDash(v.g5, c.ok) + '</td><td class="num c-g6">' + svDash(v.g6, c.ok) + '</td><td class="num c-total">' + svDash(v.n, c.ok) + '</td></tr>';
   });
+  out += '<tr class="svb-trow"><td class="c-name">الإجمالي</td><td class="c-fb"></td><td class="c-style"></td>' +
+    '<td class="num c-g5">' + svDash(t5, c.ok) + '</td><td class="num c-g6">' + svDash(t6, c.ok) + '</td><td class="num c-total">' + svDash(tn, c.ok) + '</td></tr>';
   return out;
 }
 function svPaintCounts(c) {
@@ -2883,7 +2883,7 @@ function renderSupervisors() {
   document.body.classList.remove("is-cover");
   document.body.classList.remove("is-home");
   document.body.classList.add("is-brief");
-  const cnt = svCountsLocal();
+  const cnt = svEmptyCounts();
   const stamp = svStamp();
   const mark = coverMarkSVG().replace('class="cv-mark"', 'class="svb-mark"');
   let sups = "";
@@ -7135,17 +7135,14 @@ function boardLoad() {
     .then(function () {
       return Promise.all([
         CLOUD.summaryGet().catch(function () { return null; }),
-        CLOUD.listPupilsPublic().catch(function () { return []; })
+        CLOUD.listPupilsPublic().catch(function () { return null; })
       ]);
     })
     .then(function (res) {
       const s = res[0];
-      const pupils = res[1] || [];
+      const pupils = res[1];
       if (s) { BOARD_SUMMARY = s; const box = $("#sv-res"); if (box) box.innerHTML = svResultsHtml(); }
-      let cnt = null;
-      if (pupils.length) cnt = svCountsFromPupils(pupils);
-      else if (s && s.groups) cnt = svCountsFromSummary(s);
-      if (cnt) svPaintCounts(cnt);
+      if (pupils && pupils.length) svPaintCounts(svCountsFromPupils(pupils));
     })
     .catch(function () {});
 }
