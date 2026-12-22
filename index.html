@@ -3451,18 +3451,25 @@ function sfShow(o) {
 function testDone(k, ph) { const t = S.tests && S.tests[k] && S.tests[k][ph]; return !!(t && t.total); }
 
 /* شاشة التلميذ: نحسب هو واقف فين، ونعرض له الشاشة دي بس */
+let HOME_TOKEN = 0;
 function renderStudentHome() {
   S.step = null;
   document.body.classList.remove("is-home");
+  const tok = ++HOME_TOKEN;
   if (!S.pupil) { renderLogin(); return; }
   if (!S.gradePicked) { renderGradeStep(); return; }
   if (!S.welcomeDone) { renderWelcomeScreen(); return; }
   if (!S.style) { renderQuestionsScreen(); return; }
   if (!testDone("math", "pre") || !testDone("tech", "pre")) { renderPreFlow(); return; }
   if (!S.finished) { renderMathLessonCard(); return; }
-  if (!S.techDone) { renderTechLessonCard(); return; }
-  if (!testDone("math", "post") || !testDone("tech", "post")) { renderPostFlow(); return; }
-  renderHandInScreen();
+  /* خلص درس الرياضيات: لو فاضل فيديو منه ما اتفرجش عليه، نوديه عليه هو الأول بدل درس الوعي */
+  vidPendingKeys("math").then(function (p) {
+    if (tok !== HOME_TOKEN) return;
+    if (p.length) { renderLessonVideosCard("math", p.length); return; }
+    if (!S.techDone) { renderTechLessonCard(); return; }
+    if (!testDone("math", "post") || !testDone("tech", "post")) { renderPostFlow(); return; }
+    renderHandInScreen();
+  });
 }
 
 function renderQuestionsScreen() {
@@ -3528,9 +3535,19 @@ function renderTestIntro(k, ph) {
     art: testArt(k), artCls: "sf-art--big",
     title: ph === "pre" ? "الاختبار القبلي" : "الاختبار البعدي",
     sub: nm + " — " + arNum(items.length) + " سؤال. جاوب لوحدك.",
+    extra: ph === "post" ? '<button class="btn ghost" id="sf-vids">فيديوهات الدرس</button>' : '',
     btn: "ابدأ",
     onBtn: () => startTest(k, ph)
   });
+  /* التلميذ يقدر يرجع لفيديوهات درسه من هنا في أي وقت، من غير ما يتوه */
+  const vb = $("#sf-vids");
+  if (vb) vb.onclick = () => {
+    vidPendingKeys(k).then(function (p) {
+      const list = p.length ? p : vidReqKeys(k);
+      if (!list.length) return;
+      renderVideoStep(list, 0, function () { renderTestIntro(k, ph); });
+    });
+  };
 }
 function afterTest(k, ph) {
   if (ph === "pre") {
@@ -3560,6 +3577,17 @@ function renderTechLessonCard() {
     sub: "أربعة فيديوهات قصيرة، وبعدها الاختبار البعدي.",
     btn: "ابدأ الدرس",
     onBtn: startTechLesson
+  });
+}
+/* كارت فيديوهات الدرس اللي فاضلة: التلميذ يشوفها من غير ما يتوه */
+function renderLessonVideosCard(kind, n) {
+  const isTech = kind === "tech";
+  sfShow({
+    art: isTech ? techLessonArt() : lessonArt(CFG.grade === 6 ? "dist" : "expr"), artCls: "sf-art--big",
+    title: isTech ? "فيديوهات درس الوعي التكنولوجي" : "فيديوهات درس الرياضيات",
+    sub: "فاضل " + arNum(n) + " فيديو من شرح درسك. اتفرج عليهم للآخر، وبعدها الاختبار البعدي يفتح.",
+    btn: "اتفرج على الفيديوهات",
+    onBtn: () => playLessonVideos(kind, false, () => renderStudentHome())
   });
 }
 function vidProbeAll(keys) {
@@ -6411,11 +6439,11 @@ function startTest(k, phase) {
     vidPendingKeys(isTech ? "tech" : "math").then((p) => {
       if (p.length) {
         openModal('<h3>الاختبار البعدي</h3><p>' + (isTech
-          ? 'لازم تتفرج على فيديوهات درس الوعي التكنولوجي للآخر الأول (من «دروسي ← الوعي التكنولوجي»)، وبعدها الاختبار يفتح.'
-          : 'لازم تتفرج على فيديوهات الشرح للآخر الأول، وبعدها الاختبار يفتح.') + '</p>' +
-          '<div style="margin-top:12px"><button class="btn" id="lk-ok">' + (isTech ? 'تمام، افتح الدرس' : 'تمام، هتفرج') + '</button></div>');
+          ? 'لازم تتفرج على فيديوهات درس الوعي التكنولوجي للآخر الأول. فاضل ' + arNum(p.length) + ' فيديو من درسك، وهيفتحوا لك دلوقتي واحد ورا التاني، وبعدهم الاختبار يفتح.'
+          : 'لازم تتفرج على فيديوهات شرح درس الرياضيات للآخر الأول. فاضل ' + arNum(p.length) + ' فيديو من درسك، وهيفتحوا لك دلوقتي واحد ورا التاني، وبعدهم الاختبار يفتح.') + '</p>' +
+          '<div style="margin-top:12px"><button class="btn" id="lk-ok">تمام، افتح الفيديوهات</button></div>');
         const b = $("#lk-ok");
-        if (b) b.onclick = () => { closeModal(); if (isTech) renderTechLesson(); else renderStudentHome(); };
+        if (b) b.onclick = () => { closeModal(); playLessonVideos(isTech ? "tech" : "math", false, () => startTest(k, phase)); };
       } else startTestCore(k, phase);
     });
     return;
@@ -6753,6 +6781,17 @@ function vidPendingKeys(kind) {
   const keys = vidReqKeys(kind === "tech" ? "tech" : "math");
   return Promise.all(keys.map((k) => vidProbe(vidSrc(k)))).then((oks) =>
     keys.filter((k, i) => oks[i] && !(S.vidSeen && S.vidSeen[k])));
+}
+/* يشغّل فيديوهات الدرس الناقصة بس (أو كلها لو all)، وبعد آخر فيديو يروح للي بعده */
+function playLessonVideos(kind, all, after) {
+  const kd = kind === "tech" ? "tech" : "math";
+  const back = after || function () { renderStudentHome(); };
+  const run = function (keys) {
+    if (!keys.length) { back(); return; }
+    renderVideoStep(keys, 0, back);
+  };
+  if (all) vidProbeAll(vidReqKeys(kd)).then(run);
+  else vidPendingKeys(kd).then(run);
 }
 /* تتبّع المشاهدة: التقديم للأمام ممنوع، والفيديو يُحسب لما يوصل للآخر */
 function vidTrack(v, key) {
