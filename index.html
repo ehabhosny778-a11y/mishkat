@@ -1002,10 +1002,87 @@ body.sf-mode #topbar #brand-txt{display:none}
 .sf-play{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;background:rgba(15,118,110,.92);color:#fff;font-size:40px;line-height:1;border:0;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0 0 4px}
 .sf-play.hide{display:none}
 </style>
+<style>
+/* ===== مكونات الوحدة الجديدة ===== */
+.u9-map h2{font-size:22px;margin:0 0 2px;color:#0b5b54}
+.u9-map .lead{margin:0 0 8px}
+.u9-bar{height:10px;border-radius:99px;background:#e7efec;overflow:hidden;margin:10px 0 6px;direction:ltr}
+.u9-bar i{display:block;height:100%;background:linear-gradient(90deg,#0f766e,#d99a2b);border-radius:99px}
+.u9-concept{font-weight:700;color:#0b5b54;margin:16px 0 8px;font-size:15px;border-right:4px solid #d99a2b;padding-right:8px}
+.u9-card{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:#fff;border:2px solid #dbe7e4;border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-family:inherit}
+.u9-card.is-cur{border-color:#0f766e;background:#f2fbf8;box-shadow:0 6px 18px rgba(15,118,110,.13)}
+.u9-card.is-done{border-color:#bfe3d0;background:#f7fdf9}
+.u9-card[disabled]{opacity:.55;cursor:not-allowed}
+.u9-n{flex:0 0 34px;height:34px;border-radius:50%;background:#0f766e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.u9-card.is-done .u9-n{background:#2e8f52}
+.u9-card[disabled] .u9-n{background:#9db3b0}
+.u9-t{flex:1;font-weight:600;color:#14312e;font-size:16px;line-height:1.5}
+.u9-s{font-size:12px;color:#6b7f7c;white-space:nowrap}
+.u9-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.u9-head h2{margin:0;font-size:21px;line-height:1.6}
+.u9-step{background:#fdf3e0;color:#8a5a00;border:1px solid #efd39b;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.u9-opts{display:grid;gap:10px;margin-top:12px}
+.u9-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:14px 16px;border:2px solid #dbe7e4;border-radius:14px;background:#fff;cursor:pointer;font-family:inherit;font-size:16px;color:#14312e}
+.u9-opt.sel{border-color:#0f766e;background:#f2fbf8}
+.u9-opt[disabled]{opacity:.7}
+.u9-opt .k{flex:0 0 26px;height:26px;border-radius:8px;background:#eef5f3;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0b5b54}
+.u9-rev{border:1px solid #e3ecea;border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fbfdfc;line-height:1.7}
+.u9-rev .ok{color:#1c7a44;font-weight:700}
+.u9-rev .no{color:#a53b2e;font-weight:700}
+.u9-audio{margin:10px 0}
+.u9-rule-audio{background:#f7fbfa;border:1px solid #dbe7e4;border-radius:12px;padding:12px;line-height:1.9}
+.sit-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.sit-badge{background:#eef5f3;color:#0b5b54;border-radius:99px;padding:5px 14px;font-size:13px;font-weight:700}
+.sit-time{font-size:13px;color:#6b7f7c}
+.sit-stem{font-size:20px;line-height:1.75;margin:6px 0 14px;color:#14312e}
+.sit-q{margin-bottom:12px}
+.sit-q label{display:block;font-weight:600;margin-bottom:6px;color:#14312e;line-height:1.6}
+.sit-in{width:100%;font-family:inherit;font-size:15px;line-height:1.6}
+.sit-score-list{max-height:52vh;overflow:auto;margin:10px 0;padding-left:4px}
+.sit-score-row{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #eef2f1;padding:10px 0}
+.sit-score-q{flex:1;font-size:14px;line-height:1.7}
+.sit-mark{width:72px;padding:8px;border-radius:10px;border:2px solid #dbe7e4;font-family:inherit;font-size:15px}
+
+</style>
+<style>
+/* تصحيحات اتجاه المعادلات والنسب */
+.sit-ans{margin-top:6px;background:#f4f8f7;border-radius:8px;padding:6px 8px;font-size:13px;line-height:1.8}
+.sit-ans .sit-a{display:inline-block;margin-left:10px}
+.sit-model{margin-top:4px;background:#fdf6e8;border-radius:8px;padding:6px 8px;font-size:13px;line-height:1.9}
+.mathL{direction:ltr; unicode-bidi:bidi-override; display:inline-block; font-family:"Cambria Math","Segoe UI",Georgia,serif; font-size:22px; line-height:1.5}
+.u9-writing{direction:rtl; text-align:center; font-size:22px; line-height:1.9; margin-top:6px}
+.steps .mathL{display:block;margin-top:2px}
+.eq{display:block; direction:ltr; unicode-bidi:bidi-override; text-align:center; margin:8px 0; font-family:"Cambria Math","Segoe UI",Georgia,serif; font-size:23px; line-height:1.5}
+.rtlNum{direction:rtl; unicode-bidi:isolate; display:inline-block}
+.mathL{display:block; direction:ltr; unicode-bidi:bidi-override; text-align:center; margin:4px 0}
+.eqi{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","Segoe UI",Georgia,serif;font-size:19px;margin:0 4px}
+.model-line{line-height:2}
+.model-eqs{margin-top:8px;background:#fffdf6;border-radius:8px;padding:6px 8px}
+.model-eqs .eq{font-size:20px;margin:4px 0}
+.eq .u{font-family:"Segoe UI",Tahoma,sans-serif;font-size:18px;direction:rtl;unicode-bidi:isolate}
+.eq{display:block;direction:ltr;unicode-bidi:bidi-override;text-align:center;margin:8px 0;font-family:"Cambria Math","Segoe UI",Georgia,serif;font-size:23px;line-height:1.5}
+.eqi{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:"Cambria Math","Segoe UI",Georgia,serif;font-size:19px;margin:0 4px}
+.rtlNum{direction:rtl;unicode-bidi:isolate;display:inline-block}
+.model-line{line-height:2}
+.model-eqs{margin-top:8px;background:#fffdf6;border-radius:8px;padding:6px 8px}
+.model-eqs .eq{font-size:20px;margin:4px 0}
+.eq{display:inline-block;direction:ltr;unicode-bidi:bidi-override;white-space:nowrap;font-family:"Cambria Math","Segoe UI",Georgia,serif;font-size:22px;margin:0 3px;line-height:1.6}
+.eqi{display:inline-block;direction:ltr;unicode-bidi:bidi-override;white-space:nowrap;font-family:"Cambria Math","Segoe UI",Georgia,serif;font-size:19px;margin:0 3px}
+.rtx{display:inline-block;direction:rtl;unicode-bidi:isolate;white-space:nowrap;font-family:"Cambria Math","Segoe UI",Georgia,serif;font-size:22px;margin:0 3px;line-height:1.6}
+.rtxi{display:inline-block;direction:rtl;unicode-bidi:isolate;white-space:nowrap;font-family:"Cambria Math","Segoe UI",Georgia,serif;font-size:19px;margin:0 3px}
+.cards4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vis-card{min-width:0;overflow-wrap:anywhere}
+.vis-card .eq,.vis-card .rtx{font-size:17px;white-space:normal}
+
+.model-eqs .eq,.model-eqs .rtx{display:block;white-space:normal;text-align:center;margin:6px 0}
+.mathL{unicode-bidi:isolate}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+</style>
 </head>
 <body>
 <header id="topbar">
-  <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 106 56"><g fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round"><path d="M4 28h10"/><path d="M14 14h7v7"/><path d="M14 42h7v-7"/></g><circle cx="4" cy="28" r="3" fill="#d99a2b"/><rect x="21" y="9" width="6" height="6" rx="1.4" fill="#0f766e"/><rect x="21" y="41" width="6" height="6" rx="1.4" fill="#d99a2b"/><path d="M72 13H42l15 15-15 15h30" fill="none" stroke="#d99a2b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round"><path d="M74 28h12"/><path d="M86 14h8"/><path d="M86 42h8"/></g><circle cx="98" cy="14" r="3.2" fill="#0f766e"/><circle cx="98" cy="42" r="3.2" fill="#d99a2b"/><circle cx="98" cy="28" r="3.6" fill="#0b5b54"/></svg></span><span id="brand-txt">مشكاة - التعبيرات العددية والأنماط - الصف الخامس</span></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 106 56"><g fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round"><path d="M4 28h10"/><path d="M14 14h7v7"/><path d="M14 42h7v-7"/></g><circle cx="4" cy="28" r="3" fill="#d99a2b"/><rect x="21" y="9" width="6" height="6" rx="1.4" fill="#0f766e"/><rect x="21" y="41" width="6" height="6" rx="1.4" fill="#d99a2b"/><path d="M72 13H42l15 15-15 15h30" fill="none" stroke="#d99a2b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><g fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round"><path d="M74 28h12"/><path d="M86 14h8"/><path d="M86 42h8"/></g><circle cx="98" cy="14" r="3.2" fill="#0f766e"/><circle cx="98" cy="42" r="3.2" fill="#d99a2b"/><circle cx="98" cy="28" r="3.6" fill="#0b5b54"/></svg></span><span id="brand-txt">مشكاة - النسبة وتطبيقاتها - الصف السادس</span></div>
   <div id="progress-wrap">
     <span id="step-label">البداية</span>
     <div id="progress"><i></i></div>
@@ -1735,7 +1812,7 @@ const CLOUD = (function () {
 })();
 
 
-const CFG = { grade: 5, sessionMinutes: 20, storageKey: "beeah_v1" };
+const CFG = { grade: 6, sessionMinutes: 20, storageKey: "beeah_v1" };
 /* إعدادات الباحث: مدة الجلسة وكود المشرفين، بتتحفظ على جهاز الباحث */
 const CFG_KEY = "beeah_cfg_v1";
 const SV_DEFAULT_CODE = "600600";
@@ -1767,7 +1844,7 @@ const PUPILS = (() => {
   return CODES.map((code, i) => ({
     code: code,
     name: "",
-    grade: i < 60 ? 5 : 6,
+    grade: 6,
     feedback: null
   }));
 })();
@@ -2169,166 +2246,8 @@ function timeUp() {
   renderFinish(true);
 }
 
-/* ================= محتوى الدرسين ================= */
-const LESSONS = {
-  5: {
-    title: "التعبيرات العددية والأنماط",
-    map: {
-      objectives: [
-        "أن تكتب تعبيرا عدديا يعبر عن موقف من حياتك اليومية.",
-        "أن تحسب قيمة التعبير العددي مراعيا الأقواس وترتيب العمليات.",
-        "أن تكتشف قاعدة نمط عددي وتكمل حدوده الناقصة.",
-        "أن تحكم على حل فيه خطأ وتشرح سبب الخطأ."
-      ],
-      parts: ["الموضوع الأول: ترتيب العمليات في التعبيرات العددية", "الموضوع الثاني: الأنماط العددية وقاعدتها", "التدريب: أربع مفردات في نهاية الدرس"]
-    },
-    c1: {
-      title: "الموضوع الأول: ترتيب العمليات في التعبيرات العددية",
-      story: "اشترى كريم 3 كراسات، سعر الكراسة 8 جنيهات، وخصم له جنيهان في كل كراسة، ثم اشترى حقيبة أقلام بعشرين جنيها. كم دفع كريم؟",
-      ruleAudio: "A-03",
-      ruleText: "الأقواس تسبق غيرها في الحساب، ثم الضرب والقسمة، ثم الجمع والطرح.",
-      ruleVisual: '<div class="cards4">' +
-        '<div class="vis-card yellow"><b>(1) الأقواس</b><br>ابدأ بما بين القوسين</div>' +
-        '<div class="vis-card"><b>(2) الضرب والقسمة</b><br>بعد الأقواس</div>' +
-        '<div class="vis-card"><b>(3) الجمع والطرح</b><br>في النهاية</div>' +
-        '<div class="vis-card green"><b>القاعدة</b><br>الأقواس أقوى من الضرب، والضرب أقوى من الجمع</div>' +
-        '</div>',
-      exampleAudio: "A-04",
-      exampleVisual: '<div class="mbox"><b>نكتب التعبير</b><div class="math" style="display:block;font-size:26px;margin-top:6px">20 + 3 × (8 - 2)</div></div>' +
-        '<ol class="steps">' +
-        '<li><span class="num">1</span><div><b>القوس أولا</b><div class="math">8 - 2 = 6</div></div></li>' +
-        '<li><span class="num">2</span><div><b>ثم الضرب</b><div class="math">3 × 6 = 18</div></div></li>' +
-        '<li><span class="num">3</span><div><b>ثم الجمع</b><div class="math">20 + 18 = 38</div></div></li>' +
-        '</ol>',
-      writing: "20 + 3 × (8 - 2) = 20 + 18 = 38",
-      verify: { q: "ما قيمة التعبير العددي الآتي؟", expr: "15 + 4 × (10 - 3)", options: ["43", "63", "133", "47"], answer: 0, why: "نبدأ بالقوس: 10 - 3 = 7، ثم نضرب: 4 × 7 = 28، ثم نجمع: 15 + 28 = 43." }
-    },
-    c2: {
-      title: "الموضوع الثاني: الأنماط العددية وقاعدتها",
-      story: "وضعت سلمى في حصالتها 15 جنيها في الأسبوع الأول، ثم صارت تزيد المبلغ بالمقدار نفسه كل أسبوع، فأصبح ما في الحصالة: 15، 22، 29، 36، ... جنيها.",
-      ruleAudio: "A-05",
-      ruleText: "النمط العددي سلسلة تسير على قاعدة واحدة. ننظر إلى الفرق بين كل عدد والذي يليه: إن كان الفرق ثابتا فالقاعدة إضافة، وإن كان كل عدد ضعف الذي قبله فالقاعدة الضرب في 2.",
-      ruleVisual: '<div class="grid2">' +
-        '<div class="vis-card"><b>النمط المتزايد</b><div class="math" style="margin:6px 0">15، 22، 29، 36</div>الفرق ثابت: 7<br>القاعدة: <b>إضافة 7</b></div>' +
-        '<div class="vis-card"><b>النمط المضاعف</b><div class="math" style="margin:6px 0">4، 8، 16، 32</div>كل عدد ضعف الذي قبله<br>القاعدة: <b>الضرب في 2</b></div>' +
-        '</div>',
-      table: '<table class="tbl" style="max-width:460px;margin:12px auto"><tr><th>الأسبوع</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>المبلغ في الحصالة</td><td>15</td><td>22</td><td>29</td><td>36</td></tr></table>',
-      exampleAudio: "A-05",
-      exampleVisual: "",
-      writing: "",
-      verify: { q: "ما القاعدة التي يسير عليها هذا النمط؟", expr: "12، 18، 24، 30، ...", options: ["إضافة 6", "إضافة 12", "الضرب في 2", "طرح 6"], answer: 0, why: "الفرق بين كل عدد والذي يليه 6 في كل مرة، فالقاعدة إضافة 6." }
-    },
-    guided: {
-      story: "زرعت جماعة البيئة في المدرسة شتلات زهور في حوضين. الحوض الأول به 5 صفوف، في كل صف 6 شتلات. والحوض الثاني به 4 صفوف، في كل صف 6 شتلات. ثم تبرع أحد أولياء الأمور بـ 10 شتلات إضافية.",
-      data: [
-        { id: "d1", t: "5 صفوف في الحوض الأول", ok: true },
-        { id: "d2", t: "6 شتلات في كل صف", ok: true },
-        { id: "d3", t: "4 صفوف في الحوض الثاني", ok: true },
-        { id: "d4", t: "10 شتلات تبرع بها ولي الأمر", ok: true },
-        { id: "d5", t: "عدد تلاميذ جماعة البيئة", ok: false },
-        { id: "d6", t: "لون الأصص المستخدمة", ok: false }
-      ],
-      exprOptions: ["6 × (5 + 4) + 10", "6 × 5 + 4 + 10", "10 × (5 + 4) + 6", "6 + (5 × 4) + 10"],
-      exprAnswer: 0,
-      valueOptions: ["64", "54", "60", "84"], valueAnswer: 0,
-      why: "عدد الشتلات في الحوضين معا: 6 × (5 + 4) = 54، ثم نضيف 10 شتلات فيكون 64 شتلة.",
-      hintAudio1: "A-11", hintAudio2: "A-12",
-      hintVisual1: "بطاقة صفراء تبرز الأقواس: اجمع الصفوف أولا (5 + 4)، ثم اضرب في عدد الشتلات في كل صف.",
-      hintVisual2: "بطاقة تظلل الضرب: الضرب أولا 6 × 9، ثم أضف الشتلات الإضافية في النهاية.",
-      wrongNote: "راجع اختيارك: هناك معطيات زائدة لا تحتاجها، ومعطيات مهمة لم تخترها.",
-      exprWrong: "هذا التعبير لا يعبر عن الموقف. أعد النظر في ترتيب العمليات.",
-      valueWrong: "الناتج غير صحيح. احسب القوس أولا، ثم اضرب، ثم اجمع."
-    },
-    practice: [
-      { id: "p1", skill: "الصياغة الرياضياتية", text: "اشترى والد مازن 3 علب ألوان، سعر العلبة 12 جنيها، وخصم له 2 جنيه على كل علبة، ودفع 30 جنيها للوحة رسم كبيرة. أي التعبيرات الآتية يعبر بدقة عن المبلغ الإجمالي الذي دفعه؟", options: ["30 + 3 × (12 - 2)", "30 + 3 × 12 - 2", "(30 + 3) × (12 - 2)", "3 × 12 + 2 + 30"], answer: 0, why: "الخصم 2 جنيه على كل علبة، فيوضع بين قوسين: (12 - 2)، ثم يضرب في عدد العلب 3، ثم يضاف ثمن اللوحة 30." },
-      { id: "p2", skill: "توظيف الإجراءات", text: "ما القيمة العددية الصحيحة للمبلغ الإجمالي في الموقف السابق: <span class=\"math\">30 + 3 × (12 - 2)</span> ؟", options: ["60 جنيها", "57 جنيها", "72 جنيها", "40 جنيها"], answer: 0, why: "نبدأ بالقوس: 12 - 2 = 10، ثم نضرب: 3 × 10 = 30، ثم نجمع: 30 + 30 = 60." },
-      { id: "p3", skill: "قراءة التمثيلات والجداول", text: "يوضح الجدول تكلفة شراء عدد من العلب: علبة واحدة 10 جنيهات، وعلبتان 20 جنيها، وثلاث علب 30 جنيها، وأربع علب 40 جنيها. ما القاعدة التي تربط عدد العلب (ن) بالتكلفة؟", options: ["10 × ن", "ن + 10", "ن ÷ 10", "9 × ن"], answer: 0, why: "التكلفة تساوي عدد العلب مضروبا في 10، فالقاعدة 10 × ن." },
-      { id: "p4", skill: "التفسير والتقويم", text: "حسب زميلك المبلغ في الموقف الأول بالخطوات الآتية: <span class=\"math\">[ 30 + 3 = 33 ]</span> ثم <span class=\"math\">33 × 10 = 330</span>. هل حله صحيح رياضيا؟", options: ["غير صحيح، لأنه جمع قبل الضرب، والصحيح فك القوس أولا ثم الضرب ثم الجمع", "صحيح، لأن الناتج 330 جنيها", "صحيح، لأن الجمع يسبق الضرب في ترتيب العمليات", "غير صحيح، لأن الناتج 45 جنيها"], answer: 0, why: "ترتيب العمليات يبدأ بالأقواس، ثم الضرب، ثم الجمع. وزميلك جمع 30 + 3 قبل أن يضرب، فحصل على ناتج خطأ." }
-    ]
-  },
-  6: {
-    title: "التعبيرات العددية وخاصية التوزيع",
-    map: {
-      objectives: [
-        "أن تجد العامل المشترك الأكبر لعددين.",
-        "أن تكتب مجموعا في صورة خاصية التوزيع: أ × (ب + جـ).",
-        "أن تحسب قيمة تعبير عددي فيه خاصية التوزيع.",
-        "أن تحكم على حل فيه خطأ وتشرح سببه."
-      ],
-      parts: ["الموضوع الأول: العامل المشترك الأكبر وخاصية التوزيع", "الموضوع الثاني: توظيف خاصية التوزيع في مواقف التقسيم والتجميع", "التدريب: أربع مفردات في نهاية الدرس"]
-    },
-    c1: {
-      title: "الموضوع الأول: العامل المشترك الأكبر وخاصية التوزيع",
-      story: "تريد معلمة الفصل تجهيز حقائب هدايا متماثلة للتلاميذ المتفوقين، ولديها 24 قلما و18 دفترا. ما أكبر عدد من الحقائب المتماثلة يمكن تكوينه دون باق؟",
-      ruleAudio: "A-06",
-      ruleText: "أكبر عدد يقسم العددين معا دون باق نسميه العامل المشترك الأكبر. نبحث عنه أولا، ثم نكتب كل عدد على صورته، ثم نخرج العامل المشترك خارج القوس.",
-      ruleVisual: '<div class="cards4">' +
-        '<div class="vis-card yellow"><b>(1) ع.م.أ</b><br>أكبر عدد يقسم 24 و18 معا: 6</div>' +
-        '<div class="vis-card"><b>(2) نكتب كل عدد</b><div class="math" style="display:block">24 = 6 × 4</div><div class="math" style="display:block">18 = 6 × 3</div></div>' +
-        '<div class="vis-card"><b>(3) نخرج العامل</b><div class="math" style="display:block">6 × (4 + 3)</div></div>' +
-        '<div class="vis-card green"><b>القاعدة</b><br><span class="mrtl">أ × (ب + جـ) = أ × ب + أ × جـ</span></div>' +
-        '</div>',
-      exampleAudio: "A-08",
-      exampleVisual: '<div class="mbox"><b>نموذج المستطيل المقسم</b>' +
-        '<div style="display:flex;justify-content:center;margin:10px 0"><div style="border:3px solid #1f5fa8;border-radius:8px;padding:10px;background:#fff"><div style="display:flex"><div style="width:120px;height:70px;background:#e8f6ec;border-left:3px dashed #1f5fa8;display:flex;align-items:center;justify-content:center"><span class="math">6 × 4</span></div><div style="width:90px;height:70px;background:#fff8e1;display:flex;align-items:center;justify-content:center"><span class="math">6 × 3</span></div></div></div></div>' +
-        '<div class="math" style="font-size:24px">6 × (4 + 3) = 24 + 18 = 42</div></div>' +
-        '<ol class="steps">' +
-        '<li><span class="num">1</span><div><b>العامل المشترك الأكبر</b><div class="math">6</div></div></li>' +
-        '<li><span class="num">2</span><div><b>نكتب المجموع</b><div class="math">24 + 18 = 6 × (4 + 3)</div></div></li>' +
-        '<li><span class="num">3</span><div><b>نحسب</b><div class="math">6 × 7 = 42</div></div></li>' +
-        '</ol>',
-      writing: "24 + 18 = 6 × (4 + 3) = 42",
-      verify: { q: "ما العامل المشترك الأكبر للعددين 24 و18؟", expr: "24 ، 18", options: ["6", "3", "2", "12"], answer: 0, why: "الأعداد التي تقسم 24 و18 معا: 1، 2، 3، 6، وأكبرها 6." }
-    },
-    c2: {
-      title: "الموضوع الثاني: توظيف خاصية التوزيع في مواقف التقسيم والتجميع",
-      story: "جمع تلاميذ الصف السادس 36 كراسة و24 قلما لتوزيعها في حقائب متماثلة على التلاميذ المحتاجين، بحيث تحتوي كل حقيبة على نفس العدد من الكراسات ونفس العدد من الأقلام دون باق.",
-      ruleAudio: "A-07",
-      ruleText: "إذا كان عندنا مجموع مضروب في عدد، نستطيع أن نوزع الضرب على كل حد: 12 × (3 + 2) تساوي 12 × 3 زائد 12 × 2.",
-      ruleVisual: '<div class="grid2">' +
-        '<div class="vis-card"><b>الموقف</b><div style="margin:6px 0">36 كراسة و24 قلما</div>نريد حقائب متماثلة دون باق</div>' +
-        '<div class="vis-card green"><b>الحل</b><div class="math" style="display:block">36 = 12 × 3</div><div class="math" style="display:block">24 = 12 × 2</div><div class="math" style="display:block">12 × (3 + 2) = 60</div></div>' +
-        '</div>',
-      table: '<table class="tbl" style="max-width:460px;margin:12px auto"><tr><th>عدد الحقائب</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>عدد الكراسات</td><td>12</td><td>24</td><td>36</td><td>48</td></tr></table>',
-      exampleAudio: "A-07",
-      exampleVisual: "",
-      writing: "12 × (3 + 2) = 36 + 24 = 60",
-      verify: { q: "أي التعبيرات الآتية يمثل توزيع 36 كراسة و24 قلما على حقائب متماثلة في صورة خاصية التوزيع؟", expr: "36 + 24", options: ["12 × (3 + 2)", "6 × (6 + 4)", "4 × (9 + 6)", "12 × (36 + 24)"], answer: 0, why: "العامل المشترك الأكبر للعددين 36 و24 هو 12، و36 = 12 × 3، و24 = 12 × 2، فيكون التعبير 12 × (3 + 2)." }
-    },
-    guided: {
-      story: "اشترت المدرسة 6 صناديق لأقلام معمل الرياضيات، في كل صندوق 12 قلما أحمر و8 أقلام زرقاء. كم قلما اشترت المدرسة؟",
-      data: [
-        { id: "d1", t: "6 صناديق", ok: true },
-        { id: "d2", t: "12 قلما أحمر في كل صندوق", ok: true },
-        { id: "d3", t: "8 أقلام زرقاء في كل صندوق", ok: true },
-        { id: "d4", t: "لون الصناديق", ok: false },
-        { id: "d5", t: "عدد تلاميذ الفصل", ok: false },
-        { id: "d6", t: "ثمن الصندوق الواحد", ok: false }
-      ],
-      exprOptions: ["6 × (12 + 8)", "6 × 12 + 8", "(6 + 12) × 8", "6 + 12 + 8"],
-      exprAnswer: 0,
-      valueOptions: ["120", "80", "156", "26"], valueAnswer: 0,
-      why: "نجمع الأقلام في الصندوق الواحد: 12 + 8 = 20، ثم نضرب في عدد الصناديق: 6 × 20 = 120 قلما.",
-      hintAudio1: "A-16", hintAudio2: "A-17",
-      hintVisual1: "بطاقة تبرز القوس: اجمع الأقلام الحمراء والزرقاء أولا (12 + 8).",
-      hintVisual2: "بطاقة تظلل الضرب: اضرب المجموع في عدد الصناديق 6 بعد الجمع لا قبله.",
-      wrongNote: "راجع اختيارك: هناك معطيات زائدة لا تحتاجها، ومعطيات مهمة لم تخترها.",
-      exprWrong: "هذا التعبير لا يعبر عن الموقف. الأقلام في الصندوق الواحد تجمع أولا بين قوسين.",
-      valueWrong: "الناتج غير صحيح. اجمع ما في الصندوق أولا، ثم اضرب في عدد الصناديق."
-    },
-    practice: [
-      { id: "q1", skill: "الصياغة الرياضياتية", text: "وزعت المدرسة 4 صناديق على مجموعات التفوق، في كل صندوق 9 دفاتر و6 أقلام. أي التعبيرات الآتية يعبر بدقة عن إجمالي ما وزعته المدرسة؟", options: ["4 × (9 + 6)", "4 × 9 + 6", "(4 + 9) × 6", "4 + 9 + 6"], answer: 0, why: "ما في الصندوق الواحد يجمع أولا بين قوسين: (9 + 6)، ثم يضرب في عدد الصناديق 4." },
-      { id: "q2", skill: "توظيف الإجراءات", text: "ما قيمة التعبير العددي <span class=\"math\">4 × (9 + 6)</span> ؟", options: ["60", "45", "54", "30"], answer: 0, why: "نبدأ بالقوس: 9 + 6 = 15، ثم نضرب: 4 × 15 = 60." },
-      { id: "q3", skill: "قراءة التمثيلات والجداول", text: "يوضح الجدول عدد الأقلام في عدد من الصناديق: صندوق واحد 15 قلما، وصندوقان 30 قلما، وثلاثة صناديق 45 قلما. ما القاعدة التي تربط عدد الصناديق (ن) بعدد الأقلام؟", options: ["15 × ن", "ن + 15", "10 × ن", "ن ÷ 15"], answer: 0, why: "عدد الأقلام يساوي عدد الصناديق مضروبا في 15، فالقاعدة 15 × ن." },
-      { id: "q4", skill: "التفسير والتقويم", text: "كتب زميلك: <span class=\"math\">24 + 18 = 6 × (24 + 18) = 252</span>. هل حله صحيح رياضيا؟", options: ["غير صحيح، لأن العامل المشترك يخرج مرة واحدة وتكتب الأعداد الباقية داخل القوس: 6 × (4 + 3)", "صحيح، لأن 6 هو العامل المشترك الأكبر", "صحيح، لأن الناتج 252", "غير صحيح، لأن الناتج 42 فقط دون كتابة التعبير"], answer: 0, why: "خاصية التوزيع تعني أن نخرج العامل المشترك مرة واحدة ونكتب الباقي داخل القوس: 24 = 6 × 4، و18 = 6 × 3، فيكون 6 × (4 + 3) = 42." }
-    ]
-  }
-};
-let CURRENT = LESSONS[5];
-let PRACTICE = CURRENT.practice;
-let GUIDED = CURRENT.guided;
-let VERIFY1 = CURRENT.c1.verify;
-let VERIFY2 = CURRENT.c2.verify;
+/* محتوى الوحدة صار في بيانات الوحدة الجديدة (UNIT) */
+let CURRENT = null, PRACTICE = [], GUIDED = null, VERIFY1 = null, VERIFY2 = null;
 function setGrade(g) {
   CFG.grade = (g === 6) ? 6 : 5;
   CURRENT = LESSONS[CFG.grade];
@@ -2775,7 +2694,7 @@ function renderCover() {
           '<span class="nm">إيهاب حسن محمد</span>' +
         '</div>' +
       '</div>' +
-      '<div class="cv-grade">الصف الخامس والسادس الابتدائي</div>' +
+      '<div class="cv-grade">الصف السادس الابتدائي</div>' +
       '<button class="cv-btn" id="cv-enter">الدخول إلى منصة مشكاة</button>' +
       '<div id="cv-vid" class="cv-vid"></div>' +
     '</div>' +
@@ -2916,17 +2835,17 @@ function renderSupervisors() {
           '<div class="svb-card wide"><h2><span class="n">١</span> المشكلة وأسئلة الدراسة</h2>' +
             '<p>تنمية مهارات التنور الرياضياتي والوعي التكنولوجي تحتاج بيئة تعلم إلكترونية تراعي الفروق بين التلاميذ في أسلوب التعلم، وتوقيت التغذية الراجعة المناسب لكل أسلوب. الدراسة الحالية تبحث في أثر التفاعل بين هذين المتغيرين داخل بيئة تعلم إلكترونية.</p>' +
             '<ol class="svb-q">' +
-              '<li>ما أثر التفاعل بين نمطي التغذية الراجعة (الفورية / المؤجلة) وأسلوب التعلم (سمعي / بصري) في بيئة تعلم إلكترونية على تنمية مهارات التنور الرياضياتي لدى تلاميذ الصفين الخامس والسادس الابتدائي؟</li>' +
+              '<li>ما أثر التفاعل بين نمطي التغذية الراجعة (الفورية / المؤجلة) وأسلوب التعلم (سمعي / بصري) في بيئة تعلم إلكترونية على تنمية مهارات التنور الرياضياتي لدى تلاميذ الصف السادس الابتدائي؟</li>' +
               '<li>ما أثر هذا التفاعل على تنمية الوعي التكنولوجي لدى التلاميذ؟</li>' +
               '<li>هل توجد فروق دالة إحصائيا بين متوسطات درجات المجموعات الأربع تعزى إلى التفاعل بين المتغيرين؟</li>' +
             '</ol>' +
             '<div class="svb-note">الصياغة مختصرة من عنوان الدراسة وتصميمها؛ التفاصيل الكاملة في خطة البحث.</div></div>' +
           '<div class="svb-card wide"><h2><span class="n">٢</span> الأهداف</h2>' +
             '<ul class="svb-list svb-cols2">' +
-              '<li>تنمية مهارات التنور الرياضياتي لدى تلاميذ الصفين الخامس والسادس الابتدائي.</li>' +
+              '<li>تنمية مهارات التنور الرياضياتي لدى تلاميذ الصف السادس الابتدائي.</li>' +
               '<li>تنمية الوعي التكنولوجي لدى التلاميذ.</li>' +
               '<li>الكشف عن أثر التفاعل بين نمطي التغذية الراجعة وأسلوب التعلم في البيئة الإلكترونية.</li>' +
-              '<li>تقديم بيئة تعلم إلكترونية جاهزة للاستخدام في تدريس التعبيرات العددية.</li>' +
+              '<li>تقديم بيئة تعلم إلكترونية جاهزة للاستخدام في تدريس الوحدة التاسعة «النسبة وتطبيقاتها».</li>' +
             '</ul></div>' +
           '<div class="svb-card wide"><h2><span class="n">٣</span> التصميم التجريبي</h2>' +
             '<div class="svb-split">' +
@@ -2934,7 +2853,7 @@ function renderSupervisors() {
                 '<tr><th class="k">نوع التصميم</th><td>عاملي ٢ × ٢</td></tr>' +
                 '<tr><th class="k">العامل الأول</th><td>توقيت التغذية الراجعة: فورية / مؤجلة</td></tr>' +
                 '<tr><th class="k">العامل الثاني</th><td>أسلوب التعلم: سمعي / بصري</td></tr>' +
-                '<tr><th class="k">الصفوف</th><td>الخامس والسادس الابتدائي</td></tr>' +
+                '<tr><th class="k">الصف</th><td>السادس الابتدائي</td></tr>' +
                 '<tr><th class="k">التوزيع</th><td>أربع مجموعات تجريبية، والتوزيع غير عشوائي (تكافؤ)</td></tr>' +
                 '<tr><th class="k">مدة الجلسة</th><td>' + arNum(CFG.sessionMinutes) + ' دقيقة</td></tr>' +
               '</tbody></table>' +
@@ -2945,32 +2864,32 @@ function renderSupervisors() {
             '</div></div>' +
           '<div class="svb-card"><h2><span class="n">٤</span> الأدوات</h2>' +
             '<ul class="svb-list">' +
-              '<li>اختبار التنور الرياضياتي (قبلي / بعدي).</li>' +
-              '<li>اختبار الوعي التكنولوجي (قبلي / بعدي).</li>' +
-              '<li>بطاقة ملاحظة الأداء العملي.</li>' +
+              '<li>اختبار مواقف التنور الرياضياتي (١٢ موقفا، ٣٦ درجة، قبلي / بعدي).</li>' +
+              '<li>اختبار تحصيلي للجانب المعرفي للوعي التكنولوجي (٣٠ مفردة، ٣٠ درجة، قبلي / بعدي).</li>' +
+              '<li>بطاقتا ملاحظة للجانب الأدائي (ورقيتان عند الباحث).</li>' +
               '<li>استبانة أسلوب التعلم (٢٤ موقفا) لتحديد الأسلوب السائد.</li>' +
-              '<li>أسئلة المنصة الثمانية: تحدد أسلوب التلميذ ومجموعته داخل البيئة.</li>' +
+              '<li>أسئلة التوزيع الأربعة في المنصة تحدد أسلوب التلميذ، ونمط التغذية الراجعة يحدده الباحث.</li>' +
             '</ul></div>' +
           '<div class="svb-card"><h2><span class="n">٥</span> خطوات التنفيذ</h2>' +
             '<ol class="svb-list">' +
               '<li>إعداد الأدوات وعرضها على المحكمين وحساب الصدق والثبات.</li>' +
               '<li>اختيار العينة، وتطبيق استبانة أسلوب التعلم، وتكافؤ المجموعات.</li>' +
-              '<li>الاختبار القبلي: التنور الرياضياتي والوعي التكنولوجي.</li>' +
+              '<li>الاختبار القبلي: مواقف التنور الرياضياتي، والاختبار التحصيلي للوعي التكنولوجي.</li>' +
               '<li>تنفيذ التجربة على المنصة للمجموعات الأربع.</li>' +
               '<li>الاختبار البعدي وتطبيق بطاقة الملاحظة.</li>' +
               '<li>المعالجة الإحصائية وتحليل النتائج وتفسيرها.</li>' +
             '</ol></div>' +
           '<div class="svb-card wide"><h2><span class="n">٦</span> نبذة عن المنصة</h2>' +
-            '<p>«مشكاة» بيئة تعلم إلكترونية تعمل من المتصفح على الموبايل والكمبيوتر. التلميذ يدخل بكود من أربعة أرقام يصدره الباحث، ويختار صفه، ثم يجيب ثمانية أسئلة تحدد أسلوبه ومجموعته، فيشاهد شرح الدرس بالنسخة المناسبة لأسلوبه (مسموعة أو مرئية)، ويحل نشاطا قصيرا، ثم يؤدي الاختبار البعدي. لكل شاشة مسار واضح: ترحيب، قبلي، درس، بعدي، تسليم.</p>' +
+            '<p>«مشكاة» بيئة تعلم إلكترونية تعمل من المتصفح على الموبايل والكمبيوتر. التلميذ يدخل بكود من أربعة أرقام يصدره الباحث، ويختار صفه، ثم يجيب أربعة أسئلة تحدد أسلوبه (وسؤال خامس حاسم عند التعادل)، ونمط التغذية الراجعة يحدده الباحث، فيشاهد شرح الدرس بالنسخة المناسبة لأسلوبه (مسموعة أو مرئية)، ويحل نشاطا قصيرا، ثم يؤدي الاختبار البعدي. لكل شاشة مسار واضح: ترحيب، قبلي، درس، بعدي، تسليم.</p>' +
             '<ul class="svb-list">' +
-              '<li>محتوى مقرر على الصفين الخامس والسادس في التعبيرات العددية.</li>' +
+              '<li>محتوى الوحدة التاسعة «النسبة وتطبيقاتها» للصف السادس الابتدائي (٦ دروس).</li>' +
               '<li>شرح مسموع بالصوت، وشرح مرئي بخطوات ملونة مكتوبة لكل موضوع، وفيديوهات قصيرة جوه الدرس.</li>' +
               '<li>آلة حاسبة ومساعد للأسئلة التقنية داخل المنصة.</li>' +
               '<li>منطقة باحث لإدارة التلاميذ والاختبارات والنتائج والتصدير إلى Excel.</li>' +
               '<li>تسجيل وقت الدخول والمدة الفعلية على المنصة لكل مستخدم.</li>' +
             '</ul></div>' +
           '<div class="svb-card wide"><h2><span class="n">٧</span> المجموعات وأعداد التلاميذ</h2>' +
-            '<table class="svb-tbl svb-gtbl"><thead><tr><th>المجموعة</th><th>التغذية الراجعة</th><th>أسلوب التعلم</th><th class="num c-g5">الصف الخامس</th><th class="num c-g6">الصف السادس</th><th class="num c-total">الإجمالي</th></tr></thead>' +
+            '<table class="svb-tbl svb-gtbl"><thead><tr><th>المجموعة</th><th>التغذية الراجعة</th><th>أسلوب التعلم</th><th class="num c-total">عدد التلاميذ</th></tr></thead>' +
             '<tbody id="sv-gtbody">' + svGroupRowsHtml(cnt) + '</tbody></table>' +
             '<div class="svb-cap" id="sv-gnote">' + svGroupsNote(cnt) + '</div></div>' +
           '<div class="svb-card wide"><h2><span class="n">٨</span> النتائج المجمعة</h2><div id="sv-res">' + svResultsHtml() + '</div></div>' +
@@ -3003,7 +2922,7 @@ function renderHome() {
         '<h1 class="ry-name">مشكاة</h1>' +
         '<p class="ry-tag">بيئة تعلم إلكترونية لتنمية مهارات التنور الرياضياتي والوعي التكنولوجي</p>' +
         '<p class="ry-hello">أهلاً بك في مشكاة. هنا نتعلم خطوة بخطوة، مع آلة حاسبة ومساعد ذكي يجاوب على أسئلتك.</p>' +
-        '<p class="ry-formal">الصف الخامس والسادس الابتدائي - التعبيرات العددية والأنماط وخاصية التوزيع</p>' +
+        '<p class="ry-formal">الصف السادس الابتدائي - الوحدة التاسعة: النسبة وتطبيقاتها</p>' +
       '</div>' +
       '<div class="ry-cards">' +
         '<button class="ry-card ry-card--student" data-home="student"><span class="ry-card-ic">' + ico("cap", "ic-big") + '</span><span class="ry-card-txt"><b>أنا تلميذ</b><small>ادخل بالكود اللي أخدته من معلمك</small></span></button>' +
@@ -5285,12 +5204,13 @@ function rosterHtml() {
     '<div class="rq-h">إضافة تلميذ</div>' +
     '<div class="rq-form rq-form--add">' +
       '<div class="fld"><label for="p-name">اسم التلميذ</label><input type="text" id="p-name" placeholder="مثال: يزن إيهاب"></div>' +
-      '<div class="fld"><label for="p-grade">الصف (اختياري)</label><select id="p-grade">' + optList("", GRADE_OPTS) + '</select></div>' +
-      '<div class="fld"><label for="p-cls">الفصل (اختياري)</label><input type="text" id="p-cls" placeholder="مثال: 5/أ"></div>' +
-      '<div class="fld"><label>التغذية الراجعة</label><p class="small-note" style="margin:0">بتتحدد من إجابات التلميذ في الأسئلة العشرة، مش من هنا.</p></div>' +
+      '<div class="fld"><label for="p-cls">الفصل (اختياري)</label><input type="text" id="p-cls" placeholder="مثال: 6/أ"></div>' +
+      '<div class="fld"><label for="p-fb">نمط التغذية الراجعة</label><select id="p-fb">' + optList(suggestFeedback(), FB_OPTS) + '</select></div>' +
+      '<div class="fld"><label>الصف</label><div class="ti" style="display:flex;align-items:center">الصف السادس الابتدائي</div></div>' +
+      '<div class="fld" style="display:none"><label>التغذية الراجعة</label><p class="small-note" style="margin:0">بتتحدد من إجابات التلميذ في الأسئلة العشرة، مش من هنا.</p></div>' +
       '<div class="fld"><button class="btn" id="p-add">إضافة ويطلع الكود</button></div>' +
     '</div><div id="p-msg"></div>' +
-    '<p class="small-note">الكود يصدر تلقائيا من أربعة أرقام. التلميذ يدخل بكوده، ويختار صفه بنفسه (الخامس أو السادس)، ثم يجيب ثمانية أسئلة، وإجاباته هي التي تحدد أسلوبه ونمط التغذية الراجعة، ومنهما تتحدد مجموعته من الأربع. المجموعة تظهر هنا وفي التصدير فقط، ولا تظهر للتلميذ في أي شاشة.</p>' +
+    '<p class="small-note">الكود يصدر تلقائيا من أربعة أرقام. التلميذ يدخل بكوده، ويجيب أربعة أسئلة قصيرة لأسلوب التعلم (وسؤال خامس حاسم لو اتساوت النتيجة)، وإجاباته هي التي تحدد أسلوبه. أما نمط التغذية الراجعة فيحدده الباحث من هنا، والمجموعة تتحدد من الأسلوب ومن النمط. التصدير فقط، ولا تظهر للتلميذ في أي شاشة.</p>' +
     '</div>';
 
   if (locked) {
@@ -5355,7 +5275,7 @@ function rosterHtml() {
       html += '<tr' + (r.active === false ? ' class="rq-row--off"' : '') + ' data-row="' + esc(r.code) + '" data-hay="' + esc(hay) + '"><td class="name" title="' + esc(r.name || "") + '">' + esc(r.name || "—") + (r.active === false ? '<span class="rq-off">مخفي</span>' : '') + '</td>' +
         '<td><select class="rq-sel" data-gr="' + esc(r.code) + '"' + dis + '>' + optList(r.grade || "", GRADE_OPTS) + '</select></td>' +
         '<td><select class="rq-sel" data-st="' + esc(r.code) + '"' + dis + '>' + optList(r.style || "", STYLE_OPTS) + '</select></td>' +
-        '<td><select class="rq-sel" data-fb="' + esc(r.code) + '"' + dis + '>' + optList(r.feedback || "", FB_OPTS) + '</select></td>' +
+        '<td><select class="rq-sel" data-fb="' + esc(r.code) + '"' + dis + '>' + optList(r.feedback || suggestFeedback(), FB_OPTS) + '</select></td>' +
         '<td>' + (g ? groupLabel(g) : '<span class="small-note">—</span>') + '</td>' +
         '<td class="code" dir="ltr">' + esc(r.code) + '</td>' +
         '<td class="x"><button class="rq-del" data-manage="' + esc(r.code) + '">إدارة</button></td></tr>';
@@ -5460,8 +5380,8 @@ function openPupilManage(code) {
     '<div class="rq-form rq-form--add">' +
       '<div class="fld"><label for="m-name">اسم التلميذ</label><input type="text" id="m-name" value="' + esc(r.name || "") + '"></div>' +
       '<div class="fld"><label for="m-cls">الفصل (اختياري)</label><input type="text" id="m-cls" value="' + esc(r.cls || "") + '"></div>' +
-      '<div class="fld"><label for="m-grade">الصف</label><select id="m-grade"' + dis + '>' + optList(r.grade || "", GRADE_OPTS) + '</select></div>' +
-      '<div class="fld"><label for="m-fb">التغذية الراجعة</label><select id="m-fb"' + dis + '>' + optList(r.feedback || "", FB_OPTS) + '</select></div>' +
+      '<div class="fld"><label>الصف</label><div class="ti" style="display:flex;align-items:center">الصف السادس الابتدائي</div></div>' +
+      '<div class="fld"><label for="m-fb">التغذية الراجعة</label><select id="m-fb"' + dis + '>' + optList(r.feedback || suggestFeedback(), FB_OPTS) + '</select></div>' +
       '<div class="fld"><label for="m-code">الكود (٤ أرقام)</label><input type="text" id="m-code" dir="ltr" inputmode="numeric" maxlength="4" value="' + esc(r.code) + '"></div>' +
     '</div>' +
     '<p class="small-note">تغيير الكود ينقل جلسة التلميذ ونتائجه للكود الجديد، وبيحتاج دخول المدير.</p>' +
@@ -5735,6 +5655,7 @@ function rqNavHtml() {
       rqTabBtn("pupils", "النتائج") +
       rqTabBtn("groups", "المجموعات") +
       rqTabBtn("summary", "ملخص") +
+      rqTabBtn("sit", "تصحيح المواقف") +
       rqTabBtn("visits", "سجل الدخول") +
     '</span></div>' +
     '<div class="rq-nav-row"><span class="rq-nav-lbl">الإعدادات</span><span class="rq-nav-btns">' +
@@ -5776,6 +5697,7 @@ function openResearcher() {
   if (RQ.tab === "visits") html += visitsHtml();
 
   if (RQ.tab === "tests") html += testsHtml();
+  if (RQ.tab === "sit") html += sitScoreHtml();
   if (RQ.tab === "media") html += mediaHtml();
   if (RQ.tab === "videos") html += videosHtml();
 
@@ -6033,11 +5955,12 @@ function openResearcher() {
     const add = () => {
       const name = ($("#p-name").value || "").trim();
       if (!name) { $("#p-msg").innerHTML = '<div class="msg no">اكتب اسم التلميذ أولا.</div>'; $("#p-name").focus(); return; }
+      if (!$("#p-fb") || !$("#p-fb").value) { $("#p-msg").innerHTML = '<div class="msg no">اختر نمط التغذية الراجعة (فوري أو مؤجل).</div>'; return; }
       const list2 = rosterList();
       const code = nextCode(list2);
       if (!code) { $("#p-msg").innerHTML = '<div class="msg no">امتلأت الأكواد المتاحة. احذف تلميذا غير مستخدم.</div>'; return; }
       const pv = $("#p-grade") ? $("#p-grade").value : "";
-      const gr = pv === "6" ? 6 : (pv === "5" ? 5 : null);
+      const gr = 6;
       const clv = $("#p-cls") ? ($("#p-cls").value || "").trim() : "";
       const fbv = $("#p-fb") ? ($("#p-fb").value || "") : "";
       list2.push({ code: code, name: name, grade: gr, cls: clv, style: "", feedback: fbv, active: true, at: Date.now() });
@@ -6271,87 +6194,9 @@ function runSelfTest(grade, fb) {
 
 /* ================= الاختبارات (قبلي / بعدي) ================= */
 const TKEY = "beeah_tests_v1";
-const BANKS = {
-  math5: [
-    {"q": "الموقف: شراء مستلزمات المعرض المدرسي — ذهب مازن مع والده لشراء أدوات لمشروع المدرسة، فاشترى (4) علب ألوان سعر العلبة الواحدة (15) جنيها، وحصل على خصم قدره (3) جنيهات على كل علبة، كما اشترى لوحة رسم كبيرة بسعر (25) جنيها. — أي التعبيرات العددية الآتية يعبر بدقة عن المبلغ الإجمالي الذي دفعه والد مازن؟ (صياغة رياضياتية)", "skill": "الصياغة الرياضياتية", "opts": ["(15 − 3) × 4 + 25", "3 − 15 × 4 + 25", "(15 × 4) + 25 − 3", "25 + 3 + 15 × 4"], "a": 0},
-    {"q": "الموقف: شراء مستلزمات المعرض المدرسي — ذهب مازن مع والده لشراء أدوات لمشروع المدرسة، فاشترى (4) علب ألوان سعر العلبة الواحدة (15) جنيها، وحصل على خصم قدره (3) جنيهات على كل علبة، كما اشترى لوحة رسم كبيرة بسعر (25) جنيها. — ما القيمة العددية الصحيحة للمبلغ الإجمالي الذي دفعه والد مازن؟ (توظيف إجراءات)", "skill": "توظيف المفاهيم والإجراءات", "opts": ["82 جنيها", "73 جنيها", "348 جنيها", "65 جنيها"], "a": 1},
-    {"q": "الموقف: شراء مستلزمات المعرض المدرسي — ذهب مازن مع والده لشراء أدوات لمشروع المدرسة، فاشترى (4) علب ألوان سعر العلبة الواحدة (15) جنيها، وحصل على خصم قدره (3) جنيهات على كل علبة، كما اشترى لوحة رسم كبيرة بسعر (25) جنيها. — يوضح الجدول الآتي تكلفة شراء عدد مختلف من علب الألوان بعد الخصم: (1 علبة = 12 جنيها، 2 علبة = 24 جنيها، 3 علب = 36 جنيها). ما القاعدة التي تربط عدد العلب (ن) بالتكلفة؟ (قراءة تمثيلات وجداول)", "skill": "التواصل وقراءة التمثيلات", "opts": ["ن + 12", "ن × 15", "ن ÷ 12", "ن × 12"], "a": 3},
-    {"q": "الموقف: شراء مستلزمات المعرض المدرسي — حسب زميل مازن المبلغ الإجمالي بالخطوات الآتية: [25 + 4 = 29، ثم 29 × 12 = 348 جنيها]. هل حله صحيح رياضياتيا؟ اكتشف الخطأ وبرر إجابتك. (تفسير وتقويم)", "skill": "التفسير والتقويم الرياضي للنتائج", "opts": ["حله صحيح؛ لأن الجمع يجرى قبل الضرب في ترتيب العمليات", "حله غير صحيح؛ لأنه بدأ بعملية الجمع (25 + 4) قبل عملية الضرب (12 × 4)، والصحيح فك القوس (15 − 3 = 12) ثم الضرب (12 × 4 = 48) ثم الجمع (48 + 25 = 73 جنيها)", "حله غير صحيح؛ لأن الناتج الصحيح 348 جنيها لكن الخطأ في جمع 25 + 4 فقط", "حله غير صحيح؛ لأنه كان يجب ضرب 25 × 4 أولا ثم جمع 12"], "a": 1, "w": 2},
-    {"q": "الموقف: توفير المصروف الأسبوعي — قررت سلمى الادخار لشراء موسوعة علمية؛ فوضعت في حصالتها (15) جنيها في الأسبوع الأول، ثم أصبحت تزيد مبلغ الادخار بمقدار ثابت كل أسبوع بحيث أصبح ما في الحصالة: (15، 22، 29، 36، ...) جنيها في الأسابيع المتتالية. — ما قاعدة النمط العددي الذي يمثل تزايد المبلغ في حصالة سلمى أسبوعيا؟ (صياغة رياضياتية)", "skill": "الصياغة الرياضياتية", "opts": ["الضرب في 2", "إضافة 5", "إضافة 7", "طرح 7"], "a": 2},
-    {"q": "الموقف: توفير المصروف الأسبوعي — قررت سلمى الادخار لشراء موسوعة علمية؛ فوضعت في حصالتها (15) جنيها في الأسبوع الأول، ثم أصبحت تزيد مبلغ الادخار بمقدار ثابت كل أسبوع بحيث أصبح ما في الحصالة: (15، 22، 29، 36، ...) جنيها في الأسابيع المتتالية. — كم جنيها سيكون في حصالة سلمى في الأسبوع السادس إذا استمرت بنفس النمط؟ (توظيف إجراءات)", "skill": "توظيف المفاهيم والإجراءات", "opts": ["43 جنيها", "45 جنيها", "50 جنيها", "57 جنيها"], "a": 2},
-    {"q": "الموقف: توفير المصروف الأسبوعي — قررت سلمى الادخار لشراء موسوعة علمية؛ فوضعت في حصالتها (15) جنيها في الأسبوع الأول، ثم أصبحت تزيد مبلغ الادخار بمقدار ثابت كل أسبوع بحيث أصبح ما في الحصالة: (15، 22، 29، 36، ...) جنيها في الأسابيع المتتالية. — في مخطط الأعمدة الذي يمثل مدخرات سلمى، يرتفع عمود الأسبوع الأول عند 15، وعمود الأسبوع الرابع عند 36. ما مقدار الزيادة الكلية في المدخرات بين الأسبوعين الأول والرابع؟ (قراءة تمثيلات)", "skill": "التواصل وقراءة التمثيلات", "opts": ["7 جنيهات", "21 جنيها", "14 جنيها", "51 جنيها"], "a": 1, "fig": {"type": "bars", "rows": [["الأسبوع الأول", 15], ["الأسبوع الرابع", 36]]}},
-    {"q": "الموقف: توفير المصروف الأسبوعي — إذا كان سعر الموسوعة العلمية (60) جنيها، فهل يكفي ما ادخرته سلمى في الأسبوع السابع لشراء الموسوعة؟ برر إجابتك بالأرقام. (تفسير وتقويم)", "skill": "التفسير والتقويم الرياضي للنتائج", "opts": ["نعم يكفي؛ لأن معها في الأسبوع السابع 64 جنيها", "لا يكفي؛ لأن معها في الأسبوع السادس 50 جنيها، وفي السابع تضيف 7 جنيهات فيصبح المجموع 57 جنيها، وينقصها 3 جنيهات", "لا يكفي؛ لأن معها 43 جنيها فقط في الأسبوع السابع", "نعم يكفي؛ لأن 15 × 7 = 105 جنيهات"], "a": 1, "w": 2},
-    {"q": "الموقف: تجهيز مكتبة الفصل — قرر تلاميذ الصف الخامس تجهيز مكتبة الفصل؛ فوضعوا في اليوم الأول (12) كتابا، ثم أصبحوا يضيفون العدد نفسه من الكتب كل يوم، فأصبح عدد الكتب في المكتبة: (12، 18، 24، 30، ...) في الأيام المتتالية. — ما قاعدة النمط العددي الذي يمثل زيادة عدد الكتب في مكتبة الفصل يوميا؟ (صياغة رياضياتية)", "skill": "الصياغة الرياضياتية", "opts": ["إضافة 6", "إضافة 12", "الضرب في 2", "طرح 6"], "a": 0},
-    {"q": "الموقف: تجهيز مكتبة الفصل — قرر تلاميذ الصف الخامس تجهيز مكتبة الفصل؛ فوضعوا في اليوم الأول (12) كتابا، ثم أصبحوا يضيفون العدد نفسه من الكتب كل يوم، فأصبح عدد الكتب في المكتبة: (12، 18، 24، 30، ...) في الأيام المتتالية. — كم كتابا سيكون في مكتبة الفصل في اليوم السادس إذا استمر النمط نفسه؟ (توظيف إجراءات)", "skill": "توظيف المفاهيم والإجراءات", "opts": ["36 كتابا", "42 كتابا", "48 كتابا", "40 كتابا"], "a": 1},
-    {"q": "الموقف: تجهيز مكتبة الفصل — قرر تلاميذ الصف الخامس تجهيز مكتبة الفصل؛ فوضعوا في اليوم الأول (12) كتابا، ثم أصبحوا يضيفون العدد نفسه من الكتب كل يوم، فأصبح عدد الكتب في المكتبة: (12، 18، 24، 30، ...) في الأيام المتتالية. — في مخطط الأعمدة الذي يمثل عدد الكتب، يرتفع عمود اليوم الأول عند 12، وعمود اليوم الرابع عند 30. ما مقدار الزيادة في عدد الكتب بين اليومين؟ (قراءة تمثيلات)", "skill": "التواصل وقراءة التمثيلات", "opts": ["12 كتابا", "6 كتب", "30 كتابا", "18 كتابا"], "a": 3, "fig": {"type": "bars", "rows": [["اليوم الأول", 12], ["اليوم الرابع", 30]]}},
-    {"q": "الموقف: تجهيز مكتبة الفصل — إذا كان الفصل يحتاج إلى (60) كتابا لتصبح المكتبة مكتملة، فهل تكفي كتب اليوم السابع ليكتمل العدد؟ برر إجابتك بالأرقام. (تفسير وتقويم)", "skill": "التفسير والتقويم الرياضي للنتائج", "opts": ["نعم تكفي؛ لأن في اليوم السابع يصبح في المكتبة 60 كتابا", "لا تكفي؛ لأن في اليوم السادس يكون في المكتبة 42 كتابا، وفي السابع يضيفون 6 كتب فيصبح المجموع 48 كتابا، وينقصها 12 كتابا", "لا تكفي؛ لأن في اليوم السابع يصبح في المكتبة 30 كتابا فقط", "نعم تكفي؛ لأن 12 × 7 = 84 كتابا"], "a": 1, "w": 2},
-    {"q": "الموقف: زراعة شتلات حديقة المدرسة — قررت جماعة البيئة بالمدرسة زراعة شتلات زهور في حوضين؛ الحوض الأول به (5) صفوف في كل صف (6) شتلات، والحوض الثاني به (4) صفوف في كل صف (6) شتلات، ثم تبرع أحد أولياء الأمور بـ (10) شتلات إضافية. — أي التعبيرات العددية الآتية يعبر بدقة عن إجمالي عدد الشتلات في الحوضين مع الشتلات الإضافية؟ (صياغة رياضياتية)", "skill": "الصياغة الرياضياتية", "opts": ["(5 + 4) × 6 + 10", "(5 × 4) + 6 + 10", "10 × (5 + 4) + 6", "5 × 6 + 4 + 10"], "a": 0},
-    {"q": "الموقف: زراعة شتلات حديقة المدرسة — قررت جماعة البيئة بالمدرسة زراعة شتلات زهور في حوضين؛ الحوض الأول به (5) صفوف في كل صف (6) شتلات، والحوض الثاني به (4) صفوف في كل صف (6) شتلات، ثم تبرع أحد أولياء الأمور بـ (10) شتلات إضافية. — احسب قيمة التعبير العددي الآتي: 2 × (15 + 3 × 5) − 10 (توظيف إجراءات)", "skill": "توظيف المفاهيم والإجراءات", "opts": ["170", "40", "50", "80"], "a": 2},
-    {"q": "الموقف: زراعة شتلات حديقة المدرسة — قررت جماعة البيئة بالمدرسة زراعة شتلات زهور في حوضين؛ الحوض الأول به (5) صفوف في كل صف (6) شتلات، والحوض الثاني به (4) صفوف في كل صف (6) شتلات، ثم تبرع أحد أولياء الأمور بـ (10) شتلات إضافية. — في جدول تنظيم الري اليومي للنباتات: (اليوم 1: 4 لترات، اليوم 2: 8 لترات، اليوم 3: 16 لترا، اليوم 4: 32 لترا). ما القاعدة التي يتبعها هذا النمط؟ (قراءة تمثيلات)", "skill": "التواصل وقراءة التمثيلات", "opts": ["إضافة 4", "القسمة على 2", "إضافة 8", "الضرب في 2"], "a": 3},
-    {"q": "الموقف: زراعة شتلات حديقة المدرسة — تقول سارة إن قيمة التعبير العددي (18 + 12 ÷ 3) تساوي (10)، بينما يقول عمر إنها تساوي (22). أيهما على صواب؟ برر إجابتك باستخدام قواعد ترتيب العمليات. (تفسير وتقويم)", "skill": "التفسير والتقويم الرياضي للنتائج", "opts": ["سارة على صواب؛ لأن الجمع يجرى أولا (18 + 12 = 30) ثم القسمة (30 ÷ 3 = 10)", "عمر على صواب؛ لأن القسمة (12 ÷ 3 = 4) تجرى أولا قبل الجمع (18 + 4 = 22)، أما سارة فقد جمعت أولا ثم قسمت وهذا يخالف ترتيب العمليات", "كلاهما على صواب؛ لأن النتيجة تعتمد على ترتيب الكتابة", "كلاهما على خطأ؛ لأن الناتج الصحيح 6"], "a": 1, "w": 2},
-    {"q": "الموقف: مسابقة القراءة الحرة — أعلنت المدرسة مسابقة للقراءة الحرة؛ فقرأ سامح (5) قصص في الأسبوع الأول، و(10) قصص في الأسبوع الثاني، و(20) قصة في الأسبوع الثالث، و(40) قصة في الأسبوع الرابع. — ما قاعدة النمط العددي الذي يمثل عدد القصص التي يقرؤها سامح أسبوعيا؟ (صياغة رياضياتية)", "skill": "الصياغة الرياضياتية", "opts": ["الضرب في 2", "إضافة 5", "إضافة 10", "الضرب في 5"], "a": 0},
-    {"q": "الموقف: مسابقة القراءة الحرة — أعلنت المدرسة مسابقة للقراءة الحرة؛ فقرأ سامح (5) قصص في الأسبوع الأول، و(10) قصص في الأسبوع الثاني، و(20) قصة في الأسبوع الثالث، و(40) قصة في الأسبوع الرابع. — كم قصة سيقرؤها سامح في الأسبوع الخامس إذا استمر النمط نفسه؟ (توظيف إجراءات)", "skill": "توظيف المفاهيم والإجراءات", "opts": ["50 قصة", "80 قصة", "60 قصة", "100 قصة"], "a": 1},
-    {"q": "الموقف: مسابقة القراءة الحرة — أعلنت المدرسة مسابقة للقراءة الحرة؛ فقرأ سامح (5) قصص في الأسبوع الأول، و(10) قصص في الأسبوع الثاني، و(20) قصة في الأسبوع الثالث، و(40) قصة في الأسبوع الرابع. — يوضح الرسم البياني لعدد القصص التي قرأها سامح أن الأسبوع الثاني يمثله عمود عند (10) قصص، والأسبوع الرابع عمود عند (40) قصة. ما عدد القصص التي قرأها في هذين الأسبوعين معا؟ (قراءة تمثيلات)", "skill": "التواصل وقراءة التمثيلات", "opts": ["30 قصة", "40 قصة", "50 قصة", "80 قصة"], "a": 2, "fig": {"type": "bars", "rows": [["الأسبوع الثاني", 10], ["الأسبوع الرابع", 40]]}},
-    {"q": "الموقف: مسابقة القراءة الحرة — قال زميل سامح إن عدد القصص يزيد بمقدار ثابت كل أسبوع. هل كلامه صحيح؟ برر إجابتك بالأرقام. (تفسير وتقويم)", "skill": "التفسير والتقويم الرياضي للنتائج", "opts": ["كلامه صحيح؛ لأن الزيادة ثابتة بمقدار 5 قصص كل أسبوع", "كلامه صحيح؛ لأن كل أسبوع يزيد 10 قصص", "كلامه غير صحيح؛ لأن الزيادة ليست ثابتة: الفرق بين الأول والثاني 5 قصص، وبين الثاني والثالث 10 قصص، وبين الثالث والرابع 20 قصة، فالنمط يتضاعف (× 2) ولا يزيد بمقدار ثابت", "كلامه غير صحيح؛ لأن عدد القصص يقل كل أسبوع"], "a": 2, "w": 2},
-  ],
-  math6: [
-    {"q": "الموقف: تجهيز أقلام معمل الرياضيات — قررت المدرسة تجهيز معمل الرياضيات بأقلام ملونة؛ فاشترت (6) صناديق، في كل صندوق (12) قلما أحمر و(8) أقلام زرقاء ليكتب بها التلاميذ في حصص الرياضيات. — أي التعبيرات العددية الآتية يعبر بدقة عن إجمالي عدد الأقلام التي اشترتها المدرسة؟ (صياغة رياضياتية)", "skill": "الصياغة الرياضياتية", "opts": ["6 × (12 + 8)", "6 × 12 + 8", "6 × 12 × 8", "12 + 6 + 8"], "a": 0},
-    {"q": "الموقف: تجهيز أقلام معمل الرياضيات — قررت المدرسة تجهيز معمل الرياضيات بأقلام ملونة؛ فاشترت (6) صناديق، في كل صندوق (12) قلما أحمر و(8) أقلام زرقاء ليكتب بها التلاميذ في حصص الرياضيات. — ما العدد الكلي للأقلام التي اشترتها المدرسة؟ (توظيف إجراءات)", "skill": "توظيف المفاهيم والإجراءات", "opts": ["80 قلما", "120 قلما", "156 قلما", "100 قلم"], "a": 1},
-    {"q": "الموقف: تجهيز أقلام معمل الرياضيات — قررت المدرسة تجهيز معمل الرياضيات بأقلام ملونة؛ فاشترت (6) صناديق، في كل صندوق (12) قلما أحمر و(8) أقلام زرقاء ليكتب بها التلاميذ في حصص الرياضيات. — يوضح الجدول الآتي عدد الأقلام في عدد مختلف من الصناديق: (صندوق واحد = 20 قلما، صندوقان = 40 قلما، 3 صناديق = 60 قلما). ما القاعدة التي تربط عدد الصناديق (ن) بعدد الأقلام؟ (قراءة تمثيلات وجداول)", "skill": "التواصل وقراءة التمثيلات", "opts": ["ن × 20", "ن + 20", "ن × 12", "ن ÷ 20"], "a": 0},
-    {"q": "الموقف: تجهيز أقلام معمل الرياضيات — كتب تلميذان عدد الأقلام بطريقتين: الأول: 6 × (12 + 8)، والثاني: 6 × 12 + 6 × 8. أيهما الصحيح؟ برر إجابتك، واحسب عدد الأقلام بالطريقتين. (تفسير وتقويم)", "skill": "التفسير والتقويم الرياضي للنتائج", "opts": ["الأولى فقط صحيحة؛ لأن الثانية لا تساوي 120", "الطريقتان صحيحتان؛ لأن خاصية التوزيع تجعل 6 × (12 + 8) = 6 × 12 + 6 × 8، وكلتاهما تساوي 120 قلما (6 × 20 = 120، و72 + 48 = 120)", "الثانية فقط صحيحة؛ لأن الأقواس لا تستخدم في خاصية التوزيع", "الطريقتان خطأ؛ لأن الناتج الصحيح 156 قلما"], "a": 1, "w": 2},
-    {"q": "الموقف: توزيع مكافآت التفوق — قرر مجلس الآباء تجهيز (42) كشكولا و(28) علبة ألوان لتوزيعها على مجموعات التفوق في حقائب متماثلة تماما، بحيث تحصل كل مجموعة على العدد نفسه من الكشاكيل والعدد نفسه من علب الألوان دون أي باق. — باستخدام العامل المشترك الأكبر (ع.م.أ) للعددين 42 و28، أي التعبيرات العددية الآتية يمثل الموقف في خاصية التوزيع الصحيحة؟ (صياغة رياضياتية)", "skill": "الصياغة الرياضياتية", "opts": ["7 × (2 + 3)", "7 × (4 + 6)", "14 × (2 + 3)", "14 × (6 + 4)"], "a": 2},
-    {"q": "الموقف: توزيع مكافآت التفوق — قرر مجلس الآباء تجهيز (42) كشكولا و(28) علبة ألوان لتوزيعها على مجموعات التفوق في حقائب متماثلة تماما، بحيث تحصل كل مجموعة على العدد نفسه من الكشاكيل والعدد نفسه من علب الألوان دون أي باق. — في التعبير العددي المكتوب في خاصية التوزيع: 14 × (2 + 3)، ماذا يمثل العدد (14) في هذا الموقف الحياتي؟ (توظيف إجراءات ومفاهيم)", "skill": "توظيف المفاهيم والإجراءات", "opts": ["عدد الكشاكيل في كل مجموعة", "أكبر عدد من المجموعات المتماثلة", "إجمالي عدد علب الألوان", "عدد التلاميذ في الفصل"], "a": 1},
-    {"q": "الموقف: توزيع مكافآت التفوق — قرر مجلس الآباء تجهيز (42) كشكولا و(28) علبة ألوان لتوزيعها على مجموعات التفوق في حقائب متماثلة تماما، بحيث تحصل كل مجموعة على العدد نفسه من الكشاكيل والعدد نفسه من علب الألوان دون أي باق. — يمثل نموذج المستطيل المقسم تعبيرا عدديا بخاصية التوزيع: مستطيل عرضه 14، ومقسم إلى جزأين طولهما 3 و2. ما القيمة العددية الكلية لهذا التعبير؟ (قراءة تمثيلات)", "skill": "التواصل وقراءة التمثيلات", "opts": ["19", "42", "70", "5"], "a": 2, "fig": {"type": "split", "total": 14, "parts": [3, 2]}},
-    {"q": "الموقف: توزيع مكافآت التفوق — اقترحت إحدى المعلمات توزيع الكشاكيل وعلب الألوان على (21) مجموعة متماثلة دون باق. هل هذا ممكن؟ برر إجابتك بالأرقام. (تفسير وتقويم)", "skill": "التفسير والتقويم الرياضي للنتائج", "opts": ["ممكن؛ لأن 42 و28 يقبلان القسمة على 21", "ممكن؛ لأن أكبر عدد من المجموعات هو 21 مجموعة", "غير ممكن؛ لأن 42 ÷ 21 = 2 دون باق، لكن 28 ÷ 21 تساوي 1 والباقي 7، فلا يمكن تكوين 21 مجموعة متماثلة دون باق، وأكبر عدد من المجموعات المتماثلة هو 14", "غير ممكن؛ لأن 42 لا يقبل القسمة على 21"], "a": 2, "w": 2},
-    {"q": "الموقف: تجهيز حقائب الخير المدرسية — جمع تلاميذ الصف السادس الابتدائي (36) كراسة و(24) قلما لتوزيعها في حقائب متماثلة تماما على التلاميذ المحتاجين بحيث تحتوي كل حقيبة على نفس العدد من الكراسات ونفس العدد من الأقلام دون أي باق. — باستخدام العامل المشترك الأكبر (ع.م.أ) للعددين 36 و24، أي التعبيرات العددية الآتية يمثل الموقف في خاصية التوزيع الصحيحة؟ (صياغة رياضياتية)", "skill": "الصياغة الرياضياتية", "opts": ["12 × (2 + 3)", "6 × (6 + 4)", "4 × (9 + 6)", "12 × (36 + 24)"], "a": 0},
-    {"q": "الموقف: تجهيز حقائب الخير المدرسية — جمع تلاميذ الصف السادس الابتدائي (36) كراسة و(24) قلما لتوزيعها في حقائب متماثلة تماما على التلاميذ المحتاجين بحيث تحتوي كل حقيبة على نفس العدد من الكراسات ونفس العدد من الأقلام دون أي باق. — في التعبير العددي المكتوب في خاصية التوزيع: 12 × (2 + 3)، ماذا يمثل العدد (12) في هذا الموقف الحياتي؟ (توظيف إجراءات ومفاهيم)", "skill": "توظيف المفاهيم والإجراءات", "opts": ["عدد الكراسات في الحقيبة", "عدد التلاميذ في الفصل", "إجمالي عدد الأقلام", "أكبر عدد من الحقائب المتماثلة"], "a": 3},
-    {"q": "الموقف: تجهيز حقائب الخير المدرسية — جمع تلاميذ الصف السادس الابتدائي (36) كراسة و(24) قلما لتوزيعها في حقائب متماثلة تماما على التلاميذ المحتاجين بحيث تحتوي كل حقيبة على نفس العدد من الكراسات ونفس العدد من الأقلام دون أي باق. — يمثل نموذج المستطيل المقسم تعبيرا عدديا بخاصية التوزيع: مستطيل عرضه 12، ومقسم إلى جزأين طولهما 3 و2. ما القيمة العددية الكلية لهذا التعبير؟ (قراءة تمثيلات)", "skill": "التواصل وقراءة التمثيلات", "opts": ["17", "60", "72", "24"], "a": 1, "fig": {"type": "split", "total": 12, "parts": [3, 2]}},
-    {"q": "الموقف: تجهيز حقائب الخير المدرسية — اقترح أحد التلاميذ كتابة التعبير (36 + 24) في خاصية التوزيع: 6 × (6 + 4) بدلا من 12 × (2 + 3). قارن بين الصورتين من حيث عدد الحقائب ومحتوى كل حقيبة، وحدد أيهما يحقق أكبر عدد من الحقائب. (تفسير وتقويم)", "skill": "التفسير والتقويم الرياضي للنتائج", "opts": ["6 × (6 + 4) تحقق أكبر عدد من الحقائب وهو 6 حقائب", "الصورتان متساويتان في القيمة (60)، لكن 6 × (6 + 4) تعطي 6 حقائب فقط (في كل حقيبة 6 كراسات و4 أقلام)، بينما 12 × (2 + 3) تحقق أكبر عدد من الحقائب وهو 12 حقيبة (في كل حقيبة 3 كراسات وقلمان)", "الصورتان مختلفتان في القيمة؛ فالأولى 60 والثانية 72", "لا يمكن المقارنة بينهما لأن الأعداد مختلفة"], "a": 1, "w": 2},
-    {"q": "الموقف: شراء أطقم رياضية لفريق المدرسة — تستعد المدرسة للاشتراك في بطولة رياضية؛ فقررت شراء أطقم كاملة لفريقها المكون من (7) لاعبين، سعر القميص (45) جنيها وسعر الشورت (25) جنيها لكل لاعب، وتدفع المدرسة التكلفة كاملة من ميزانية النشاط الرياضي. — أي التعبيرات العددية الآتية يعبر بدقة عن إجمالي تكلفة أطقم اللاعبين السبعة؟ (صياغة رياضياتية)", "skill": "الصياغة الرياضياتية", "opts": ["7 × (45 + 25)", "7 × 45 + 25", "25 × (45 + 7)", "7 + 25 + 45"], "a": 0},
-    {"q": "الموقف: شراء أطقم رياضية لفريق المدرسة — تستعد المدرسة للاشتراك في بطولة رياضية؛ فقررت شراء أطقم كاملة لفريقها المكون من (7) لاعبين، سعر القميص (45) جنيها وسعر الشورت (25) جنيها لكل لاعب، وتدفع المدرسة التكلفة كاملة من ميزانية النشاط الرياضي. — ما التكلفة الإجمالية لأطقم اللاعبين السبعة؟ (توظيف إجراءات)", "skill": "توظيف المفاهيم والإجراءات", "opts": ["340 جنيها", "490 جنيها", "315 جنيها", "560 جنيها"], "a": 1},
-    {"q": "الموقف: شراء أطقم رياضية لفريق المدرسة — تستعد المدرسة للاشتراك في بطولة رياضية؛ فقررت شراء أطقم كاملة لفريقها المكون من (7) لاعبين، سعر القميص (45) جنيها وسعر الشورت (25) جنيها لكل لاعب، وتدفع المدرسة التكلفة كاملة من ميزانية النشاط الرياضي. — يوضح الجدول الآتي التكلفة الكلية لأطقم عدد مختلف من اللاعبين: (لاعب واحد = 70 جنيها، لاعبان = 140 جنيها، 3 لاعبين = 210 جنيهات). ما القاعدة التي تربط عدد اللاعبين (ن) بالتكلفة الكلية؟ (قراءة تمثيلات وجداول)", "skill": "التواصل وقراءة التمثيلات", "opts": ["ن × 70", "ن + 70", "ن × 45", "ن ÷ 70"], "a": 0},
-    {"q": "الموقف: شراء أطقم رياضية لفريق المدرسة — اقترح مسؤول الفريق كتابة تكلفة أطقم (12) لاعبا على الصورة: 12 × 45 + 12 × 25 بدلا من 12 × (45 + 25). هل القيمتان متساويتان؟ برر إجابتك، واحسب التكلفة. (تفسير وتقويم)", "skill": "التفسير والتقويم الرياضي للنتائج", "opts": ["لا، مختلفتان؛ لأن الأولى 840 والثانية 490", "نعم، القيمتان متساويتان وتساويان 840 جنيها؛ لأن خاصية التوزيع تجعل 12 × (45 + 25) = 12 × 45 + 12 × 25 = 540 + 300 = 840 جنيها", "نعم، القيمتان متساويتان لكن الناتج 700 جنيها", "لا، لأن الضرب لا يتوزع على الجمع"], "a": 1, "w": 2},
-    {"q": "الموقف: تنظيم مقاعد قاعة الاحتفالات المدرسية — تستعد المدرسة لإقامة حفل تكريم المتفوقين؛ فتم ترتيب القاعة بحيث يضم الجانب الأيمن (7) صفوف في كل صف (8) مقاعد، ويضم الجانب الأيسر (7) صفوف في كل صف (6) مقاعد. — أي التعبيرات الآتية يمثل إجمالي عدد المقاعد في الجانبين مكتوبا في خاصية التوزيع؟ (صياغة رياضياتية)", "skill": "الصياغة الرياضياتية", "opts": ["8 × (7 + 6)", "7 × (8 + 6)", "6 × (7 + 8)", "7 + (8 × 6)"], "a": 1},
-    {"q": "الموقف: تنظيم مقاعد قاعة الاحتفالات المدرسية — تستعد المدرسة لإقامة حفل تكريم المتفوقين؛ فتم ترتيب القاعة بحيث يضم الجانب الأيمن (7) صفوف في كل صف (8) مقاعد، ويضم الجانب الأيسر (7) صفوف في كل صف (6) مقاعد. — إذا تم حجز (18) مقعدا للمعلمين وأولياء الأمور، فكم مقعدا يتبقى لجلوس التلاميذ؟ (توظيف إجراءات)", "skill": "توظيف المفاهيم والإجراءات", "opts": ["80 مقعدا", "98 مقعدا", "70 مقعدا", "116 مقعدا"], "a": 0},
-    {"q": "الموقف: تنظيم مقاعد قاعة الاحتفالات المدرسية — تستعد المدرسة لإقامة حفل تكريم المتفوقين؛ فتم ترتيب القاعة بحيث يضم الجانب الأيمن (7) صفوف في كل صف (8) مقاعد، ويضم الجانب الأيسر (7) صفوف في كل صف (6) مقاعد. — يوضح الرسم البياني لتوزيع التلاميذ المكرمين أن عدد المكرمين من الصف الخامس (35) تلميذا ومن الصف السادس (45) تلميذا. ما عدد المقاعد التي ستظل فارغة من مقاعد التلاميذ المتبقية (80 مقعدا)؟ (قراءة تمثيلات)", "skill": "التواصل وقراءة التمثيلات", "opts": ["10 مقاعد", "5 مقاعد", "صفر مقعد (تمتلئ بالكامل)", "15 مقعدا"], "a": 2, "fig": {"type": "bars", "rows": [["الصف الخامس", 35], ["الصف السادس", 45]]}},
-    {"q": "الموقف: تنظيم مقاعد قاعة الاحتفالات المدرسية — أراد مسؤول القاعة إضافة صف جديد مكون من (8) مقاعد للجانب الأيمن، وصف جديد مكون من (6) مقاعد للجانب الأيسر. اكتب التعبير العددي الجديد في خاصية التوزيع، واحسب الزيادة في عدد المقاعد. (تفسير وتقويم)", "skill": "التفسير والتقويم الرياضي للنتائج", "opts": ["التعبير الجديد 7 × (8 + 6) والزيادة 14 مقعدا", "التعبير الجديد 8 × (8 + 6) = 112 مقعدا، والزيادة 112 − 98 = 14 مقعدا", "التعبير الجديد 8 × (8 + 6) = 112 مقعدا، والزيادة 22 مقعدا", "التعبير الجديد 8 × (6 + 8) = 98 مقعدا، ولا توجد زيادة"], "a": 1, "w": 2},
-  ],
-  tech: [
-    {"q": "تسمى الأجزاء المادية التي نلمسها بيدنا في جهاز الحاسب مثل الشاشة ولوحة المفاتيح:", "skill": "تذكر", "opts": ["البرمجيات", "العتاد الصلب (Hardware)", "أنظمة التشغيل", "المتصفحات"], "a": 1},
-    {"q": "أي من الأجهزة أو الشاشات الآتية تمكنك من رؤية الصورة ولمسها في نفس الوقت (إدخال وإخراج معا)؟", "skill": "تذكر", "opts": ["الطابعة العادية", "شاشة اللمس (Touch Screen)", "الماسح الضوئي", "مكبر الصوت"], "a": 1},
-    {"q": "عندما نريد الاستماع إلى تسجيل صوتي لدرس الرياضيات، فإن الملف غالبا ما ينتهي بالامتداد:", "skill": "تذكر", "opts": [".mp3", ".jpg", ".pdf", ".xlsx"], "a": 0},
-    {"q": "ما هي الوظيفة الأساسية لنظام التشغيل (مثل Windows) في جهاز الحاسب؟", "skill": "فهم", "opts": ["رسم الأشكال فقط", "تشغيل الجهاز وإدارة البرامج وتسهيل تواصلنا معه", "تنظيف الجهاز", "توصيل الإنترنت"], "a": 1},
-    {"q": "ما الفرق الأساسي بين شبكة الإنترنت ومتصفح الويب؟", "skill": "فهم", "opts": ["الإنترنت هو الشبكة الكبيرة، بينما المتصفح هو البرنامج الذي نفتحه لنرى المواقع", "كالهما نفس الشيء", "المتصفح جهاز والإنترنت سلك", "الإنترنت يعمل بلا أجهزة"], "a": 0},
-    {"q": "يساعدنا تحويل المسائل والأنماط الرياضية إلى رسوم وأشكال تفاعلية على الشاشة في:", "skill": "فهم", "opts": ["صعوبة فهم الأرقام", "حذف المسألة", "سهولة اكتشاف قاعدة النمط وحل المسألة بسرعة", "إبطاء الحاسب"], "a": 2},
-    {"q": "أراد تلميذ حفظ ملخص درس «خاصية التوزيع» ليبقى منسقا وثابتا كما هو عند فتحه في أي جهاز، ما الصيغة الأنسب؟", "skill": "تطبيق", "opts": ["ملف نصي فارغ", "ملف محمول (.pdf)", "ملف صوتي", "ملف رسام"], "a": 1},
-    {"q": "عندما تقوم منصة التعلم الإلكترونية بتسجيل درجاتك وزمن حلك للمسائل تلقائيا، فإنها تستخدم:", "skill": "تطبيق", "opts": ["قواعد البيانات الذكية والمنصات", "الألعاب الترفيهية", "الطباعة الورقية", "الرسم اليدوي"], "a": 0},
-    {"q": "ماذا نعني بمصطلح «التصيد الاحتيالي» (Phishing) عبر الإنترنت؟", "skill": "تذكر", "opts": ["لعبة تعليمية ممتعة", "تحميل الأناشيد", "تحديث البرامج", "محاولة خادعة لسرقة كلمات مرورك وبياناتك بواسطة رسائل مزيفة"], "a": 3},
-    {"q": "ما هو الرمز الذي يظهر بجوار عنوان الموقع في المتصفح ويؤكد لنا أن الموقع آمن وموثوق؟", "skill": "تذكر", "opts": ["علامة القفل المغلق (🔒) وبروتوكول https", "علامة التعجب الحمراء", "حرف X أحمر", "علامة استفهام"], "a": 0},
-    {"q": "لماذا يطلب منا دائما اختيار كلمة مرور قوية تجمع بين الحروف والأرقام والرموز؟", "skill": "فهم", "opts": ["لأنها أسهل في النسيان", "لتقليل حجم الشاشة", "حتى يصعب على أي شخص غريب تخمينها أو سرقة حسابنا", "لزيادة صوت الجهاز"], "a": 2},
-    {"q": "ما المقصود بـ «البصمة الرقمية» للتلميذ على الإنترنت؟", "skill": "فهم", "opts": ["بصمة إصبع اليد", "السجل الدائم لكل ما نشره وتفاعل معه عبر الإنترنت", "صورة شخصية", "رقم الجلوس"], "a": 1},
-    {"q": "إذا أخذت صورا أو شرحا من موقع على الإنترنت ووضعتها في مشروعك دون ذكر اسم الموقع، فهذا يعد:", "skill": "فهم", "opts": ["سرعة في العمل", "ذكاء تقنيا", "توفيرا للوقت", "إخلالا بالأمانة العلمية وحقوق الآخرين"], "a": 3},
-    {"q": "من القواعد الصحية السليمة عند الجلوس أمام شاشة الحاسب للمذاكرة:", "skill": "فهم", "opts": ["إضاءة الشاشة لأعلى درجة والجلوس في الظلام", "إراحة العينين كل 20 دقيقة بالنظر إلى مكان بعيد", "إغلاق العينين طوال الدرس", "تقريب الوجه للشاشة"], "a": 1},
-    {"q": "وصلتك رسالة على بريدك الإلكتروني تخبرك بفوزك بهاتف هدية وتطلب منك كتابة كلمة مرور حسابك المدرسي، فماذا تفعل؟", "skill": "تطبيق", "opts": ["أكتب كلمة المرور بسرعة", "أرسلها لكل زملائي", "أتجاهل الرسالة تماما وأغلقها ولا أضغط على أي رابط فيها", "أرد عليها برقم هاتفي"], "a": 2},
-    {"q": "استخدمت جهاز حاسب في معمل المدرسة لحل تدريبات الرياضيات، ما أهم خطوة يجب أن تفعلها قبل أن تترك الجهاز؟", "skill": "تطبيق", "opts": ["إغلاق شاشة العرض فقط", "فصل سلك الفأرة", "ترك حسابك مفتوحا", "الضغط على زر «تسجيل الخروج» (Log Out) من حسابك"], "a": 3},
-    {"q": "أي من كلمات المرور الآتية تعد الأفضل والأكثر أمانا لحسابك التعليمي؟", "skill": "تطبيق", "opts": ["12345678", "111111", "!Math#2026@Edu", "student"], "a": 2},
-    {"q": "ماذا نسمي البرامج أو المواقع التي نستخدمها للبحث عن معلومات في الإنترنت باستخدام الكلمات؟", "skill": "تذكر", "opts": ["محركات البحث (Search Engines)", "مكبرات الصوت", "الطابعات الرقمية", "بطاقات الذاكرة"], "a": 0},
-    {"q": "أي الأيقونات الآتية نضغط عليها لكي نعيد تحميل وتحديث صفحة الويب إذا لم تفتح جيدا؟", "skill": "تذكر", "opts": ["سلة المهملات", "أيقونة السهم الدائري الملتف (Refresh)", "صورة مقص", "علامة الجمع"], "a": 1},
-    {"q": "بماذا تميزنا بيئة التعلم الإلكترونية التفاعلية عن الكتاب الورقي التقليدي؟", "skill": "فهم", "opts": ["بأنها تعطينا تغذية راجعة وتصحيحا فوريا لإجاباتنا", "بأنها تعمل بلا كهرباء أبدا", "لأننا لا نحتاج للقراءة فيها", "لأنها تلغي دور المعلم"], "a": 0},
-    {"q": "لكي تجد نتائج بحث دقيقة وسريعة في محرك البحث عن «خاصية التوزيع»، ما الطريقة الأفضل؟", "skill": "فهم", "opts": ["كتابة حرف واحد", "الضغط عشوائيا", "كتابة رموز عشوائية", "وضع الجملة بين علامتي تنصيص \" \""], "a": 3},
-    {"q": "عندما تجد معلومة رياضية في صفحة إلكترونية غير معروفة، كيف تتأكد أنها صحيحة؟", "skill": "فهم", "opts": ["أصدقها فورا دون تفكير", "أسأل صديقا لا يعرف", "أراجعها في موقع وزارة التربية والتعليم أو بنك المعرفة المصري", "أعتمد على شكل الألوان"], "a": 2},
-    {"q": "أردت أن تفهم شرح التعبير العددي في البيئة الإلكترونية بالاستماع إليه، فماذا تفعل؟", "skill": "تطبيق", "opts": ["أكبر حجم الخط فقط", "أضغط على زر تشغيل الشرح الصوتي والاستماع للتغذية الراجعة", "أكتفي بالنظر فقط", "أوقف تشغيل الصوت"], "a": 1},
-    {"q": "أردت أن تتأكد من ناتج جمع وضرب تعبير عددي كبير بسرعة داخل البيئة، ما الأداة الرقمية المناسبة التي تفتحها؟", "skill": "تطبيق", "opts": ["برنامج الرسام", "مفكرة النصوص", "برنامج الكتابة الصامتة", "الآلة الحاسبة الرقمية المدمجة"], "a": 3},
-    {"q": "إذا توقف مؤشر الفأرة عن الحركة فجأة وأنت تحل المسألة على الحاسب المكتبي، فما أول شيء تفحصه؟", "skill": "تذكر", "opts": ["أغير الشاشة", "أفصل الإنترنت", "أتأكد من توصيل سلك الفأرة أو بطاريتها بشكل سليم", "أحذف المتصفح"], "a": 2},
-    {"q": "ما هي الرسالة التي تظهر غالبا على الشاشة إذا انقطع اتصال الإنترنت وأنت تحل تدريباتك؟", "skill": "تذكر", "opts": ["لا يوجد اتصال بالإنترنت (No Internet)", "تم حفظ الواجب بنجاح", "مبروك لقد فزت", "كلمة المرور صحيحة"], "a": 0},
-    {"q": "إذا لم تستطع سماع صوت التغذية الراجعة رغم أن السماعات موصلة، فما السبب البسيط المحتمل؟", "skill": "فهم", "opts": ["نوع الطابعة", "لون لوحة المفاتيح", "حجم الفأرة", "كتم صوت السماعة من شريط المهام أو المتصفح"], "a": 3},
-    {"q": "ما فائدة الضغط على زر «تحديث الصفحة» (Refresh) عندما يتباطأ تحميل الدرس؟", "skill": "فهم", "opts": ["ينظف الصفحة ويعيد تحميل الدرس بسرعة وسلاسة", "يحذف جميع ملفات الجهاز", "يغلق الجهاز تماما", "يغير اسمك"], "a": 0},
-    {"q": "أثناء استماعك للشرح الصوتي لاحظت أن الصوت منخفض جدا ولا تكاد تسمعه، فماذا تفعل أولا؟", "skill": "تطبيق", "opts": ["أغلق الحاسب فورا وأهرب", "أشتري سماعة جديدة", "أرفع مستوى الصوت من أيقونة السماعة في شريط المهام أو زر المشغل", "أترك الدرس بدون متابعة"], "a": 2},
-    {"q": "توقفت شاشة النشاط عن الاستجابة لثوان أثناء حل مسألة الأنماط، فما التصرف الصحيح؟", "skill": "تطبيق", "opts": ["أضرب الشاشة بيدي", "أترك المدرسة", "أفصل الكهرباء عن المنزل", "أهدأ قليلا ثم أضغط على زر تحديث الصفحة (F5) لأستأنف عملي"], "a": 3},
-  ],
-};
 const TEST_INFO = {
-  math: { title: "اختبار التنور الرياضياتي" },
-  tech: { title: "مقياس الوعي التكنولوجي" }
+  sit: { title: "اختبار مواقف التنور الرياضياتي" },
+  tech: { title: "اختبار الوعي التكنولوجي المعرفي" }
 };
 function testsStore() { try { return JSON.parse(store.get(TKEY) || "{}"); } catch (e) { return {}; } }
 function saveTestsStore(o) { store.set(TKEY, JSON.stringify(o)); }
@@ -6695,7 +6540,7 @@ function mediaHtml() {
 
 /* ================= الفيديوهات: ملفات منفصلة في فولدر videos/ جنب الصفحة ================= */
 const VID_KEY = "mishkat_vids_v1";
-const VID_SCOPES = [["g5", "الصف الخامس", 2], ["g6", "الصف السادس", 2], ["tech", "الوعي التكنولوجي", 3]];
+const VID_SCOPES = [["tech", "الوعي التكنولوجي", 3]];
 const VID_LIST = (function () {
   const L = [["welcome", "ترحيب", "welcome.mp4"]];
   VID_SCOPES.forEach(function (sc) {
@@ -7477,6 +7322,1498 @@ body.is-cover .cv-credits--v2 .cv-prep .nm{animation:cvdIn 1.1s cubic-bezier(.3,
     }catch(e){}
   };
 })();
+</script>
+
+
+
+<script>
+/* بيانات مولدة من ملف الأدوات المعتمد (٦٤ صفحة) */
+var SIT = [
+{
+"n": "١",
+"stem": "الموقف الأول: يبيع مقصف المدرسة ثلاثة ساندويتشات مقابل ٢٤ جنيها. أراد أحمد شراء سبعة ساندويتشات لأصدقائه.",
+"qs": [
+"١) ما ثمن الساندويتش الواحد؟",
+"٢) كم يدفع أحمد ثمنا للسبعة؟",
+"٣) اشرح الطريقة التي استخدمتها في الحساب."
+],
+"skill": "فهم المعدل واستخدامه في موقف حياتي.",
+"model": "ثمن الساندويتش ٢٤ ÷ ٣ = ٨ جنيهات، وثمن السبعة ٧ × ٨ = ٥٦ جنيها.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+},
+{
+"n": "٢",
+"stem": "الموقف الثاني: تحضر عصارة الفواكه بمزج كوبين من الشراب مع ثلاثة أكواب من الماء، وأرادت المعلمة تحضير كمية أكبر بالطعم نفسه.",
+"qs": [
+"١) إذا استخدمت ٩ أكواب من الماء، فكم كوبا من الشراب تحتاج؟",
+"٢) وإذا استخدمت ١٥ كوبا من الماء، فكم كوبا من الشراب تحتاج؟",
+"٣) ماذا يحدث للطعم لو زادت كمية الشراب دون تغيير كمية الماء؟"
+],
+"skill": "النسب المتكافئة.",
+"model": "٦ أكواب، ثم ١٠ أكواب، ويزداد الطعم تركيزا.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+},
+{
+"n": "٣",
+"stem": "الموقف الثالث: في رحلة مدرسية يتسع الأتوبيس الواحد ل٤٥ تلميذا، وعدد التلاميذ المشاركين ١٣٥ تلميذا.",
+"qs": [
+"١) كم أتوبيسا تحتاج الرحلة؟",
+"٢) لو زاد العدد ٤٥ تلميذا، كم أتوبيسا يلزم؟",
+"٣) هل يمكن الاستغناء عن أتوبيس إذا قل العدد ٤٠ تلميذا؟ برر."
+],
+"skill": "المعدل والقسمة في موقف عملي.",
+"model": "٣ أتوبيسات، ثم ٤ أتوبيسات، ولا يمكن الاستغناء لأن ٩٥ تلميذا يحتاجون ٣ أتوبيسات على الأقل.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+},
+{
+"n": "٤",
+"stem": "الموقف الرابع: تحتاج وصفة كيك لأربعة أفراد إلى ٣٠٠ جرام من الدقيق، وأرادت الأسرة تحضير الكيك ل١٠ أفراد.",
+"qs": [
+"١) كم جراما من الدقيق تحتاج؟",
+"٢) كم ضعفا زادت الوصفة؟",
+"٣) لو تبقى في المطبخ ٥٠٠ جرام من الدقيق، هل تكفي؟ برر."
+],
+"skill": "التناسب الطردي.",
+"model": "٧٥٠ جراما، والوصفة زادت مرتين ونصف، ولا تكفي ٥٠٠ جرام.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+},
+{
+"n": "٥",
+"stem": "الموقف الخامس: في مسابقة القراءة أجاب محمد عن ١٨ سؤالا من أصل ٢٤، وأجابت سارة عن ١٥ سؤالا من أصل ٢٠، واختلف الاثنان حول من كان أفضل.",
+"qs": [
+"١) اكتب نسبة إجابات كل منهما.",
+"٢) حول النسبتين إلى نسبة مئوية.",
+"٣) هل يمكن الحكم بأن أحدهما أفضل؟ برر إجابتك."
+],
+"skill": "المقارنة بين نسبتين مختلفتي المقام.",
+"model": "٣/٤ لكل منهما، أي ٧٥٪، فلا يمكن تفضيل أحدهما.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+},
+{
+"n": "٦",
+"stem": "الموقف السادس: في سوق الخضار عرضان للطماطم: الأول ٥ كيلوجرامات ب٨٥ جنيها، والثاني ٣ كيلوجرامات ب٥٤ جنيها، ومع أمينة ٦٠ جنيها.",
+"qs": [
+"١) احسب ثمن الكيلوجرام في كل عرض.",
+"٢) أي العرضين أوفر؟",
+"٣) كم كيلوجراما تستطيع أمينة شراؤه ب٦٠ جنيها من العرض الأوفر؟"
+],
+"skill": "المعدل وسعر الوحدة ومقارنة عرضين لاتخاذ القرار، بخلاف الموقف الأول الذي يقيس معدلا مباشرا في موقف واحد.",
+"model": "١٧ جنيها للكيلوجرام في الأول و١٨ في الثاني، فالأول أوفر، وتشتري به نحو ٣ كيلوجرامات ونصف.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+},
+{
+"n": "٧",
+"stem": "الموقف السابع: تقطع حافلة مدرسية ١٢٠ كيلومترا في ساعتين بمعدل سرعة ثابت.",
+"qs": [
+"١) ما معدل سرعة الحافلة في الساعة؟",
+"٢) كم كيلومترا تقطع في ٣ ساعات ونصف بنفس المعدل؟",
+"٣) إذا كان الطريق ٣٠٠ كيلومتر، فكم ساعة تحتاج؟"
+],
+"skill": "المعدل المرتبط بالزمن.",
+"model": "٦٠ كم/ساعة، ثم ٢١٠ كم، وتحتاج ٥ ساعات.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+},
+{
+"n": "٨",
+"stem": "الموقف الثامن: اشترت المدرسة ٤٠ كتابا، ووزعت منها ٢٥٪ على مكتبة الفصل.",
+"qs": [
+"١) كم كتابا وزعت المدرسة؟",
+"٢) كم كتابا تبقى؟",
+"٣) ما النسبة بين ما تبقى والعدد الأصلي؟"
+],
+"skill": "النسبة المئوية.",
+"model": "١٠ كتب، وتبقى ٣٠ كتابا، والنسبة ٣/٤ أي ٧٥٪.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+},
+{
+"n": "٩",
+"stem": "الموقف التاسع: سعر دراجة ٦٠٠ جنيه، وعليها خصم ٢٥٪ بمناسبة افتتاح المتجر.",
+"qs": [
+"١) ما مقدار الخصم بالجنيه؟",
+"٢) كم يدفع المشتري بعد الخصم؟",
+"٣) لو رفع السعر الأصلي ١٠٪ قبل تطبيق الخصم نفسه، فهل يتغير ما يدفعه؟ احسب."
+],
+"skill": "النسبة المئوية على مرحلتين.",
+"model": "الخصم ١٥٠ جنيها، ويدفع ٤٥٠ جنيها، وبعد الرفع يصبح ٦٦٠ ثم يدفع ٤٩٥ جنيها.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+},
+{
+"n": "١٠",
+"stem": "الموقف العاشر: خريطة رحلة مدرسية مقياسها: كل ١ سنتيمتر على الخريطة يمثل ٥ كيلومترات على الأرض، والمسافة على الخريطة ٧ سنتيمترات.",
+"qs": [
+"١) ما المسافة الحقيقية بين المدرسة والمتحف؟",
+"٢) إذا كانت المسافة الحقيقية بين المدرسة والمتحف ٢٠ كيلومترا في خريطة أخرى بالمقياس نفسه، فما طولها على الخريطة؟",
+"٣) اكتب المقياس في صورة نسبة."
+],
+"skill": "المقياس والنسبة.",
+"model": "المسافة الحقيقية ٧ × ٥ = ٣٥ كيلومترا، و٢٠ كيلومترا تمثل ٤ سنتيمترات على الخريطة، والمقياس في صورة نسبة ١ : ٥٠٠٠٠٠.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+},
+{
+"n": "١١",
+"stem": "الموقف الحادي عشر: يخلط الدهان بمزج ٣ عبوات من اللون الأبيض مع ٥ عبوات من اللون الأزرق للحصول على الدرجة المطلوبة.",
+"qs": [
+"١) ما نسبة الأبيض إلى الأزرق في الخليط؟",
+"٢) إذا استخدم ١٢ عبوة من الأبيض، فكم عبوة أزرق تلزم؟",
+"٣) وكم تصبح عدد عبوات الخليط كلها؟"
+],
+"skill": "النسبة والتناسب في الخلط.",
+"model": "٣ : ٥، ويلزم ٢٠ عبوة زرقاء، فيصبح الخليط ٣٢ عبوة.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+},
+{
+"n": "١٢",
+"stem": "الموقف الثاني عشر: خصصت المدرسة ٢٠٠٠ جنيه لرحلة فصل عدده ٤٠ تلميذا. أجر الأتوبيس ٤٥٠ جنيها، وتذكرة المتحف ٢٥ جنيها لكل تلميذ، ووجبة ١٥ جنيها لكل تلميذ.",
+"qs": [
+"١) احسب التكلفة الكلية للرحلة.",
+"٢) هل تكفي الميزانية؟ وإن لم تكف، فما المبلغ الناقص؟",
+"٣) اقترح تعديلا واحدا يجعل الرحلة ممكنة داخل الميزانية، وبين أثره بالأرقام."
+],
+"skill": "تطبيق متعدد الخطوات مع تفسير النتيجة وتعليل القرار.",
+"model": "التكلفة ٤٥٠ + ٤٠×(٢٥+١٥) = ٢٠٥٠ جنيها، فالميزانية لا تكفي وينقص ٥٠ جنيها؛ ويصلح مثلا الاستغناء عن الوجبة فيصبح الإجمالي ١٤٥٠ جنيها.",
+"scale": "درجة للسؤال الأول، ودرجة للسؤال الثاني، ودرجة للسؤال الثالث مع تفسير الخطوات."
+}
+];
+var TECH = [
+{
+"q": "تسمى الأجزاء المادية التي نلمسها بيدنا في جهاز الحاسب مثل الشاشة ولوحة المفاتيح:",
+"opts": [
+"البرمجيات",
+"العتاد الصلب",
+"أنظمة التشغيل",
+"المتصفحات"
+],
+"a": 1
+},
+{
+"q": "أي من الأجهزة أو الشاشات الآتية تمكنك من رؤية الصورة ولمسها في نفس الوقت (إدخال وإخراج معا)؟",
+"opts": [
+"الطابعة العادية",
+"شاشة اللمس",
+"الماسح الضوئي",
+"مكبر الصوت"
+],
+"a": 1
+},
+{
+"q": "عندما نريد الاستماع إلى تسجيل صوتي لدرس الرياضيات، فإن الملف غالبا ما يكون:",
+"opts": [
+"ملف صوتي",
+"ملف صورة",
+"ملف مستند",
+"ملف جدول بيانات"
+],
+"a": 0
+},
+{
+"q": "ما هي الوظيفة الأساسية لنظام التشغيل (مثل ويندوز) في جهاز الحاسب؟",
+"opts": [
+"رسم الأشكال فقط",
+"تشغيل الجهاز وإدارة البرامج وتسهيل تواصلنا معه",
+"تنظيف الجهاز",
+"توصيل الإنترنت"
+],
+"a": 1
+},
+{
+"q": "ما الفرق بين منصة مشكاة والكتاب المدرسي؟",
+"opts": [
+"مشكاة نسخة تفاعلية من محتوى الكتاب فيها تدريبات وتغذية راجعة",
+"مشكاة كتاب ورقي مطبوع",
+"مشكاة برنامج لرسم الصور فقط",
+"مشكاة لا تحتاج إلى إنترنت"
+],
+"a": 0
+},
+{
+"q": "يساعدنا تحويل مسائل النسبة والنسبة المئوية إلى رسوم وأشكال تفاعلية على الشاشة في:",
+"opts": [
+"صعوبة فهم الأرقام",
+"حذف المسألة",
+"سهولة اكتشاف قاعدة النسبة وحل المسألة بسرعة",
+"إبطاء الحاسب"
+],
+"a": 2
+},
+{
+"q": "أراد تلميذ حفظ ملخص درس «النسبة المئوية» ليبقى منسقا وثابتا كما هو عند فتحه في أي جهاز، ما الصيغة الأنسب؟",
+"opts": [
+"ملف نصي فارغ",
+"ملف محمول",
+"ملف صوتي",
+"ملف رسم"
+],
+"a": 1
+},
+{
+"q": "أراد تلميذ أن يبدأ درس النسبة على منصة مشكاة من جهاز المدرسة، فما الترتيب الصحيح؟",
+"opts": [
+"يفتح المتصفح ثم يكتب عنوان المنصة ثم يدخل كوده",
+"يفتح الآلة الحاسبة أولا",
+"يطبع الدرس على ورق",
+"يغلق الشاشة وينتظر المعلم"
+],
+"a": 0
+},
+{
+"q": "ماذا نعني بمصطلح «التصيد الاحتيالي» عبر الإنترنت؟",
+"opts": [
+"لعبة تعليمية ممتعة",
+"تحميل الأناشيد",
+"تحديث البرامج",
+"محاولة خادعة لسرقة كلمات مرورك وبياناتك بواسطة رسائل مزيفة"
+],
+"a": 3
+},
+{
+"q": "ما السلوك الصحيح عندما يظهر إعلان غريب داخل صفحة الدرس في منصة مشكاة؟",
+"opts": [
+"أتجاهله ولا أنقر عليه وأبلغ المعلم",
+"أنقر عليه لأرى ما فيه",
+"أكتب بياناتي فيه",
+"أرسله لزملائي"
+],
+"a": 0
+},
+{
+"q": "لماذا نحرص على عدم إعطاء كود الدخول الخاص بنا لأي شخص آخر؟",
+"opts": [
+"لأن الكود خاص بنا ويحفظ نتائجنا باسمنا",
+"لأن الكود لا قيمة له",
+"لأن المعلم يمنع الكلام في الفصل",
+"لأن الكود يتغير كل يوم"
+],
+"a": 0
+},
+{
+"q": "عندما يكتب التلميذ تعليقا لزميله داخل منصة مشكاة، ما السلوك الصحيح؟",
+"opts": [
+"يكتب عبارة مهذبة تشجعه على المحاولة",
+"يسخر منه أمام الفصل",
+"يكتب كلاما غير مفهوم",
+"يرسل له كود الدخول الخاص به"
+],
+"a": 0
+},
+{
+"q": "إذا أخذت صورا أو شرحا من موقع على الإنترنت ووضعتها في مشروعك دون ذكر اسم الموقع، فهذا يعد:",
+"opts": [
+"سرعة في العمل",
+"ذكاء تقنيا",
+"توفيرا للوقت",
+"إخلالا بالأمانة العلمية وحقوق الآخرين"
+],
+"a": 3
+},
+{
+"q": "من القواعد الصحية السليمة عند الجلوس أمام شاشة الحاسب للمذاكرة:",
+"opts": [
+"إضاءة الشاشة لأعلى درجة والجلوس في الظلام",
+"إراحة العينين كل ٢٠ دقيقة بالنظر إلى مكان بعيد",
+"إغلاق العينين طوال الدرس",
+"تقريب الوجه للشاشة"
+],
+"a": 1
+},
+{
+"q": "وصلتك رسالة على بريدك الإلكتروني تخبرك بفوزك بهاتف هدية وتطلب منك كتابة كود الدخول الخاص بك، فماذا تفعل؟",
+"opts": [
+"أكتب الكود بسرعة",
+"أرسله لكل زملائي",
+"أتجاهل الرسالة تماما وأغلقها ولا أضغط على أي رابط فيها",
+"أرد عليها برقم هاتفي"
+],
+"a": 2
+},
+{
+"q": "أنت تستخدم جهاز الحاسب في معمل المدرسة، وأمامك زميل يريد أن يرى كود دخولك، فما التصرف الصحيح؟",
+"opts": [
+"أكتب الكود في المكان المخصص دون أن يراه",
+"أكتبه على ورقة وأعطيها له",
+"أرفع الصوت وأقرأه أمام الفصل",
+"أترك الجلسة مفتوحة وأذهب"
+],
+"a": 0
+},
+{
+"q": "عندما ينسى التلميذ كود الدخول الخاص به، فما التصرف الصحيح؟",
+"opts": [
+"يستخدم كود زميله",
+"يطلب من المعلم أو المسؤول استعادة الكود",
+"يفتح حسابا باسم زميله",
+"يتوقف عن التعلم"
+],
+"a": 1
+},
+{
+"q": "كيف ينتقل التلميذ من درس إلى الدرس التالي داخل منصة مشكاة؟",
+"opts": [
+"يضغط زر (التالي)",
+"يغلق المتصفح ويعيد فتحه",
+"ينتظر المعلم ليضغط له",
+"يعيد تشغيل الجهاز"
+],
+"a": 0
+},
+{
+"q": "أراد تلميذ أن يرسل نتيجته إلى معلمه بعد انتهاء الاختبار داخل منصة مشكاة، فما الزر الذي يستخدمه؟",
+"opts": [
+"زر (تلميح)",
+"زر (سلم نتيجتك للمعلم)",
+"زر (التالي)",
+"شريط التقدم"
+],
+"a": 1
+},
+{
+"q": "أثناء حل تدريب داخل منصة مشكاة طلب المعلم من التلميذ تدوين خطوات حله قبل إرسالها، فما الأداة المناسبة؟",
+"opts": [
+"المفكرة",
+"الحاسبة",
+"شريط التقدم",
+"زر (تلميح)"
+],
+"a": 0
+},
+{
+"q": "كيف يعرف التلميذ الدروس التي أتمها والدروس التي بقي له في منصة مشكاة؟",
+"opts": [
+"ينظر إلى شريط التقدم في أعلى الشاشة",
+"يسأل زميله",
+"يعد الدروس من الكتاب",
+"يفتح ملفا جديدا"
+],
+"a": 0
+},
+{
+"q": "عندما يتعثر تلميذ في خطوة من خطوات حل مسألة نسبة داخل منصة مشكاة، فما الأداة التي تقدم له مساعدة تدريجية قبل أن يطلب مساعدة المعلم؟",
+"opts": [
+"زر (تلميح)",
+"الحاسبة",
+"شريط التقدم",
+"زر (سلم نتيجتك للمعلم)"
+],
+"a": 0
+},
+{
+"q": "أردت أن تفهم شرح النسبة في البيئة الإلكترونية بالاستماع إليه، فماذا تفعل؟",
+"opts": [
+"أكبر حجم الخط فقط",
+"أضغط على زر تشغيل الشرح الصوتي والاستماع للتغذية الراجعة",
+"أكتفي بالنظر فقط",
+"أوقف تشغيل الصوت"
+],
+"a": 1
+},
+{
+"q": "أردت أن تتأكد من ناتج حساب نسبة أو خصم بسرعة داخل البيئة، ما الأداة الرقمية المناسبة التي تفتحها؟",
+"opts": [
+"برنامج الرسام",
+"مفكرة النصوص",
+"برنامج الكتابة الصامتة",
+"الآلة الحاسبة المدمجة"
+],
+"a": 3
+},
+{
+"q": "إذا توقف مؤشر الفأرة عن الحركة فجأة وأنت تحل المسألة على الحاسب المكتبي، فما أول شيء تفحصه؟",
+"opts": [
+"أغير الشاشة",
+"أفصل الإنترنت",
+"أتأكد من توصيل سلك الفأرة أو بطاريتها بشكل سليم",
+"أحذف المتصفح"
+],
+"a": 2
+},
+{
+"q": "ما هي الرسالة التي تظهر غالبا على الشاشة إذا انقطع اتصال الإنترنت وأنت تحل تدريباتك؟",
+"opts": [
+"لا يوجد اتصال بالإنترنت",
+"تم حفظ الواجب بنجاح",
+"مبروك لقد فزت",
+"كلمة المرور صحيحة"
+],
+"a": 0
+},
+{
+"q": "إذا لم تستطع سماع صوت التغذية الراجعة رغم أن السماعات موصلة، فما السبب البسيط المحتمل؟",
+"opts": [
+"نوع الطابعة",
+"لون لوحة المفاتيح",
+"حجم الفأرة",
+"كتم صوت السماعة من شريط المهام أو المتصفح"
+],
+"a": 3
+},
+{
+"q": "ما فائدة الضغط على زر «تحديث الصفحة» عندما يتباطأ تحميل الدرس؟",
+"opts": [
+"ينظف الصفحة ويعيد تحميل الدرس بسرعة وسلاسة",
+"يحذف جميع ملفات الجهاز",
+"يغلق الجهاز تماما",
+"يغير اسمك"
+],
+"a": 0
+},
+{
+"q": "أثناء استماعك للشرح الصوتي لاحظت أن الصوت منخفض جدا ولا تكاد تسمعه، فماذا تفعل أولا؟",
+"opts": [
+"أغلق الحاسب وأترك الجلسة",
+"أطلب من المعلم شراء سماعة جديدة",
+"أرفع مستوى الصوت من أيقونة السماعة في شريط المهام أو زر المشغل",
+"أستمر دون أن أسمع"
+],
+"a": 2
+},
+{
+"q": "توقفت شاشة النشاط عن الاستجابة لبضع ثوان أثناء حل مسألة نسبة، فما التصرف الصحيح؟",
+"opts": [
+"أضغط على الشاشة بقوة",
+"أترك الجلسة وأخرج من المعمل",
+"أفصل الكهرباء عن الجهاز",
+"أهدأ قليلا ثم أضغط على زر تحديث الصفحة لأستأنف عملي"
+],
+"a": 3
+}
+];
+
+/* ===== بيانات منصة مشكاة — الصف السادس الابتدائي، الوحدة التاسعة ===== */
+/* أسئلة التوزيع: أربعة أسئلة لأسلوب التعلم فقط، مأخوذة من بنود استبانة أسلوب التعلم (٢٤ بندا) */
+var PLACE4 = [
+  { q: "لما أتعلم درس جديد في الرياضيات، أفضل إني:", opts: [
+    { v: "بصري", ic: "visual", t: "أشوف صور ورسومات وأشكال ملونة تشرح الفكرة" },
+    { v: "سمعي", ic: "audio", t: "أسمع شرح المعلم أو تسجيل صوتي يشرح الفكرة" }] },
+  { q: "وأنا بستخدم برنامج تعليمي على الحاسب، بيجذبني:", opts: [
+    { v: "بصري", ic: "visual", t: "تناسق الألوان والرسوم المتحركة والصور" },
+    { v: "سمعي", ic: "audio", t: "وضوح الصوت ونبرة المتحدث والمؤثرات الصوتية" }] },
+  { q: "أفضل الاختبارات الإلكترونية اللي فيها:", opts: [
+    { v: "بصري", ic: "visual", t: "أشكال ورسوم وجداول واضحة ومرتبة" },
+    { v: "سمعي", ic: "audio", t: "إمكانية إني أسمع الأسئلة بصوت واضح" }] },
+  { q: "أشعر إني فهمت الدرس تماما لما أقدر:", opts: [
+    { v: "بصري", ic: "visual", t: "أتخيل صورة واضحة لخطوات الحل في ذهني" },
+    { v: "سمعي", ic: "audio", t: "أسمع قواعد الدرس وأشرحها لنفسي بصوت مسموع" }] }
+];
+/* السؤال الخامس الحاسم: بيظهر بس لو النتيجة اتساوت ٢–٢، وبنفس شكل الأسئلة */
+var TIE1 = { q: "وأنا بمتابع شرح المعلم في الفصل، بحرص على:", opts: [
+  { v: "بصري", ic: "visual", t: "النظر المستمر للسبورة ومتابعة اللي بيتكتب وبيترسم" },
+  { v: "سمعي", ic: "audio", t: "الإنصات الجيد لصوت المعلم والتركيز على كلماته" }] };
+
+/* ===== دروس الوحدة التاسعة: النسبة وتطبيقاتها (٦ دروس) ===== */
+var UNIT = {
+  title: "الوحدة التاسعة: النسبة وتطبيقاتها",
+  grade: "الصف السادس الابتدائي",
+  lessons: [
+    {
+      id: "l1", concept: "المفهوم الأول: فهم النسبة", title: "استكشاف النسبة والمعدل في مواقف حياتية",
+      objectives: ["أن تفرق بين النسبة والمعدل في موقف حياتي.", "أن تحسب معدل الوحدة وتستخدمه في إيجاد قيمة كمية أخرى."],
+      story: "يبيع مقصف المدرسة ثلاثة ساندويتشات مقابل ٢٤ جنيها، وأراد أحمد شراء سبعة ساندويتشات لأصدقائه.",
+      ruleText: "النسبة مقارنة بين كميتين بالقسمة. ولما تكون الكميتان مختلفتين في الوحدة، زي الجنيهات والساندويتشات، بنسميها معدل. والمعدل بيسهل نعرف قيمة الوحدة الواحدة: ٢٤ جنيها على ٣ ساندويتشات تساوي ٨ جنيهات للساندويتش.",
+      ruleCards: [
+        { h: "(١) النسبة", b: "مقارنة بين كميتين بالقسمة، زي نسبة الساندويتشات للجنيهات في موقفنا: ٣ : ٢٤" },
+        { h: "(٢) المعدل", b: "نسبة بين كميتين مختلفتي الوحدة، زي جنيه لكل ساندويتش" },
+        { h: "(٣) معدل الوحدة", b: "٢٤ ÷ ٣ = ٨ جنيهات للساندويتش" },
+        { h: "القاعدة", b: "٧ × ٨ = ٥٦ جنيها، وهو ثمن السبعة", green: true }
+      ],
+      example: { title: "مثال محلول: مقصف المدرسة", steps: [["نقسم لنعرف ثمن الواحد", "٢٤ ÷ ٣ = ٨"], ["نضرب في عدد الساندويتشات", "٧ × ٨ = ٥٦"]], writing: ["٢٤ ÷ ٣ = ٨", "٧ × ٨ = ٥٦"] },
+      verify: { q: "ثلاثة ساندويتشات بـ٢٤ جنيها. ما ثمن الساندويتش الواحد؟", opts: ["٨ جنيهات", "٢١ جنيها", "٢٧ جنيها", "٧٢ جنيها"], a: 0, why: "٢٤ ÷ ٣ = ٨ جنيهات." },
+      practice: [
+        { q: "خمسة كيلوجرامات من الطماطم بـ٨٥ جنيها. ما ثمن الكيلوجرام؟", opts: ["١٧ جنيها", "٨٠ جنيها", "١٨ جنيها", "٩٠ جنيها"], a: 0, why: "٨٥ ÷ ٥ = ١٧ جنيها.", hint: "اقسم السعر على عدد الكيلوجرامات." },
+        { q: "أيهما أوفر: ٥ كيلوجرامات بـ٨٥ جنيها، ولا ٣ كيلوجرامات بـ٥٤ جنيها؟", opts: ["الخمسة أوفر", "الثلاثة أوفر", "متساويان", "مش ممكن نعرف"], a: 0, why: "١٧ جنيها للكيلو مقابل ١٨ جنيها، فالأول أوفر.", hint: "احسب ثمن الكيلوجرام في العرضين الأول." }
+      ]
+    },
+    {
+      id: "l2", concept: "المفهوم الأول: فهم النسبة", title: "تمثيل النسبة",
+      objectives: ["أن تكتب النسبة في صورة (أ : ب) وفي صورة كسر.", "أن تبسط النسبة بالقسمة على العامل المشترك."],
+      story: "تخلط الجدة كوبين من الشراب مع كل ثلاثة أكواب من الماء لتحضير عصير الجوافة.",
+      ruleText: "النسبة بنكتبها على صورة ٢ : ٣، أو على صورة كسر ٢ على ٣. وبنبسطها بالقسمة على أكبر عدد يقسم الطرفين، فالنسبة ١٢ : ١٨ تساوي ٢ : ٣.",
+      ruleCards: [
+        { h: "(١) الصورة (أ : ب)", b: "٢ : ٣ شراب إلى ماء" },
+        { h: "(٢) الصورة الكسرية", b: "٢ على ٣" },
+        { h: "(٣) التبسيط", b: "١٢ : ١٨ = ٢ : ٣ (بالقسمة على ٦)" },
+        { h: "القاعدة", b: "ترتيب الحدين مهم: ٢ : ٣ مش زي ٣ : ٢", green: true }
+      ],
+      example: { title: "مثال محلول: تبسيط نسبة", steps: [["أكبر عدد يقسم ١٢ و١٨", "٦"], ["نقسم الطرفين على ٦", "١٢ ÷ ٦ = ٢، و١٨ ÷ ٦ = ٣"]], writing: ["١٢ : ١٨ = ٢ : ٣"] },
+      verify: { q: "بسط النسبة ١٠ : ١٥", opts: ["٢ : ٣", "٥ : ٣", "١٠ : ١٥", "٣ : ٢"], a: 0, why: "نقسم الطرفين على ٥: ٢ : ٣." },
+      practice: [
+        { q: "النسبة ٤ : ٦ في أبسط صورة:", opts: ["٢ : ٣", "٤ : ٦", "٣ : ٢", "١ : ٢"], a: 0, why: "نقسم على ٢: ٢ : ٣.", hint: "هل فيه عدد يقسم ٤ و٦ مع بعض؟" },
+        { q: "في الفصل ١٤ ولدا و٢١ بنتا. ما نسبة الأولاد إلى البنات في أبسط صورة؟", opts: ["٢ : ٣", "١٤ : ٢١", "٣ : ٢", "١ : ٣"], a: 0, why: "نقسم على ٧: ٢ : ٣.", hint: "٧ يقسم ١٤ و٢١." }
+      ]
+    },
+    {
+      id: "l3", concept: "المفهوم الثاني: تكوين نسب متكافئة", title: "استكشاف النسب المتكافئة",
+      objectives: ["أن تحدد هل النسبتان متكافئتان بالضرب التبادلي.", "أن تجد حدا مجهولا في نسبة متكافئة."],
+      story: "وصفة كيك لأربعة أفراد تحتاج ٣٠٠ جرام من الدقيق، وأرادت الأسرة تحضيرها لعشرة أفراد.",
+      ruleText: "النسبتان متكافئتان لو ضربنا طرفي النسبة الأولى في نفس العدد. وبنعرف التكافؤ بالضرب التبادلي: ٣ على ٤ تساوي ٧٥٠ على ١٠٠٠، لأن ٣ × ١٠٠٠ يساوي ٤ × ٧٥٠.",
+      ruleCards: [
+        { h: "(١) نضرب الطرفين في نفس العدد", b: "٢ : ٣ = ٦ : ٩" },
+        { h: "(٢) الضرب التبادلي", b: "٣ × ١٠٠٠ = ٤ × ٧٥٠" },
+        { h: "(٣) الحد المجهول", b: "٣٠٠ × ١٠ ÷ ٤ = ٧٥٠" },
+        { h: "القاعدة", b: "النسب المتكافئة ليها نفس القيمة عند القسمة", green: true }
+      ],
+      example: { title: "مثال محلول: وصفة الكيك", steps: [["نقسم الدقيق على عدد الأفراد", "٣٠٠ ÷ ٤ = ٧٥ جراما للفرد"], ["نضرب نصيب الفرد في ١٠", "٧٥ × ١٠ = ٧٥٠ جراما"]], writing: ["٣٠٠ × ١٠ ÷ ٤ = ٧٥٠"] },
+      verify: { q: "وصفة لأربعة أفراد تحتاج ٣٠٠ جرام دقيق. كم تحتاج لعشرة أفراد؟", opts: ["٧٥٠ جراما", "٦٠٠ جرام", "١٢٠٠ جرام", "٣٠٠ جرام"], a: 0, why: "٣٠٠ × ١٠ ÷ ٤ = ٧٥٠ جراما." },
+      practice: [
+        { q: "أي النسبتين متكافئة مع ٣ : ٥؟", opts: ["٦ : ١٠", "٣ : ٨", "٥ : ٣", "٩ : ١٢"], a: 0, why: "٦ : ١٠ = ٣ : ٥ بعد القسمة على ٢.", hint: "اضرب طرفي ٣ : ٥ في ٢." },
+        { q: "خلطة فيها ٦ أكواب شراب مع ٩ أكواب ماء. لو استخدمنا ١٥ كوب ماء، كم كوب شراب؟", opts: ["١٠ أكواب", "٩ أكواب", "١٢ كوبا", "٦ أكواب"], a: 0, why: "النسبة ٢ : ٣، فمع ١٥ ماء يلزم ١٠ شراب.", hint: "بسط ٦ : ٩ الأول." }
+      ]
+    },
+    {
+      id: "l4", concept: "المفهوم الثاني: تكوين نسب متكافئة", title: "تمثيل النسب بالمخططات الشريطية",
+      objectives: ["أن تمثل نسبة بمخطط شريطي مقسم إلى أجزاء متساوية.", "أن تستخدم المخطط لإيجاد عدد الأجزاء أو قيمة الجزء."],
+      story: "في رحلة مدرسية يتسع الأتوبيس الواحد ل٤٥ تلميذا، وعدد التلاميذ المشاركين ١٣٥ تلميذا.",
+      ruleText: "في المخطط الشريطي بنقسم الشريط لعدد أجزاء متساوية. نسبة التلاميذ إلى الأتوبيسات ١٣٥ : ٤٥، وبالتبسيط ٣ : ١، يعني كل أتوبيس فيه ٤٥ تلميذا. وبنقسم ١٣٥ على ٤٥ يساوي ٣، فالمطلوب ٣ أتوبيسات.",
+      ruleCards: [
+        { h: "(١) النسبة", b: "١٣٥ : ٤٥، وبالتبسيط ٣ : ١" },
+        { h: "(٢) المخطط الشريطي", b: "١٣٥ مقسمة إلى ٣ أجزاء متساوية" },
+        { h: "(٣) قيمة الجزء", b: "١٣٥ ÷ ٣ = ٤٥" },
+        { h: "القاعدة", b: "١٣٥ ÷ ٤٥ = ٣، فالمطلوب ٣ أتوبيسات", green: true }
+      ],
+      example: { title: "مثال محلول: أتوبيسات الرحلة", steps: [["نسبة التلاميذ للأتوبيسات", "١٣٥ : ٤٥ = ٣ : ١"], ["نقسم عدد التلاميذ على سعة الأتوبيس", "١٣٥ ÷ ٤٥ = ٣"], ["عدد الأتوبيسات المطلوبة", "٣ أتوبيسات"]], writing: ["١٣٥ ÷ ٤٥ = ٣"] },
+      verify: { q: "الأتوبيس يتسع ٤٥ تلميذا، والمشاركون ١٣٥ تلميذا. كم أتوبيسا نحتاج؟", opts: ["٣ أتوبيسات", "٢ أتوبيس", "٤ أتوبيسات", "٩٠ أتوبيسا"], a: 0, why: "١٣٥ ÷ ٤٥ = ٣ أتوبيسات." },
+      practice: [
+        { q: "شريط طوله ١٣٥ مقسوم إلى ٣ أجزاء متساوية. ما قيمة الجزء الواحد؟", opts: ["٤٥", "٤٠", "٥٠", "١٣٥"], a: 0, why: "١٣٥ ÷ ٣ = ٤٥.", hint: "اقسم الطول على عدد الأجزاء." },
+        { q: "بنفس المعدل (٤٥ تلميذا لكل أتوبيس)، كم أتوبيسا يلزم لـ٢٢٥ تلميذا؟", opts: ["٥ أتوبيسات", "٤ أتوبيسات", "٦ أتوبيسات", "٣ أتوبيسات"], a: 0, why: "٢٢٥ ÷ ٤٥ = ٥ أتوبيسات.", hint: "اقسم عدد التلاميذ على سعة الأتوبيس." }
+      ]
+    },
+    {
+      id: "l5", concept: "المفهوم الثاني: تكوين نسب متكافئة", title: "تحليل النسب المتكافئة باستخدام خط الأعداد",
+      objectives: ["أن تقرأ نسبا متكافئة على خط أعداد مزدوج.", "أن تستخدم خط الأعداد لإيجاد قيمة مجهولة."],
+      story: "تقطع حافلة مدرسية ١٢٠ كيلومترا في ساعتين بمعدل سرعة ثابت.",
+      ruleText: "خط الأعداد المزدوج فيه خط للكمية الأولى وخط للكمية التانية، وكل خطوة على الأول تقابل خطوة على الثاني. فلو الساعة ٦٠ كيلومترا، ثلاث ساعات ونصف تساوي ٢١٠ كيلومترات.",
+      ruleCards: [
+        { h: "(١) خطان متوازيان", b: "خط للساعات وخط للكيلومترات" },
+        { h: "(٢) خطوة تقابل خطوة", b: "كل ساعة تقابل ٦٠ كم" },
+        { h: "(٣) نضرب في نفس العدد", b: "٣ ساعات ١٨٠ كم، ونص ساعة ٣٠ كم، والمجموع ٢١٠ كم" },
+        { h: "القاعدة", b: "المعدل ثابت، فنقدر نمدد الخط لأي قيمة", green: true }
+      ],
+      example: { title: "مثال محلول: سرعة الحافلة", steps: [["معدل السرعة", "١٢٠ ÷ ٢ = ٦٠ كم/ساعة"], ["المسافة في ٣ ساعات", "٦٠ × ٣ = ١٨٠ كم"], ["ونص ساعة زيادة", "١٨٠ + ٣٠ = ٢١٠ كم"]], writing: ["١٢٠ ÷ ٢ = ٦٠", "٦٠ × ٣ = ١٨٠", "١٨٠ + ٣٠ = ٢١٠"] },
+      verify: { q: "حافلة تقطع ٦٠ كيلومترا في الساعة. كم تقطع في ٣ ساعات ونصف؟", opts: ["٢١٠ كم", "١٨٠ كم", "٢٤٠ كم", "١٩٥ كم"], a: 0, why: "٣ ساعات تعطي ١٨٠ كم، ونص ساعة ٣٠ كم، والمجموع ٢١٠ كم." },
+      practice: [
+        { q: "قطعت حافلة ١٢٠ كيلومترا في ساعتين. كم تقطع في ٥ ساعات بنفس المعدل؟", opts: ["٣٠٠ كم", "٢٤٠ كم", "٦٠٠ كم", "٣٦٠ كم"], a: 0, why: "المعدل ٦٠ كم/ساعة، و٦٠ × ٥ = ٣٠٠.", hint: "اعرف معدل الساعة الأول." },
+        { q: "بنفس المعدل (٦٠ كم/ساعة)، كم ساعة تحتاج لقطع ٣٠٠ كيلومتر؟", opts: ["٥ ساعات", "٤ ساعات", "٦ ساعات", "٤ ساعات ونصف"], a: 0, why: "٣٠٠ ÷ ٦٠ = ٥ ساعات.", hint: "اقسم المسافة على المعدل." }
+      ]
+    },
+    {
+      id: "l6", concept: "المفهوم الثاني: تكوين نسب متكافئة", title: "مقارنة النسب وتحليلها",
+      objectives: ["أن تقارن نسبتين بمقامين مختلفين.", "أن تحول النسبة إلى نسبة مئوية وتحكم على النتيجة."],
+      story: "في مسابقة القراءة أجاب محمد عن ١٨ سؤالا من أصل ٢٤، وأجابت سارة عن ١٥ سؤالا من أصل ٢٠، واختلف الاثنان حول من كان أفضل.",
+      ruleText: "للمقارنة بين نسبتين بمقامين مختلفين، بنوحد المقام أو بنحول كل نسبة إلى نسبة مئوية. ١٨ على ٢٤ تساوي ٣ على ٤، و١٥ على ٢٠ تساوي ٣ على ٤، والاتنين ٧٥٪، فمفيش فرق بينهم.",
+      ruleCards: [
+        { h: "(١) نبسط كل نسبة", b: "١٨/٢٤ = ٣/٤" },
+        { h: "(٢) نحول لنسبة مئوية", b: "٣/٤ = ٧٥٪" },
+        { h: "(٣) نقارن", b: "٧٥٪ و٧٥٪ متساويتان" },
+        { h: "القاعدة", b: "النسبة المئوية أسهل طريقة للمقارنة", green: true }
+      ],
+      example: { title: "مثال محلول: مسابقة القراءة", steps: [["نبسط نسبة محمد", "١٨ ÷ ٦ = ٣، و٢٤ ÷ ٦ = ٤"], ["نبسط نسبة سارة", "١٥ ÷ ٥ = ٣، و٢٠ ÷ ٥ = ٤"], ["نقارن", "الاتنين ٧٥٪"]], writing: ["١٨/٢٤ = ٣/٤ = ٧٥٪", "١٥/٢٠ = ٣/٤ = ٧٥٪"] },
+      verify: { q: "مين كان أفضل: محمد (١٨ من ٢٤) ولا سارة (١٥ من ٢٠)؟", opts: ["متساويان", "محمد", "سارة", "مش ممكن نعرف"], a: 0, why: "الاتنين ٣/٤ أي ٧٥٪." },
+      practice: [
+        { q: "٢٠٪ من ٤٠ تساوي:", opts: ["٨", "٢٠", "٤", "٨٠"], a: 0, why: "٢٠٪ يعني ٢٠ من كل ١٠٠، فنضرب ٤٠ × ٢٠ ÷ ١٠٠ = ٨.", hint: "٢٠٪ يعني ٢٠ من كل ١٠٠." },
+        { q: "قميص سعره ٢٤٠ جنيها وعليه خصم ١٥٪. ما مقدار الخصم بالجنيه؟", opts: ["٣٦ جنيها", "١٥ جنيها", "٢٤ جنيها", "٤٠ جنيها"], a: 0, why: "٢٤٠ × ١٥ ÷ ١٠٠ = ٣٦ جنيها.", hint: "اضرب السعر في ١٥ واقسم على ١٠٠." }
+      ]
+    }
+  ]
+};
+
+
+/* =====================================================================
+   مشكاة — نسخة الصف السادس الابتدائي، الوحدة التاسعة «النسبة وتطبيقاتها»
+   المسار الجديد للتلميذ: كود ← ترحيب ← ٤ أسئلة (+ الخامس الحاسم) ← القبلي
+   ← دروس الوحدة (٦) ← درس الوعي التكنولوجي ← البعدي ← التسليم
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var SIT_MARKS = 36, SIT_MIN = 45, TECH_MIN = 30, SESSION_MIN = 20;
+  var PASS_PCT = 80;
+
+  /* ---------- حالة إضافية ---------- */
+  function st() { return S; }
+  function place() {
+    if (!S.place || typeof S.place !== "object") S.place = { a: [null, null, null, null], tie: null, q: 0 };
+    if (!Array.isArray(S.place.a) || S.place.a.length !== 4) S.place.a = [null, null, null, null];
+    return S.place;
+  }
+  function unitState() {
+    if (!S.unit || typeof S.unit !== "object") S.unit = { done: {}, v: {}, p: [] };
+    if (!S.unit.done) S.unit.done = {};
+    if (!S.unit.v) S.unit.v = {};
+    if (!S.unit.p) S.unit.p = [];
+    return S.unit;
+  }
+  function feedbackOf() {
+    var p = (S.pupil && S.pupil.feedback) || S.feedback || null;
+    if (!p) { try { var r = rosterPupil(S.code); if (r && r.feedback) p = r.feedback; } catch (e) {} }
+    return p || null;
+  }
+  function lessonList() { return UNIT.lessons; }
+  function lessonDone(id) { return !!unitState().done[id]; }
+  function allLessonsDone() { return lessonList().every(function (l) { return lessonDone(l.id); }); }
+  function doneCount() { return lessonList().filter(function (l) { return lessonDone(l.id); }).length; }
+
+  /* ---------- المؤقت: لكل نشاط زمنه ---------- */
+  function clockAr(sec) {
+    sec = Math.max(0, Math.round(sec));
+    var mm = Math.floor(sec / 60), ss = sec % 60;
+    return arNum((mm < 10 ? "0" : "") + mm) + ":" + arNum((ss < 10 ? "0" : "") + ss);
+  }
+  function timerStart(min) {
+    try { if (timerId) { clearInterval(timerId); timerId = null; } } catch (e) {}
+    remain = Math.round(min * 60);
+    var el = $("#timer");
+    if (el) { el.classList.add("on"); el.classList.remove("warn"); el.textContent = clockAr(remain); }
+    timerId = setInterval(function () {
+      remain--;
+      var e2 = $("#timer");
+      if (!e2) return;
+      e2.textContent = clockAr(remain);
+      if (remain <= 300) e2.classList.add("warn");
+      if (remain <= 0) { clearInterval(timerId); timerId = null; timerStop(); renderHome2(); }
+    }, 1000);
+  }
+  function timerStop() {
+    try { if (timerId) { clearInterval(timerId); timerId = null; } } catch (e) {}
+    var el = $("#timer");
+    if (el) { el.classList.remove("on"); el.classList.remove("warn"); el.textContent = ""; }
+  }
+
+  /* ---------- شاشات مساعدة ---------- */
+  /* تنسيق النسب والأرقام: النسبة تُكتب من الشمال لليمين زي الكتاب المدرسي */
+  function fmt(t) {
+    var e = esc(String(t === undefined || t === null ? "" : t));
+    var store = [];
+    function keep(cls, str) { store.push('<span class="' + cls + '">' + str + '</span>'); return "\u0001" + (store.length - 1) + "\u0001"; }
+    /* ١) تعبيرات النسبة (فيها ":") — وحدة واحدة تتقرأ من اليمين، فتبقى «١٢ : ١٨ = ٢ : ٣» زي الكتاب */
+    e = e.replace(/[٠-٩]+(?:\s*:\s*[٠-٩]+)+(?:\s*=\s*[٠-٩]+(?:\s*:\s*[٠-٩]+)+)*/g, function (m) {
+      return keep('rtx', m.replace(/\s+/g, " ").trim());
+    });
+    /* ٢) معادلات حسابية — سطر واحد من الشمال لليمين */
+    e = e.replace(/[٠-٩]+(?:\s*[×÷+=−\-\/.]\s*[٠-٩]+)+(?:\s*٪)?/g, function (m) {
+      return keep('eq', m.replace(/\s+/g, " ").trim());
+    });
+    /* ٣) نسبة مئوية لوحدها */
+    e = e.replace(/[٠-٩]+\s*٪/g, function (m) { return keep('eq', m.replace(/\s+/g, "")); });
+    /* ٤) أرقام مفردة: تتعزل لوحدها، والكلمة العربية اللي بعدها تفضل سليمة */
+    e = e.replace(/[٠-٩]+/g, function (m) { return keep('nq', m); });
+    e = e.replace(/\u0001(\d+)\u0001/g, function (_, i) { return store[+i]; });
+    return e;
+  }
+  /* نسخة سطرية: نفس القواعد لكن بعناصر سطرية */
+  function fmtInline(t) {
+    var e = esc(String(t === undefined || t === null ? "" : t));
+    var store = [];
+    function keep(cls, str) { store.push('<span class="' + cls + '">' + str + '</span>'); return "\u0001" + (store.length - 1) + "\u0001"; }
+    e = e.replace(/[٠-٩]+(?:\s*:\s*[٠-٩]+)+(?:\s*=\s*[٠-٩]+(?:\s*:\s*[٠-٩]+)+)*/g, function (m) {
+      return keep('rtxi', m.replace(/\s+/g, " ").trim());
+    });
+    e = e.replace(/[٠-٩]+(?:\s*[×÷+=−\-\/.]\s*[٠-٩]+)+(?:\s*٪)?/g, function (m) {
+      return keep('eqi', m.replace(/\s+/g, " ").trim());
+    });
+    e = e.replace(/[٠-٩]+\s*٪/g, function (m) { return keep('eqi', m.replace(/\s+/g, "")); });
+    e = e.replace(/[٠-٩]+/g, function (m) { return keep('nq', m); });
+    e = e.replace(/\u0001(\d+)\u0001/g, function (_, i) { return store[+i]; });
+    return e;
+  }
+  function eqList(t) {
+    var out = [];
+    String(t === undefined || t === null ? "" : t).replace(/([٠-٩]+(?:\s*[×÷+=−\-\/.]\s*[٠-٩]+)+(?:\s*٪)?)/g, function (m) { out.push(m.replace(/\s+/g, " ").trim()); return m; });
+    return out;
+  }
+  function optFmt(o) {
+    var s = String(o);
+    if (!/[\u0621-\u064A]/.test(s)) return '<span class="rtlNum">' + esc(s) + '</span>';
+    return fmt(s);
+  }
+  function screen(html, nav) {
+    sfMode(true);
+    setStage(html);
+    setNav(nav || { prev: false, hideNext: true });
+  }
+  function bigBtn(id, label, disabled) {
+    return '<button class="sf-btn" id="' + id + '"' + (disabled ? " disabled" : "") + '>' + label + '</button>';
+  }
+
+  /* ================= ١) أسئلة التوزيع: أربعة أسئلة + الخامس الحاسم ================= */
+  function renderPlacement() {
+    var P = place();
+    var i = Math.max(0, Math.min(PLACE4.length - 1, P.q | 0));
+    var item = PLACE4[i];
+    var ans = P.a[i];
+    var html = '<div class="card style-card"><div class="sq-head">' +
+      '<span class="sq-mascot">' + mascot("cheer", "sm") + '</span>' +
+      '<div class="sq-head__txt"><h2>لنتعرف عليك أكتر</h2>' +
+      '<p class="lead">السؤال ' + arNum(i + 1) + ' من ' + arNum(PLACE4.length) + ' — اختر اللي يشبهك أكتر</p>' +
+      '<p class="sq-note">ده مش اختبار درجات، مفيش إجابة صح وإجابة غلط.</p></div></div>' +
+      '<div class="sq-scene">' + sqScene(i) + '</div>' +
+      '<div class="place-q"><b>' + item.q + '</b><div class="sq-opts">' +
+      item.opts.map(function (o, k) {
+        return '<button class="sq-opt' + (ans === o.v ? " sel" : "") + '" data-v="' + esc(o.v) + '">' +
+          '<span class="sq-ic">' + sqIcon(o.ic) + '</span><span class="k">' + (k === 0 ? "أ" : "ب") + '</span>' +
+          '<span class="t">' + esc(o.t) + '</span></button>';
+      }).join("") + '</div></div></div>';
+    screen(html, {
+      prev: i > 0, mid: "السؤال " + arNum(i + 1) + " من " + arNum(PLACE4.length),
+      nextLabel: "التالي", nextDisabled: !ans,
+      onNext: function () {
+        if (!place().a[i]) return;
+        if (i < PLACE4.length - 1) { place().q = i + 1; saveSession(); renderPlacement(); }
+        else placementDecide();
+      },
+      onPrev: function () { if (i > 0) { place().q = i - 1; saveSession(); renderPlacement(); } else goPrev(); }
+    });
+    $$(".sq-opt").forEach(function (b) {
+      b.onclick = function () {
+        place().a[i] = b.getAttribute("data-v");
+        $$(".sq-opt").forEach(function (x) { x.classList.remove("sel"); });
+        b.classList.add("sel");
+        var nb = $("#btn-next"); if (nb) nb.disabled = false;
+        saveSessionLocal();
+      };
+    });
+  }
+
+  function renderTie() {
+    var P = place();
+    var html = '<div class="card style-card"><div class="sq-head">' +
+      '<span class="sq-mascot">' + mascot("cheer", "sm") + '</span>' +
+      '<div class="sq-head__txt"><h2>سؤال أخير</h2>' +
+      '<p class="lead">سؤال واحد بس، وبعده نبدأ</p></div></div>' +
+      '<div class="sq-scene">' + sqScene(2) + '</div>' +
+      '<div class="place-q"><b>' + TIE1.q + '</b><div class="sq-opts">' +
+      TIE1.opts.map(function (o, k) {
+        return '<button class="sq-opt' + (P.tie === o.v ? " sel" : "") + '" data-v="' + esc(o.v) + '">' +
+          '<span class="sq-ic">' + sqIcon(o.ic) + '</span><span class="k">' + (k === 0 ? "أ" : "ب") + '</span>' +
+          '<span class="t">' + esc(o.t) + '</span></button>';
+      }).join("") + '</div></div></div>';
+    screen(html, {
+      prev: false, mid: "السؤال الخامس",
+      nextLabel: "التالي", nextDisabled: !P.tie,
+      onNext: function () { if (place().tie) placementDecide(); }
+    });
+    $$(".sq-opt").forEach(function (b) {
+      b.onclick = function () {
+        place().tie = b.getAttribute("data-v");
+        $$(".sq-opt").forEach(function (x) { x.classList.remove("sel"); });
+        b.classList.add("sel");
+        var nb = $("#btn-next"); if (nb) nb.disabled = false;
+        saveSessionLocal();
+      };
+    });
+  }
+
+  function placementDecide() {
+    var P = place();
+    var c = { "سمعي": 0, "بصري": 0 };
+    P.a.forEach(function (v) { if (v && c[v] !== undefined) c[v]++; });
+    var style = null;
+    if (c["سمعي"] > c["بصري"]) style = "سمعي";
+    else if (c["بصري"] > c["سمعي"]) style = "بصري";
+    else if (c["سمعي"] === 2 && c["بصري"] === 2) {
+      /* تعادل ٢–٢: يظهر السؤال الخامس الحاسم، وإجابته هي اللي تحسم */
+      if (!P.tie) { saveSession(); renderTie(); return; }
+      style = P.tie;
+    }
+    if (!style) { saveSession(); renderTie(); return; }
+    S.style = style;
+    S.feedback = feedbackOf();
+    S.group = GROUP_NAMES[style + "|" + (S.feedback || "")] || null;
+    saveSession();
+    try { pushScoresToCard(); } catch (e) {}
+    renderHome2();
+  }
+
+  /* ================= ٢) التغذية الراجعة لازم يحددها الباحث ================= */
+  function renderNeedFeedback() {
+    screen('<div class="sf"><div class="sf-art sf-art--big">' + mascot("think", "lg") + '</div>' +
+      '<h1 class="sf-title">لحظة واحدة</h1>' +
+      '<p class="sf-sub">معلمك لسه ما حددش نمط التغذية الراجعة بتاعك. كلّمه، وبعدها اضغط «جرب تاني».</p>' +
+      bigBtn("nf-retry", "جرب تاني") + '</div>');
+    var b = $("#nf-retry");
+    if (b) b.onclick = function () { S.feedback = feedbackOf(); S.group = GROUP_NAMES[(S.style || "") + "|" + (S.feedback || "")] || null; saveSession(); renderHome2(); };
+  }
+
+  /* ================= ٣) اختبار مواقف التنور الرياضياتي (١٢ موقفا، ٣٦ درجة، ٤٥ دقيقة) ================= */
+  function sitDraft(ph) {
+    if (!S.sitDraft || typeof S.sitDraft !== "object") S.sitDraft = {};
+    if (!Array.isArray(S.sitDraft[ph]) || S.sitDraft[ph].length !== SIT.length) {
+      S.sitDraft[ph] = SIT.map(function () { return ["", "", ""]; });
+    }
+    return S.sitDraft[ph];
+  }
+  function renderSitIntro(ph) {
+    var t = (S.tests && S.tests.sit && S.tests.sit[ph]) || null;
+    screen('<div class="sf">' +
+      '<div class="sf-art sf-art--big">' + testArt("sit") + '</div>' +
+      '<h1 class="sf-title">' + (ph === "pre" ? "الاختبار القبلي" : "الاختبار البعدي") + '</h1>' +
+      '<p class="sf-sub">اختبار مواقف التنور الرياضياتي<br>' +
+      arNum(SIT.length) + ' موقفا، ولكل موقف ثلاثة أسئلة. الدرجة ' + arNum(SIT_MARKS) + '، والزمن ' + arNum(SIT_MIN) + ' دقيقة.</p>' +
+      (t ? '<p class="sf-foot">سلمت هذا الاختبار بالفعل. درجتك تظهر عند معلمك.</p>' : '') +
+      (t ? '' : '<p class="sf-foot">اقرأ الموقف بعناية، وأجب عن الأسئلة الثلاثة. التفسير جزء من الدرجة، فاكتب خطواتك.</p>') +
+      (t ? bigBtn("si-next", "التالي") : bigBtn("si-start", "ابدأ الاختبار")) +
+      '</div>');
+    var a = $("#si-start"), b = $("#si-next");
+    if (a) a.onclick = function () { renderSit(ph, 0); };
+    if (b) b.onclick = function () { renderPrePost(ph); };
+  }
+
+  function renderSit(ph, idx) {
+    var d = sitDraft(ph);
+    var i = Math.max(0, Math.min(SIT.length - 1, idx));
+    var it = SIT[i];
+    var last = i === SIT.length - 1;
+    var html = '<div class="card test-screen"><div class="sit-head">' +
+      '<span class="sit-badge">الموقف ' + arNum(i + 1) + ' من ' + arNum(SIT.length) + '</span>' +
+      '<span class="sit-time">الزمن: ' + arNum(SIT_MIN) + ' دقيقة</span></div>' +
+      '<h2 class="sit-stem">' + fmt(it.stem) + '</h2>' +
+      '<div class="sit-qs">' +
+      it.qs.map(function (q, j) {
+        return '<div class="sit-q"><label>' + fmt(q) + '</label>' +
+          '<textarea class="ti sit-in" data-j="' + j + '" rows="3" placeholder="اكتب إجابتك وخطوات الحل">' + esc(d[i][j] || "") + '</textarea></div>';
+      }).join("") + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">' +
+      (i > 0 ? '<button class="btn ghost" id="sit-prev">الموقف السابق</button>' : '') +
+      '<button class="btn big" id="sit-next">' + (last ? "تسليم الاختبار" : "الموقف التالي") + '</button>' +
+      '</div><div id="sit-msg"></div></div>';
+    screen(html);
+    if (i === 0) timerStart(SIT_MIN);
+    var ins = $$(".sit-in");
+    ins.forEach(function (t) {
+      t.oninput = function () {
+        d[i][+t.getAttribute("data-j")] = t.value;
+        try { saveSessionLocal(); } catch (e) {}
+      };
+    });
+    var pv = $("#sit-prev");
+    if (pv) pv.onclick = function () { renderSit(ph, i - 1); };
+    $("#sit-next").onclick = function () {
+      var empty = false;
+      ins.forEach(function (t) { if (!t.value.trim()) empty = true; });
+      if (empty) { $("#sit-msg").innerHTML = '<div class="msg no">جاوب الأسئلة الثلاثة قبل ما تنتقل.</div>'; return; }
+      if (!last) { renderSit(ph, i + 1); return; }
+      timerStop();
+      S.tests = S.tests || {};
+      S.tests.sit = S.tests.sit || {};
+      S.tests.sit[ph] = { score: null, total: SIT_MARKS, pending: true, at: Date.now(), ans: sitDraft(ph).map(function (r) { return r.slice(); }) };
+      saveSession();
+      try { pushScoresToCard(); } catch (e) {}
+      screen('<div class="sf"><div class="sf-art sf-art--big">' + mascot("cheer", "lg") + '</div>' +
+        '<h1 class="sf-title">تم تسليم المواقف</h1>' +
+        '<p class="sf-sub">إجاباتك اتسجلت. تصحيحها بيتعمل عند معلمك، والدرجة من ' + arNum(SIT_MARKS) + '.</p>' +
+        bigBtn("sit-done", "التالي") + '</div>');
+      $("#sit-done").onclick = function () { renderPrePost(ph); };
+    };
+  }
+
+  /* ================= ٤) الاختبار التحصيلي المعرفي للوعي التكنولوجي (٣٠ مفردة، ٣٠ دقيقة) ================= */
+  function renderTechTest(ph) {
+    var t = (S.tests && S.tests.tech && S.tests.tech[ph]) || null;
+    if (!t && !S["ttIntro_" + ph]) {
+      S["ttIntro_" + ph] = true;
+      screen('<div class="sf">' +
+        '<div class="sf-art sf-art--big">' + testArt("tech") + '</div>' +
+        '<h1 class="sf-title">' + (ph === "pre" ? "الاختبار القبلي" : "الاختبار البعدي") + '</h1>' +
+        '<p class="sf-sub">اختبار تحصيلي للجانب المعرفي للوعي التكنولوجي<br>' +
+        arNum(TECH.length) + ' مفردة اختيار من متعدد. الدرجة ' + arNum(TECH.length) + '، والزمن ' + arNum(TECH_MIN) + ' دقيقة.</p>' +
+        '<p class="sf-foot">اقرأ كل مفردة واختر إجابة واحدة.</p>' +
+        bigBtn("tti-start", "ابدأ الاختبار") + '</div>');
+      $("#tti-start").onclick = function () { renderTechTest(ph); };
+      return;
+    }
+    if (t) {
+      screen('<div class="sf"><div class="sf-art sf-art--big">' + testArt("tech") + '</div>' +
+        '<h1 class="sf-title">' + (ph === "pre" ? "الاختبار القبلي" : "الاختبار البعدي") + '</h1>' +
+        '<p class="sf-sub">اختبار الوعي التكنولوجي — سلمته بالفعل.</p>' +
+        bigBtn("tt-next", "التالي") + '</div>');
+      $("#tt-next").onclick = function () { renderPrePost(ph); };
+      return;
+    }
+    var draft = (S.draft && S.draft["tech_" + ph]) || null;
+    var html = '<div class="card test-screen"><h2>اختبار الوعي التكنولوجي — ' + (ph === "pre" ? "قبلي" : "بعدي") + '</h2>' +
+      '<p class="small-note">' + arNum(TECH.length) + ' مفردة، والزمن ' + arNum(TECH_MIN) + ' دقيقة. اختر إجابة واحدة لكل مفردة.</p><div class="test-list">';
+    TECH.forEach(function (it, i) {
+      html += '<div class="test-item"><div class="ti-q"><span class="ti-n">' + arNum(i + 1) + '</span><span>' + fmt(it.q) + '</span></div><div class="ti-opts">';
+      it.opts.forEach(function (o, j) {
+        html += '<label class="ti-opt"><input type="radio" name="tq' + i + '" value="' + j + '"><span>' + esc(o) + '</span></label>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div><div style="margin-top:14px"><button class="btn big" id="tt-submit">تسليم الاختبار</button></div><div id="tt-msg"></div></div>';
+    screen(html);
+    timerStart(TECH_MIN);
+    if (Array.isArray(draft)) {
+      draft.forEach(function (v, i) {
+        if (v === null || v === undefined || v < 0) return;
+        var el = document.querySelector('input[name="tq' + i + '"][value="' + v + '"]');
+        if (el) el.checked = true;
+      });
+    }
+    var saveDraft = function () {
+      S.draft = S.draft || {};
+      S.draft["tech_" + ph] = TECH.map(function (it, i) {
+        var sel = document.querySelector('input[name="tq' + i + '"]:checked');
+        return sel ? +sel.value : -1;
+      });
+      try { saveSessionLocal(); } catch (e) {}
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('.test-item input[type=radio]'), function (r) { r.addEventListener("change", saveDraft); });
+    $("#tt-submit").onclick = function () {
+      var score = 0, answered = 0;
+      TECH.forEach(function (it, i) {
+        var sel = document.querySelector('input[name="tq' + i + '"]:checked');
+        if (sel) { answered++; if (+sel.value === it.a) score++; }
+      });
+      if (answered < TECH.length) {
+        $("#tt-msg").innerHTML = '<div class="msg no">جاوب كل المفردات أولا (' + arNum(answered) + ' من ' + arNum(TECH.length) + ').</div>';
+        return;
+      }
+      timerStop();
+      S.tests = S.tests || {};
+      S.tests.tech = S.tests.tech || {};
+      S.tests.tech[ph] = { score: score, total: TECH.length, at: Date.now() };
+      if (S.draft) { try { delete S.draft["tech_" + ph]; } catch (e) {} }
+      saveSession();
+      try { pushScoresToCard(); } catch (e) {}
+      screen('<div class="sf"><div class="sf-art sf-art--big">' + mascot("cheer", "lg") + '</div>' +
+        '<h1 class="sf-title">تم التسليم</h1>' +
+        '<p class="sf-sub">درجتك في اختبار الوعي التكنولوجي: ' + arNum(score) + ' من ' + arNum(TECH.length) + '</p>' +
+        bigBtn("tt-done", "التالي") + '</div>');
+      $("#tt-done").onclick = function () { renderPrePost(ph); };
+    };
+  }
+
+  /* شاشة الاختبارين: واحد ورا التاني */
+  function renderPrePost(ph) {
+    var sitT = (S.tests && S.tests.sit && S.tests.sit[ph]) || null;
+    var techT = (S.tests && S.tests.tech && S.tests.tech[ph]) || null;
+    if (!sitT) { renderSitIntro(ph); return; }
+    if (!techT) { renderTechTest(ph); return; }
+    if (ph === "pre") { renderHome2(); return; }
+    renderHome2();
+  }
+
+  /* ================= ٥) دروس الوحدة التاسعة ================= */
+  function vidFile(l, style) {
+    return "u9-l" + (l + 1) + "-" + (style === "سمعي" ? "audio" : "visual") + ".mp4";
+  }
+  function vidSrcLesson(l) { return "videos/" + encodeURIComponent(vidFile(l, S.style)); }
+
+  function renderUnitMap() {
+    var L = lessonList();
+    var n = doneCount();
+    var cur = L.findIndex(function (x) { return !lessonDone(x.id); });
+    if (cur < 0) cur = L.length - 1;
+    var cards = "";
+    var concept = "";
+    L.forEach(function (l, i) {
+      if (l.concept !== concept) {
+        concept = l.concept;
+        cards += '<div class="u9-concept">' + esc(concept) + '</div>';
+      }
+      var done = lessonDone(l.id);
+      var isCur = i === cur && !done;
+      cards += '<button class="u9-card' + (done ? " is-done" : "") + (isCur ? " is-cur" : "") + '" data-i="' + i + '"' + (i > cur ? " disabled" : "") + '>' +
+        '<span class="u9-n">' + arNum(i + 1) + '</span>' +
+        '<span class="u9-t">' + esc(l.title) + '</span>' +
+        '<span class="u9-s">' + (done ? "تم" : (isCur ? "الدرس الحالي" : "بعد كده")) + '</span></button>';
+    });
+    var html = '<div class="card u9-map"><h2>' + esc(UNIT.title) + '</h2>' +
+      '<p class="lead">' + esc(UNIT.grade) + ' — ' + arNum(L.length) + ' دروس</p>' +
+      '<div class="u9-bar"><i style="width:' + Math.round((n / L.length) * 100) + '%"></i></div>' +
+      '<p class="small-note">خلصت ' + arNum(n) + ' من ' + arNum(L.length) + ' دروس.</p>' +
+      cards + '</div>';
+    screen(html);
+    $$(".u9-card").forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.getAttribute("data-i");
+        if (i > cur) return;
+        startLesson(i);
+      };
+    });
+    var stg = $("#stage"); if (stg) stg.classList.add("stage-center");
+  }
+
+  function startLesson(i) { lessonStep(i, 0); }
+
+  function lessonStep(i, k) {
+    var l = lessonList()[i];
+    var step = k;
+    /* ٠: فيديو الدرس (أو مكانه المعلّم) */
+    if (step === 0) return lessonVideo(i);
+    /* ١: القاعدة */
+    if (step === 1) return lessonRule(i);
+    /* ٢: المثال */
+    if (step === 2) return lessonExample(i);
+    /* ٣: سؤال التحقق */
+    if (step === 3) return lessonVerify(i);
+    /* ٤: التدريب */
+    if (step === 4) return lessonPractice(i);
+    /* ٥: خلص */
+    return lessonFinish(i);
+  }
+
+  function lessonVideo(i) {
+    var l = lessonList()[i];
+    var src = vidSrcLesson(i);
+    timerStart(SESSION_MIN);
+    vidProbe(src).then(function (ok) {
+      if (!ok) {
+        screen('<div class="sf"><div class="sf-art sf-art--big">' + u9Art() + '</div>' +
+          '<h1 class="sf-title">' + esc(l.title) + '</h1>' +
+          '<div class="msg hint" style="max-width:520px;margin:0 auto">مكان فيديو الدرس محجوز هنا (' +
+          '<b dir="ltr">' + esc(vidFile(i, S.style)) + '</b>) ولسه مش متسجل. الدرس ماشي بالشرح المكتوب والبطاقات لحد ما يتسجل.</div>' +
+          bigBtn("lv-next", "التالي") + '</div>');
+        $("#lv-next").onclick = function () { lessonStep(i, 1); };
+        return;
+      }
+      screen('<div class="sf sf--video">' +
+        '<div class="sf-vid sf-vidwrap"><video id="lv-v" controls playsinline preload="metadata" src="' + src + '"></video>' +
+        '<button class="sf-play" id="lv-play" aria-label="تشغيل">▶</button></div>' +
+        '<p class="sf-foot" id="lv-h">اتفرج على الفيديو للآخر عشان «التالي» يظهر.</p>' +
+        '<button class="sf-btn hide" id="lv-next">التالي</button></div>');
+      var v = $("#lv-v"), b = $("#lv-next"), h = $("#lv-h"), pl = $("#lv-play");
+      var open = function () { if (h) h.classList.add("hide"); if (b) b.classList.remove("hide"); };
+      if (pl) pl.onclick = function () { try { v.play().catch(function () {}); } catch (e) {} };
+      if (v) {
+        v.addEventListener("playing", function () { if (pl) pl.classList.add("hide"); });
+        v.addEventListener("ended", open);
+        v.addEventListener("error", open);
+        try { v.play().catch(function () {}); } catch (e) {}
+      } else open();
+      if (b) b.onclick = function () { lessonStep(i, 1); };
+    });
+  }
+
+  function lessonRule(i) {
+    var l = lessonList()[i];
+    var audio = S.style === "سمعي";
+    var body = audio
+      ? '<div class="u9-audio"><button class="btn" id="u9-speak">▶ اسمع القاعدة</button><p class="small-note">الشرح المسموع للقاعدة، وبعد كده المثال المحلول.</p></div>' +
+        '<div class="u9-rule-audio"><b>القاعدة</b><p>' + fmt(l.ruleText) + '</p></div>'
+      : '<div class="cards4 u9-cards">' + l.ruleCards.map(function (c) {
+          return '<div class="vis-card' + (c.green ? " green" : "") + '"><b>' + esc(c.h) + '</b><br>' + fmt(c.b) + '</div>';
+        }).join("") + '</div>';
+    screen('<div class="card"><div class="u9-head"><span class="u9-step">القاعدة</span><h2>' + esc(l.title) + '</h2></div>' +
+      '<div class="mini"><b>الموقف</b>' + esc(l.story) + '</div>' + body +
+      '<div class="center" style="margin-top:16px">' + bigBtn("lr-next", "التالي") + '</div></div>');
+    var sp = $("#u9-speak");
+    if (sp) sp.onclick = function () { try { speakFallback(l.ruleText); } catch (e) {} };
+    $("#lr-next").onclick = function () { lessonStep(i, 2); };
+  }
+
+  function lessonExample(i) {
+    var l = lessonList()[i];
+    var ex = l.example;
+    screen('<div class="card"><div class="u9-head"><span class="u9-step">مثال محلول</span><h2>' + esc(ex.title) + '</h2></div>' +
+      '<ol class="steps">' + ex.steps.map(function (s, j) {
+        return '<li><span class="num">' + arNum(j + 1) + '</span><div><b>' + fmt(s[0]) + '</b><div class="mathL">' + fmt(s[1]) + '</div></div></li>';
+      }).join("") + '</ol>' +
+      (ex.writing ? '<div class="mbox"><b>الكتابة</b><div class="u9-writing">' +
+        (Array.isArray(ex.writing) ? ex.writing.map(function (w) { return '<div class="mathL">' + fmt(w) + '</div>'; }).join("") : fmt(ex.writing)) + '</div></div>' : '') +
+      '<div class="center" style="margin-top:16px">' + bigBtn("le-next", "التالي") + '</div></div>');
+    $("#le-next").onclick = function () { lessonStep(i, 3); };
+  }
+
+  function lessonVerify(i) {
+    var l = lessonList()[i];
+    var it = l.verify;
+    var rec = unitState().v[l.id];
+    screen('<div class="card"><div class="u9-head"><span class="u9-step">سؤال تحقق</span><h2>' + fmt(it.q) + '</h2></div>' +
+      '<div class="u9-opts">' + it.opts.map(function (o, j) {
+        return '<button class="opt u9-opt' + (rec === j ? " sel" : "") + '" data-j="' + j + '"><span class="k">' + "أبجد"[j] + '</span><span class="t">' + optFmt(o) + '</span></button>';
+      }).join("") + '</div><div id="lv-msg"></div>' +
+      '<div class="center" style="margin-top:16px">' + bigBtn("lve-next", "التالي", !rec && rec !== 0) + '</div></div>');
+    $$(".u9-opt").forEach(function (b) {
+      b.onclick = function () {
+        unitState().v[l.id] = +b.getAttribute("data-j");
+        $$(".u9-opt").forEach(function (x) { x.classList.remove("sel"); });
+        b.classList.add("sel");
+        var nb = $("#lve-next"); if (nb) nb.disabled = false;
+        saveSession();
+        $("#lv-msg").innerHTML = '<div class="msg info">تم تسجيل إجابتك.</div>';
+      };
+    });
+    $("#lve-next").onclick = function () { lessonStep(i, 4); };
+  }
+
+  function lessonPractice(i) {
+    var l = lessonList()[i];
+    var items = l.practice;
+    var U = unitState();
+    var rec = U.p[l.id] || (U.p[l.id] = { ans: [], done: false });
+    var idx = rec.ans.length;
+    if (idx >= items.length) return lessonFeedback(i);
+    var it = items[idx];
+    var immediate = S.feedback === "فوري";
+    var html = '<div class="card"><div class="u9-head"><span class="u9-step">تدريب ' + arNum(idx + 1) + ' من ' + arNum(items.length) + '</span>' +
+      '<h2>' + fmt(it.q) + '</h2></div><div class="u9-opts">' +
+      it.opts.map(function (o, j) {
+        return '<button class="opt u9-opt" data-j="' + j + '"><span class="k">' + "أبجد"[j] + '</span><span class="t">' + optFmt(o) + '</span></button>';
+      }).join("") + '</div><div id="lp-msg"></div>' +
+      '<div class="center" style="margin-top:16px"><button class="btn ghost" id="lp-hint">تلميحة</button> ' +
+      bigBtn("lp-next", "تأكيد الإجابة", true) + '</div></div>';
+    screen(html);
+    var picked = null;
+    $$(".u9-opt").forEach(function (b) {
+      b.onclick = function () {
+        picked = +b.getAttribute("data-j");
+        $$(".u9-opt").forEach(function (x) { x.classList.remove("sel"); });
+        b.classList.add("sel");
+        var nb = $("#lp-next"); if (nb) nb.disabled = false;
+      };
+    });
+    $("#lp-hint").onclick = function () { $("#lp-msg").innerHTML = '<div class="msg hint">' + fmtInline(it.hint || "راجع خطوات المثال المحلول.") + '</div>'; };
+    $("#lp-next").onclick = function () {
+      if (picked === null) return;
+      rec.ans.push(picked);
+      saveSession();
+      if (immediate) {
+        var ok = picked === it.a;
+        $("#lp-msg").innerHTML = '<div class="msg ' + (ok ? "info" : "no") + '"><b>' + (ok ? "إجابة صحيحة" : "الإجابة الصح: " + it.opts[it.a]) + '</b><br>' + fmtInline(it.why) + '</div>';
+        var nb = $("#lp-next");
+        nb.textContent = (rec.ans.length >= items.length) ? "التالي" : "السؤال التالي";
+        nb.onclick = function () { lessonPractice(i); };
+        $$(".u9-opt").forEach(function (x) { x.disabled = true; });
+        return;
+      }
+      lessonPractice(i);
+    };
+  }
+
+  function lessonFeedback(i) {
+    var l = lessonList()[i];
+    var rec = unitState().p[l.id] || { ans: [] };
+    var html = '<div class="card"><div class="u9-head"><span class="u9-step">مراجعة التدريب</span><h2>' + esc(l.title) + '</h2></div>';
+    l.practice.forEach(function (it, j) {
+      var a = rec.ans[j];
+      var ok = a === it.a;
+      html += '<div class="u9-rev"><b>' + arNum(j + 1) + '. ' + fmt(it.q) + '</b><div class="' + (ok ? "ok" : "no") + '">' +
+        (ok ? "إجابتك صحيحة" : "إجابتك: " + optFmt(it.opts[a] || "—") + " — الصح: " + optFmt(it.opts[it.a])) + '</div>' +
+        '<div class="small-note">' + fmtInline(it.why) + '</div></div>';
+    });
+    html += '<div class="center" style="margin-top:16px">' + bigBtn("lf-next", "خلصت الدرس") + '</div></div>';
+    screen(html);
+    $("#lf-next").onclick = function () { lessonFinish(i); };
+  }
+
+  function lessonFinish(i) {
+    var l = lessonList()[i];
+    unitState().done[l.id] = true;
+    saveSession();
+    try { pushScoresToCard(); } catch (e) {}
+    timerStop();
+    var n = doneCount(), t = lessonList().length;
+    var last = n >= t;
+    screen('<div class="sf"><div class="sf-art sf-art--big">' + mascot("cheer", "lg") + '</div>' +
+      '<h1 class="sf-title">خلصت درس «' + esc(l.title) + '»</h1>' +
+      '<p class="sf-sub">' + arNum(n) + ' من ' + arNum(t) + ' دروس.</p>' +
+      bigBtn("lfin-next", last ? "الدروس خلصت" : "الدرس اللي بعده") + '</div>');
+    $("#lfin-next").onclick = function () { renderHome2(); };
+  }
+
+  /* ================= ٦) درس الوعي التكنولوجي (فيديوهاته زي ما هي) ================= */
+  function techKeys() {
+    var a = S.style === "سمعي" ? "audio" : "visual";
+    return ["teche1" + a, "teche2" + a, "teche3" + a, "techex" + a];
+  }
+  function renderTechLesson() {
+    var ks = techKeys().filter(function (k) { return !(S.vidSeen && S.vidSeen[k]); });
+    vidProbeAll(ks).then(function (list) {
+      if (!list.length) { finishTech(); return; }
+      renderVideoStep(list, 0, finishTech);
+    });
+  }
+  function finishTech() { S.techDone = true; saveSession(); try { pushScoresToCard(); } catch (e) {} renderHome2(); }
+
+  /* ================= ٧) التسليم ================= */
+  function renderHandIn() {
+    var sit = (S.tests && S.tests.sit && S.tests.sit.post) || null;
+    var tech = (S.tests && S.tests.tech && S.tests.tech.post) || null;
+    var sitTxt = !sit ? "—" : (sit.pending ? "إجاباتك اتسلمت، والتصحيح عند معلمك" : arNum(sit.score) + " من " + arNum(sit.total));
+    var techTxt = tech ? arNum(tech.score) + " من " + arNum(tech.total) : "—";
+    screen('<div class="sf"><div class="sf-art sf-art--big">' + mascot("cheer", "lg") + '</div>' +
+      '<h1 class="sf-title">خلصت كل حاجة!</h1>' +
+      '<p class="sf-sub">اختبار مواقف التنور: ' + sitTxt + '<br>الوعي التكنولوجي: ' + techTxt + '</p>' +
+      bigBtn("hi-go", "سلّم") +
+      '<p class="sf-foot">اضغط «سلّم» وخد الكود وابعته لمعلمك.</p></div>');
+    $("#hi-go").onclick = function () { try { openHandIn(); } catch (e) {} };
+  }
+
+  /* ================= ٨) المسار ================= */
+  function renderHome2() {
+    S.step = null;
+    document.body.classList.remove("is-home");
+    timerStop();
+    if (!S.pupil) { renderLogin(); return; }
+    S.gradePicked = true;
+    if (!S.welcomeDone) { renderWelcomeScreen(); return; }
+    if (!S.style) { renderPlacement(); return; }
+    if (!S.feedback) { renderNeedFeedback(); return; }
+    if (S.group === undefined || S.group === null) S.group = GROUP_NAMES[(S.style || "") + "|" + (S.feedback || "")] || null;
+    var preSit = S.tests && S.tests.sit && S.tests.sit.pre;
+    var preTech = S.tests && S.tests.tech && S.tests.tech.pre;
+    if (!preSit || !preTech) { renderPrePost("pre"); return; }
+    if (!allLessonsDone()) { renderUnitMap(); return; }
+    if (!S.techDone) { renderTechLesson(); return; }
+    var postSit = S.tests && S.tests.sit && S.tests.sit.post;
+    var postTech = S.tests && S.tests.tech && S.tests.tech.post;
+    if (!postSit || !postTech) { renderPrePost("post"); return; }
+    renderHandIn();
+  }
+
+  /* ================= ٩) التثبيت على المنصة ================= */
+  window.renderStudentHome = renderHome2;
+  window.renderGradeStep = function () { S.gradePicked = true; renderHome2(); };
+  window.setGrade = function () { CFG.grade = 6; };
+  window.renderFinish = function () { renderHome2(); };
+  window.renderTestIntro = function (k, ph) { renderPrePost(ph === "post" ? "post" : "pre"); };
+  window.startTest = function (k, ph) { renderPrePost(ph === "post" ? "post" : "pre"); };
+  window.startTestCore = function (k, ph) { renderPrePost(ph === "post" ? "post" : "pre"); };
+  window.afterTest = function () { renderHome2(); };
+  window.renderMathLessonCard = function () { renderUnitMap(); };
+  window.renderLessonVideosCard = function () { renderUnitMap(); };
+  window.startMathLesson = function () { renderUnitMap(); };
+  window.renderQuestionsScreen = function () { renderPlacement(); };
+  window.renderGoScreen = function () { renderHome2(); };
+  window.renderHandInScreen = function () { renderHandIn(); };
+  window.startDemo = function () { renderHome2(); };
+
+  /* حفظ الحالة الجديدة مع الجلسة */
+  var _snap = sessionSnapshot;
+  window.sessionSnapshot = function () {
+    var o = _snap();
+    o.place = S.place || null;
+    o.unit = S.unit || null;
+    o.sitDraft = S.sitDraft || null;
+    o.grade = 6;
+    return o;
+  };
+  var _restore = restoreFromSession;
+  window.restoreFromSession = function (prev) {
+    var r = false;
+    try { r = _restore(prev); } catch (e) { r = false; }
+    try {
+      if (prev && prev.place && typeof prev.place === "object") S.place = prev.place;
+      if (prev && prev.unit && typeof prev.unit === "object") S.unit = prev.unit;
+      if (prev && prev.sitDraft && typeof prev.sitDraft === "object") S.sitDraft = prev.sitDraft;
+    } catch (e) {}
+    return r;
+  };
+
+  /* بطاقة النتائج: المواقف مكان التنور الرياضياتي */
+  window.pushScoresToCard = function () {
+    try {
+      var t = S.tests || {};
+      var f = { code: String(S.code || "") };
+      var one = function (k, ph) {
+        var x = t[k] && t[k][ph];
+        if (!x || !x.total) return null;
+        return x.pending ? "بانتظار التصحيح" : (x.score + "/" + x.total);
+      };
+      var mp = one("sit", "pre"), mq = one("sit", "post"), tp = one("tech", "pre"), tq = one("tech", "post");
+      if (mp) f.mathPre = mp;
+      if (mq) f.mathPost = mq;
+      if (tp) f.techPre = tp;
+      if (tq) f.techPost = tq;
+      if (mq && tq) f.doneAt = Date.now();
+      f.lessons = allLessonsDone() ? 1 : 0;
+      if (S.style) { f.style = S.style; f.feedback = S.feedback; f.group = S.group; }
+      CLOUD.pushPupilCard(f);
+    } catch (e) {}
+  };
+
+  window.testPair = function (x, k) {
+    var t = (x && x.tests && x.tests[k]) || {};
+    var f = function (v) {
+      if (!v || !v.total) return "—";
+      if (v.pending) return "بانتظار التصحيح";
+      return arNum(v.score) + "/" + arNum(v.total);
+    };
+    if (!t.pre && !t.post) return "—";
+    return f(t.pre) + " ← " + f(t.post);
+  };
+
+  /* ================= ١٠) تصحيح المواقف عند الباحث ================= */
+  function sitSessionRows() {
+    var out = [];
+    try {
+      var all = loadAll();
+      Object.keys(all).forEach(function (code) {
+        var s = all[code];
+        if (!s || !s.tests || !s.tests.sit) return;
+        var pre = s.tests.sit.pre || null, post = s.tests.sit.post || null;
+        if (!pre && !post) return;
+        out.push({ code: code, name: s.name || "", style: s.style || "", fb: s.feedback || "", pre: pre, post: post });
+      });
+    } catch (e) {}
+    return out.sort(function (a, b) { return String(a.code).localeCompare(String(b.code)); });
+  }
+  function sitCell(v) {
+    if (!v) return "—";
+    if (v.pending) return "لسه";
+    return arNum(v.score) + " / " + arNum(v.total);
+  }
+  function sitScoreHtml() {
+    var rows = sitSessionRows();
+    var html = '<div class="rq-h">تصحيح اختبار مواقف التنور</div>' +
+      '<p class="small-note">التلميذ بيجاوب ٣ أسئلة في كل موقف، والتصحيح من ٠ لـ٣ لكل موقف (الدرجة الكلية ٣٦). ' +
+      'اضغط «صحح» جنب اسم التلميذ، وحط درجة كل موقف.</p>';
+    if (!rows.length) return html + '<div class="msg info">مفيش إجابات مواقف مسلمة لحد دلوقتي.</div>';
+    html += '<table class="tbl"><tr><th>الكود</th><th>الاسم</th><th>الأسلوب</th><th>قبلي</th><th>بعدي</th><th></th></tr>';
+    rows.forEach(function (r) {
+      html += '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.name || "—") + '</td><td>' + esc(r.style || "—") + '</td>' +
+        '<td>' + sitCell(r.pre) + '</td><td>' + sitCell(r.post) + '</td>' +
+        '<td><button class="btn small" data-sit="' + esc(r.code) + '">صحح</button></td></tr>';
+    });
+    html += '</table>';
+    setTimeout(function () {
+      $$("[data-sit]").forEach(function (b) {
+        b.onclick = function () { openSitScore(b.getAttribute("data-sit")); };
+      });
+    }, 0);
+    return html;
+  }
+
+  function openSitScore(code) {
+    var all = loadAll();
+    var s = all[code] || {};
+    var t = (s.tests && s.tests.sit) || {};
+    var ph = (t.post && t.post.ans) ? "post" : "pre";
+    var rec = t[ph] || null;
+    if (!rec || !rec.ans) { openModal('<h3>تصحيح المواقف</h3><p>مفيش إجابات محفوظة للتلميذ ده.</p>'); return; }
+    var scores = (rec.marks && rec.marks.length === SIT.length) ? rec.marks.slice() : SIT.map(function () { return 0; });
+    var html = '<h3>تصحيح المواقف — ' + esc(s.name || code) + ' <span class="small-note">(' + (ph === "post" ? "بعدي" : "قبلي") + ')</span></h3>' +
+      '<p class="small-note">مقياس التقدير: (٠) لم يؤدِّ رغم كل المحاولات، (١) بمساعدة بسيطة، (٢) بشرح وتوضيح كتير، (٣) بسرعة وبدون مساعدة.</p>' +
+      '<div class="sit-score-list">';
+    SIT.forEach(function (it, i) {
+      html += '<div class="sit-score-row"><div class="sit-score-q"><b>' + arNum(i + 1) + '.</b> ' + fmt(it.stem) +
+        '<div class="sit-ans"><b>إجابة التلميذ:</b> ' + (rec.ans[i] || []).map(function (a, j) { return '<span class="sit-a">' + arNum(j + 1) + ') ' + fmtInline(a || "—") + '</span>'; }).join(" ") + '</div>' +
+        '<div class="sit-model"><b>الإجابة النموذجية:</b> <span class="model-line">' + fmtInline(it.model) + '</span>' +
+        (eqList(it.model).length ? '<div class="model-eqs">' + eqList(it.model).map(function (e2) { return '<div class="eq">' + esc(e2) + '</div>'; }).join("") + '</div>' : '') + '</div></div>' +
+        '<select class="sit-mark" data-i="' + i + '">' +
+        [0, 1, 2, 3].map(function (v) { return '<option value="' + v + '"' + (scores[i] === v ? " selected" : "") + '>' + arNum(v) + '</option>'; }).join("") +
+        '</select></div>';
+    });
+    html += '</div><div class="rq-actions"><button class="btn" id="ss-save">حفظ الدرجات</button>' +
+      '<span class="small-note">الإجمالي: <b id="ss-total">' + arNum(scores.reduce(function (a, b) { return a + b; }, 0)) + '</b> من ' + arNum(SIT_MARKS) + '</span>' +
+      '<button class="btn small ghost" id="ss-back">رجوع</button></div>';
+    openModal(html);
+    var $m = $("#modal"); if ($m) $m.classList.add("wide");
+    var upd = function () {
+      var tot = 0;
+      $$(".sit-mark").forEach(function (sel) { tot += +sel.value; });
+      var el = $("#ss-total"); if (el) el.textContent = arNum(tot);
+    };
+    $$(".sit-mark").forEach(function (sel) { sel.onchange = upd; });
+    $("#ss-back").onclick = function () { closeModal(); openResearcher(); };
+    $("#ss-save").onclick = function () {
+      var marks = [];
+      $$(".sit-mark").forEach(function (sel) { marks.push(+sel.value); });
+      var tot = marks.reduce(function (a, b) { return a + b; }, 0);
+      var all2 = loadAll();
+      var s2 = all2[code];
+      if (!s2 || !s2.tests || !s2.tests.sit || !s2.tests.sit[ph]) { closeModal(); openResearcher(); return; }
+      s2.tests.sit[ph].marks = marks;
+      s2.tests.sit[ph].score = tot;
+      s2.tests.sit[ph].pending = false;
+      s2.tests.sit[ph].scoredAt = Date.now();
+      try { store.set(CFG.storageKey, JSON.stringify(all2)); } catch (e) {}
+      try { if (CLOUD.enabled) CLOUD.pushSession(s2); } catch (e) {}
+      closeModal();
+      openResearcher();
+    };
+  }
+  window.sitScoreHtml = sitScoreHtml;
+
+  /* ================= ١١) صفحة المشرفين: صف واحد ================= */
+  window.svCountsFromPupils = function (list) {
+    var c = svEmptyCounts();
+    (list || []).forEach(function (p) {
+      if (!p || p.active === false) return;
+      if (svIsTestPupil(p)) return;
+      var g = GROUP_NAMES[(p.style || "") + "|" + (p.feedback || "")] || "";
+      if (!c[g]) { c.notStarted++; return; }
+      c[g].n++;
+      c.placed++;
+    });
+    c.ok = true; c.src = "server";
+    return c;
+  };
+  window.svGroupsHtml = function (c) {
+    var out = "";
+    ["G1", "G3", "G2", "G4"].forEach(function (g) {
+      var i = GROUP_INFO[g];
+      var v = c[g] || { n: 0 };
+      out += '<div class="svb-kpi"><div class="g">' + i.m + ' <small>' + i.fb + " + " + i.style + '</small></div>' +
+        '<div class="v">' + svDash(v.n, c.ok) + '</div>' +
+        '<div class="d">تلاميذ المجموعة</div></div>';
+    });
+    return out;
+  };
+  window.svGroupsNote = function (c) {
+    if (!c.ok) return "الأعداد هتظهر هنا أول ما تتصل الصفحة بالسحابة. مفيش أرقام محفوظة على الجهاز.";
+    return "داخل الأعداد: " + c.placed + " تلميذا. لسه مابدأ " + c.notStarted + ". الأعداد فقط، دون أسماء أو أكواد.";
+  };
+  window.svGroupRowsHtml = function (c) {
+    var out = "", tn = 0;
+    ["G1", "G3", "G2", "G4"].forEach(function (g) {
+      var i = GROUP_INFO[g];
+      var v = c[g] || { n: 0 };
+      tn += v.n;
+      out += '<tr><td class="c-name">' + i.m + '</td><td class="c-fb">' + i.fb + '</td><td class="c-style">' + i.style + '</td>' +
+        '<td class="num c-total">' + svDash(v.n, c.ok) + '</td></tr>';
+    });
+    out += '<tr class="svb-trow"><td class="c-name">الإجمالي</td><td class="c-fb"></td><td class="c-style"></td>' +
+      '<td class="num c-total">' + svDash(tn, c.ok) + '</td></tr>';
+    return out;
+  };
+})();
+
+
+/* إضافات: رسم الوحدة، اقتراح نمط التغذية الراجعة، وعرض الاختبارات عند الباحث */
+(function () {
+  "use strict";
+
+  window.u9Art = function () {
+    return '<svg viewBox="0 0 320 160" role="img" aria-label="نسبة">' +
+      '<rect width="320" height="160" fill="#fdf6e8"/>' +
+      '<g stroke="#e8d9b8" stroke-width="1" opacity=".45"><path d="M0 40h320M0 80h320M0 120h320M40 0v160M80 0v160M120 0v160M160 0v160M200 0v160M240 0v160M280 0v160"/></g>' +
+      '<rect x="36" y="42" width="70" height="34" rx="8" fill="#0f766e"/>' +
+      '<rect x="106" y="42" width="70" height="34" rx="8" fill="#0f766e"/>' +
+      '<rect x="176" y="42" width="105" height="34" rx="8" fill="#d99a2b" opacity=".9"/>' +
+      '<text x="71" y="65" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">٢</text>' +
+      '<text x="141" y="65" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">٢</text>' +
+      '<text x="228" y="65" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">٣</text>' +
+      '<text x="160" y="112" text-anchor="middle" font-size="24" font-weight="700" fill="#0b5b54">٢ : ٣</text>' +
+      '<text x="160" y="140" text-anchor="middle" font-size="14" fill="#6b7f7c">النسبة وتطبيقاتها</text>' +
+      '</svg>';
+  };
+
+  /* اقتراح نمط التغذية الراجعة: الأقل عددا أولا، عشان المجموعات تفضل متكافئة */
+  window.suggestFeedback = function () {
+    var nf = 0, nd = 0;
+    try {
+      (rosterList() || []).forEach(function (p) {
+        if (p.feedback === "فوري") nf++;
+        else if (p.feedback === "مؤجل") nd++;
+      });
+    } catch (e) {}
+    if (!nf && !nd) return "فوري";
+    return nf <= nd ? "فوري" : "مؤجل";
+  };
+
+  /* الاختبارات عند الباحث: أدوات معتمدة، للعرض فقط */
+  window.testsHtml = function () {
+    return '<div class="rq-h">أدوات القياس المعتمدة</div>' +
+      '<div class="msg info">الأدوات دي معتمدة من المحكمين، فمش بتتعدل من هنا. أي تعديل فيها بيتم في ملف الأدوات نفسه، وبعدها يتحدّث نصها في المنصة.</div>' +
+      '<div class="mini" style="margin-bottom:10px"><b>اختبار مواقف التنور الرياضياتي (قبلي – بعدي)</b><br>' +
+      '١٢ موقفا، ولكل موقف ثلاثة أسئلة مفتوحة، والتصحيح ٠–٣ لكل موقف، والدرجة الكلية ٣٦، والزمن ٤٥ دقيقة. ' +
+      'التلميذ بيكتب إجاباته، والتصحيح من منطقة الباحث ← «تصحيح المواقف».</div>' +
+      '<div class="mini"><b>اختبار تحصيلي للجانب المعرفي للوعي التكنولوجي (قبلي – بعدي)</b><br>' +
+      '٣٠ مفردة اختيار من متعدد، والدرجة ٣٠، والزمن ٣٠ دقيقة، ويصحح تلقائيا.</div>' +
+      '<div class="mini" style="margin-top:10px"><b>بطاقتا الملاحظة</b><br>ورقيتان عند الباحث، مش على المنصة.</div>';
+  };
+})();
+
+
 </script>
 </body>
 </html>
