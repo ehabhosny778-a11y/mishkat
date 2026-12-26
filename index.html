@@ -1045,7 +1045,6 @@ body.sf-mode #topbar #brand-txt{display:none}
 
 </style>
 <style>
-/* تصحيحات اتجاه المعادلات والنسب */
 .sit-ans{margin-top:6px;background:#f4f8f7;border-radius:8px;padding:6px 8px;font-size:13px;line-height:1.8}
 .sit-ans .sit-a{display:inline-block;margin-left:10px}
 .sit-model{margin-top:4px;background:#fdf6e8;border-radius:8px;padding:6px 8px;font-size:13px;line-height:1.9}
@@ -1072,12 +1071,12 @@ body.sf-mode #topbar #brand-txt{display:none}
 .rtxi{display:inline-block;direction:rtl;unicode-bidi:isolate;white-space:nowrap;font-family:"Cambria Math","Segoe UI",Georgia,serif;font-size:19px;margin:0 3px}
 .cards4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .vis-card{min-width:0;overflow-wrap:anywhere}
-.vis-card .eq,.vis-card .rtx{font-size:17px;white-space:normal}
+.vis-card .eq,.vis-card .rtx{font-size:15px;white-space:normal}
 
 .model-eqs .eq,.model-eqs .rtx{display:block;white-space:normal;text-align:center;margin:6px 0}
 .mathL{unicode-bidi:isolate}
-.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
-
+.nq{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.u9-o{display:block;font-style:normal;font-size:12px;color:#6b7f7c;font-weight:700;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -7804,7 +7803,7 @@ var UNIT = {
   grade: "الصف السادس الابتدائي",
   lessons: [
     {
-      id: "l1", concept: "المفهوم الأول: فهم النسبة", title: "استكشاف النسبة والمعدل في مواقف حياتية",
+      id: "l1", concept: "المفهوم ٩-١ فهم النسبة", title: "استكشاف النسبة والمعدل في مواقف حياتية",
       objectives: ["أن تفرق بين النسبة والمعدل في موقف حياتي.", "أن تحسب معدل الوحدة وتستخدمه في إيجاد قيمة كمية أخرى."],
       story: "يبيع مقصف المدرسة ثلاثة ساندويتشات مقابل ٢٤ جنيها، وأراد أحمد شراء سبعة ساندويتشات لأصدقائه.",
       ruleText: "النسبة مقارنة بين كميتين بالقسمة. ولما تكون الكميتان مختلفتين في الوحدة، زي الجنيهات والساندويتشات، بنسميها معدل. والمعدل بيسهل نعرف قيمة الوحدة الواحدة: ٢٤ جنيها على ٣ ساندويتشات تساوي ٨ جنيهات للساندويتش.",
@@ -7822,7 +7821,7 @@ var UNIT = {
       ]
     },
     {
-      id: "l2", concept: "المفهوم الأول: فهم النسبة", title: "تمثيل النسبة",
+      id: "l2", concept: "المفهوم ٩-١ فهم النسبة", title: "تمثيل النسبة",
       objectives: ["أن تكتب النسبة في صورة (أ : ب) وفي صورة كسر.", "أن تبسط النسبة بالقسمة على العامل المشترك."],
       story: "تخلط الجدة كوبين من الشراب مع كل ثلاثة أكواب من الماء لتحضير عصير الجوافة.",
       ruleText: "النسبة بنكتبها على صورة ٢ : ٣، أو على صورة كسر ٢ على ٣. وبنبسطها بالقسمة على أكبر عدد يقسم الطرفين، فالنسبة ١٢ : ١٨ تساوي ٢ : ٣.",
@@ -7840,7 +7839,7 @@ var UNIT = {
       ]
     },
     {
-      id: "l3", concept: "المفهوم الثاني: تكوين نسب متكافئة", title: "استكشاف النسب المتكافئة",
+      id: "l3", concept: "المفهوم ٩-٢ تكوين نسب متكافئة", title: "استكشاف النسب المتكافئة",
       objectives: ["أن تحدد هل النسبتان متكافئتان بالضرب التبادلي.", "أن تجد حدا مجهولا في نسبة متكافئة."],
       story: "وصفة كيك لأربعة أفراد تحتاج ٣٠٠ جرام من الدقيق، وأرادت الأسرة تحضيرها لعشرة أفراد.",
       ruleText: "النسبتان متكافئتان لو ضربنا طرفي النسبة الأولى في نفس العدد. وبنعرف التكافؤ بالضرب التبادلي: ٣ على ٤ تساوي ٧٥٠ على ١٠٠٠، لأن ٣ × ١٠٠٠ يساوي ٤ × ٧٥٠.",
@@ -7858,7 +7857,7 @@ var UNIT = {
       ]
     },
     {
-      id: "l4", concept: "المفهوم الثاني: تكوين نسب متكافئة", title: "تمثيل النسب بالمخططات الشريطية",
+      id: "l4", concept: "المفهوم ٩-٢ تكوين نسب متكافئة", title: "تمثيل النسب بالمخططات الشريطية",
       objectives: ["أن تمثل نسبة بمخطط شريطي مقسم إلى أجزاء متساوية.", "أن تستخدم المخطط لإيجاد عدد الأجزاء أو قيمة الجزء."],
       story: "في رحلة مدرسية يتسع الأتوبيس الواحد ل٤٥ تلميذا، وعدد التلاميذ المشاركين ١٣٥ تلميذا.",
       ruleText: "في المخطط الشريطي بنقسم الشريط لعدد أجزاء متساوية. نسبة التلاميذ إلى الأتوبيسات ١٣٥ : ٤٥، وبالتبسيط ٣ : ١، يعني كل أتوبيس فيه ٤٥ تلميذا. وبنقسم ١٣٥ على ٤٥ يساوي ٣، فالمطلوب ٣ أتوبيسات.",
@@ -7876,7 +7875,7 @@ var UNIT = {
       ]
     },
     {
-      id: "l5", concept: "المفهوم الثاني: تكوين نسب متكافئة", title: "تحليل النسب المتكافئة باستخدام خط الأعداد",
+      id: "l5", concept: "المفهوم ٩-٢ تكوين نسب متكافئة", title: "تحليل النسب المتكافئة باستخدام خط الأعداد",
       objectives: ["أن تقرأ نسبا متكافئة على خط أعداد مزدوج.", "أن تستخدم خط الأعداد لإيجاد قيمة مجهولة."],
       story: "تقطع حافلة مدرسية ١٢٠ كيلومترا في ساعتين بمعدل سرعة ثابت.",
       ruleText: "خط الأعداد المزدوج فيه خط للكمية الأولى وخط للكمية التانية، وكل خطوة على الأول تقابل خطوة على الثاني. فلو الساعة ٦٠ كيلومترا، ثلاث ساعات ونصف تساوي ٢١٠ كيلومترات.",
@@ -7894,7 +7893,7 @@ var UNIT = {
       ]
     },
     {
-      id: "l6", concept: "المفهوم الثاني: تكوين نسب متكافئة", title: "مقارنة النسب وتحليلها",
+      id: "l6", concept: "المفهوم ٩-٢ تكوين نسب متكافئة", title: "مقارنة النسب وتحليلها",
       objectives: ["أن تقارن نسبتين بمقامين مختلفين.", "أن تحول النسبة إلى نسبة مئوية وتحكم على النتيجة."],
       story: "في مسابقة القراءة أجاب محمد عن ١٨ سؤالا من أصل ٢٤، وأجابت سارة عن ١٥ سؤالا من أصل ٢٠، واختلف الاثنان حول من كان أفضل.",
       ruleText: "للمقارنة بين نسبتين بمقامين مختلفين، بنوحد المقام أو بنحول كل نسبة إلى نسبة مئوية. ١٨ على ٢٤ تساوي ٣ على ٤، و١٥ على ٢٠ تساوي ٣ على ٤، والاتنين ٧٥٪، فمفيش فرق بينهم.",
@@ -8312,7 +8311,7 @@ var UNIT = {
       var isCur = i === cur && !done;
       cards += '<button class="u9-card' + (done ? " is-done" : "") + (isCur ? " is-cur" : "") + '" data-i="' + i + '"' + (i > cur ? " disabled" : "") + '>' +
         '<span class="u9-n">' + arNum(i + 1) + '</span>' +
-        '<span class="u9-t">' + esc(l.title) + '</span>' +
+        '<span class="u9-t"><i class="u9-o">' + ["الدرس الأول", "الدرس الثاني", "الدرس الثالث", "الدرس الرابع", "الدرس الخامس", "الدرس السادس"][i] + '</i>' + esc(l.title) + '</span>' +
         '<span class="u9-s">' + (done ? "تم" : (isCur ? "الدرس الحالي" : "بعد كده")) + '</span></button>';
     });
     var html = '<div class="card u9-map"><h2>' + esc(UNIT.title) + '</h2>' +
@@ -8350,9 +8349,33 @@ var UNIT = {
     return lessonFinish(i);
   }
 
+  /* فيديو ترحيبي قبل الدرس الأول: يشرح للتلميذ المسار */
+  function introVideo(next) {
+    var src = "videos/u9-intro.mp4";
+    vidProbe(src).then(function (ok) {
+      if (!ok) { next(); return; }
+      screen('<div class="sf sf--video">' +
+        '<div class="sf-vid sf-vidwrap"><video id="iv-v" controls playsinline preload="metadata" src="' + src + '"></video>' +
+        '<button class="sf-play" id="iv-play" aria-label="تشغيل">▶</button></div>' +
+        '<p class="sf-foot" id="iv-h">اتفرج على الفيديو للآخر عشان «التالي» يظهر.</p>' +
+        '<button class="sf-btn hide" id="iv-next">التالي</button></div>');
+      var v = $("#iv-v"), b = $("#iv-next"), h = $("#iv-h"), pl = $("#iv-play");
+      var open = function () { if (h) h.classList.add("hide"); if (b) b.classList.remove("hide"); };
+      if (pl) pl.onclick = function () { try { v.play().catch(function () {}); } catch (e) {} };
+      if (v) {
+        v.addEventListener("playing", function () { if (pl) pl.classList.add("hide"); });
+        v.addEventListener("ended", open);
+        v.addEventListener("error", open);
+        try { v.play().catch(function () {}); } catch (e) {}
+      } else open();
+      if (b) b.onclick = function () { next(); };
+    });
+  }
+
   function lessonVideo(i) {
     var l = lessonList()[i];
     var src = vidSrcLesson(i);
+    if (i === 0 && !S.introSeen) { S.introSeen = true; saveSession(); return introVideo(function () { lessonVideo(i); }); }
     timerStart(SESSION_MIN);
     vidProbe(src).then(function (ok) {
       if (!ok) {
