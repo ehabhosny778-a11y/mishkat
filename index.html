@@ -1895,6 +1895,18 @@ function m(html) { return '<span class="math">' + html + '</span>'; }
 
 /* ================= التخزين المحلي ================= */
 function loadAll() { try { return JSON.parse(store.get(CFG.storageKey) || "{}"); } catch (e) { return {}; } }
+/* التلميذ متوازن الأسلوب مستبعد من العينة التجريبية: يقف عند شاشة مراجعة مع معلمه،
+   وما بيكملش دروس ولا اختبارات، وما بيتسجلش له شيء في كشف الباحث. */
+function isBalancedPupil() {
+  try {
+    if (String((S && S.style) || "").trim() === "متوازن") return true;
+    if (S && S.code) {
+      const r = rosterPupil(S.code);
+      if (r && String(r.style || "").trim() === "متوازن") return true;
+    }
+  } catch (e) {}
+  return false;
+}
 function sessionSnapshot() {
   return {
     code: S.code, name: (S.pupil && S.pupil.name) || "", grade: CFG.grade,
@@ -1904,6 +1916,7 @@ function sessionSnapshot() {
     helpLog: S.helpLog || [], finished: S.finished, tests: S.tests || {}, vidSeen: S.vidSeen || {},
     step: (typeof S.step === "number" ? S.step : null), welcomeDone: !!S.welcomeDone,
     gradePicked: !!S.gradePicked, goTap: !!S.goTap, techDone: !!S.techDone,
+    introSeen: !!S.introSeen,
     placing: (typeof S.placing === "number" ? S.placing : null),
     sqa: (Array.isArray(styleAnswers) && styleAnswers.length === 8 ? styleAnswers.slice() : null),
     sqt: { style: tieAnswers.style || null, feedback: tieAnswers.feedback || null },
@@ -1914,6 +1927,7 @@ function sessionSnapshot() {
 }
 function saveSession() {
   if (!S.code) return;
+  if (isBalancedPupil()) return;
   const all = loadAll();
   all[S.code] = sessionSnapshot();
   try { store.set(CFG.storageKey, JSON.stringify(all)); } catch (e) {}
@@ -3010,6 +3024,7 @@ function restoreFromSession(prev) {
     if (prev.gradePicked) S.gradePicked = true;
     if (prev.goTap) S.goTap = true;
     if (prev.techDone) S.techDone = true;
+    if (prev.introSeen) S.introSeen = true;
     return true;
   } catch (e) { return false; }
 }
@@ -8285,7 +8300,11 @@ var UNIT = {
     var techT = (S.tests && S.tests.tech && S.tests.tech[ph]) || null;
     if (!sitT) { renderSitIntro(ph); return; }
     if (!techT) { renderTechTest(ph); return; }
-    if (ph === "pre") { renderHome2(); return; }
+    if (ph === "pre") {
+      /* الفيديو الترحيبي بعد ما يخلص الاختبارين القبليين، قبل ما يرجع لصفحة الدروس */
+      if (!S.introSeen) { S.introSeen = true; saveSession(); introVideo(renderHome2); return; }
+      renderHome2(); return;
+    }
     renderHome2();
   }
 
@@ -8375,7 +8394,6 @@ var UNIT = {
   function lessonVideo(i) {
     var l = lessonList()[i];
     var src = vidSrcLesson(i);
-    if (i === 0 && !S.introSeen) { S.introSeen = true; saveSession(); return introVideo(function () { lessonVideo(i); }); }
     timerStart(SESSION_MIN);
     vidProbe(src).then(function (ok) {
       if (!ok) {
@@ -8566,6 +8584,7 @@ var UNIT = {
     document.body.classList.remove("is-home");
     timerStop();
     if (!S.pupil) { renderLogin(); return; }
+    if (isBalancedPupil()) { renderBalancedStop(); return; }
     S.gradePicked = true;
     if (!S.welcomeDone) { renderWelcomeScreen(); return; }
     if (!S.style) { renderPlacement(); return; }
@@ -8580,6 +8599,18 @@ var UNIT = {
     var postTech = S.tests && S.tests.tech && S.tests.tech.post;
     if (!postSit || !postTech) { renderPrePost("post"); return; }
     renderHandIn();
+  }
+
+  /* التلميذ متوازن الأسلوب: شاشة توقف واضحة بالعامية، ولا دروس ولا اختبارات */
+  function renderBalancedStop() {
+    screen('<div class="sf">' +
+      '<div class="sf-art sf-art--big">' + mascot("think", "lg") + '</div>' +
+      '<h1 class="sf-title">حالتك محتاجة مراجعة</h1>' +
+      '<p class="sf-sub">أسلوب تعلّمك طلع متوازن، يعني مش سمعي ولا بصري بشكل واضح. عشان كده لازم معلمك يراجع حالتك الأول قبل ما تبدأ الدروس والاختبارات.</p>' +
+      '<p class="sf-foot">متقلقش، مفيش حاجة غلط منك. كلّم معلمك، وهو هيظبط لك كل حاجة، وبعدها ادخل بالكود تاني.</p>' +
+      bigBtn("bl-home", "رجوع للصفحة الرئيسية") + '</div>');
+    var b = $("#bl-home");
+    if (b) b.onclick = function () { goHome(); };
   }
 
   /* ================= ٩) التثبيت على المنصة ================= */
@@ -8624,6 +8655,7 @@ var UNIT = {
   /* بطاقة النتائج: المواقف مكان التنور الرياضياتي */
   window.pushScoresToCard = function () {
     try {
+      if (isBalancedPupil()) return;
       var t = S.tests || {};
       var f = { code: String(S.code || "") };
       var one = function (k, ph) {
