@@ -1895,18 +1895,14 @@ function m(html) { return '<span class="math">' + html + '</span>'; }
 
 /* ================= التخزين المحلي ================= */
 function loadAll() { try { return JSON.parse(store.get(CFG.storageKey) || "{}"); } catch (e) { return {}; } }
-/* التلميذ متوازن الأسلوب مستبعد من العينة التجريبية: يقف عند شاشة مراجعة مع معلمه،
-   وما بيكملش دروس ولا اختبارات، وما بيتسجلش له شيء في كشف الباحث. */
-function isBalancedPupil() {
-  try {
-    if (String((S && S.style) || "").trim() === "متوازن") return true;
-    if (S && S.code) {
-      const r = rosterPupil(S.code);
-      if (r && String(r.style || "").trim() === "متوازن") return true;
-    }
-  } catch (e) {}
-  return false;
+/* أسلوب التلميذ اللي جاي من كشف الباحث: «متوازن» أو فاضي معناه لسه ما اتحددش من إجاباته،
+   فبنسأله أسئلة الأسلوب وهو اللي يحدده بنفسه. مفيش تلميذ بيتوقف ومفيش تلميذ بيتستبعد. */
+function styleKnown(v) {
+  const t = String(v == null ? "" : v).trim();
+  return !!t && t !== "متوازن" && t !== "لم تحدد" && t !== "-";
 }
+function styleOf(v) { return styleKnown(v) ? String(v).trim() : null; }
+function fbKnown(v) { return v === "فوري" || v === "مؤجل"; }
 function sessionSnapshot() {
   return {
     code: S.code, name: (S.pupil && S.pupil.name) || "", grade: CFG.grade,
@@ -1927,7 +1923,6 @@ function sessionSnapshot() {
 }
 function saveSession() {
   if (!S.code) return;
-  if (isBalancedPupil()) return;
   const all = loadAll();
   all[S.code] = sessionSnapshot();
   try { store.set(CFG.storageKey, JSON.stringify(all)); } catch (e) {}
@@ -3066,12 +3061,13 @@ function renderLogin() {
     if (!pupil) { $("#login-msg").innerHTML = '<div class="msg no">الكود ده مش مسجل، راجع معلمك.</div>'; return; }
     const prev = loadAll()[pupil.code] || null;
     S.code = pupil.code; S.pupil = pupil;
-    S.style = (prev && prev.style) || pupil.style || null;
+    S.style = styleOf((prev && prev.style) || pupil.style || null);
     S.feedback = (prev && prev.feedback) || pupil.feedback || null;
     S.group = GROUP_NAMES[(S.style || "") + "|" + (S.feedback || "")] || (prev && prev.group) || null;
     if (pupil.grade) setGrade(pupil.grade);
     qIndex = 0; styleAnswers = [null, null, null, null, null, null, null, null];
     tiePlan = []; tiePos = 0; tieAnswers = { style: null, feedback: null };
+    qList = null;
     S.helpLog = [];
     const resumed = restoreFromSession(prev);
     S.startedAt = S.startedAt || Date.now();
@@ -3085,15 +3081,15 @@ function renderLogin() {
     if (resumed) {
       if (S.finished) { renderStudentHome(); return; }
       if (!S.style && typeof S.placing === "number") {
-        if (S.placing >= PLACE_QS.length) {
+        if (S.placing >= placeLen()) {
           if (!tiePlan.length) tiePlan = tieDims();
-          if (!tiePlan.length) { qIndex = PLACE_QS.length - 1; renderStyleQ(); return; }
-          tiePos = Math.max(0, Math.min(tiePlan.length - 1, S.placing - PLACE_QS.length));
-          qIndex = PLACE_QS.length - 1;
+          if (!tiePlan.length) { qIndex = placeLen() - 1; renderStyleQ(); return; }
+          tiePos = Math.max(0, Math.min(tiePlan.length - 1, S.placing - placeLen()));
+          qIndex = placeLen() - 1;
           renderTieQ();
           return;
         }
-        qIndex = Math.max(0, Math.min(PLACE_QS.length - 1, S.placing));
+        qIndex = Math.max(0, Math.min(placeLen() - 1, S.placing));
         renderStyleQ();
         return;
       }
@@ -3139,7 +3135,7 @@ function renderGradeStep() {
       saveSession();
       if (!S.welcomeDone) { renderWelcomeScreen(); return; }
       if (S.style) { renderStudentHome(); return; }
-      qIndex = 0; styleAnswers = [null, null, null, null, null, null, null, null]; tiePlan = []; tiePos = 0; tieAnswers = { style: null, feedback: null };
+      qIndex = 0; styleAnswers = [null, null, null, null, null, null, null, null]; tiePlan = []; tiePos = 0; tieAnswers = { style: null, feedback: null }; qList = null;
       renderStyleQ();
     };
   });
@@ -3774,23 +3770,59 @@ function sqDots(total, cur, filled) {
   return h + '</div>';
 }
 
+/* الأسئلة اللي بتتسأل للتلميذ ده: بعد الأسلوب بيتسأل بس لو أسلوبه لسه ما اتحددش،
+   وبعد التغذية الراجعة بيتسأل بس لو نمطها لسه ما اتحددش، فالتغذية الراجعة اللي الباحث
+   كتبها تفضل زي ما هي، والتلميذ يطلع له أسلوب ومجموعة من إجاباته. */
+let qList = null;
+function placeIdx() {
+  if (qList) return qList;
+  const wantStyle = !styleKnown(S && S.style);
+  const wantFb = !fbKnown(S && S.feedback);
+  const out = [];
+  PLACE_QS.forEach(function (it, i) {
+    if (it.dim === "style" && wantStyle) out.push(i);
+    if (it.dim === "feedback" && wantFb) out.push(i);
+  });
+  qList = out;
+  return out;
+}
+function placeLen() { return placeIdx().length; }
+function placeAsks(dim) { return placeIdx().some(function (i) { return PLACE_QS[i].dim === dim; }); }
+/* بدء أسئلة الأسلوب من أول سؤال لسه متجاوبش */
+function startStyleQuestions() {
+  if (!placeLen()) { startTieOrFinish(); return; }
+  if (typeof S.placing === "number" && S.placing >= placeLen()) {
+    if (!tiePlan.length) tiePlan = tieDims();
+    if (!tiePlan.length) { qIndex = placeLen() - 1; renderStyleQ(); return; }
+    tiePos = Math.max(0, Math.min(tiePlan.length - 1, S.placing - placeLen()));
+    qIndex = placeLen() - 1;
+    renderTieQ();
+    return;
+  }
+  qIndex = Math.max(0, Math.min(placeLen() - 1, typeof S.placing === "number" ? S.placing : 0));
+  renderStyleQ();
+}
+
 function renderStyleQ() {
   sfMode(true);
   markScreenStart("03ب");
-  if (qIndex < 0 || qIndex >= PLACE_QS.length) qIndex = 0;
-  const item = PLACE_QS[qIndex];
-  const total = PLACE_QS.length;
+  const QS = placeIdx();
+  if (!QS.length) { finishPlacement(); return; }
+  if (qIndex < 0 || qIndex >= QS.length) qIndex = 0;
+  const gi = QS[qIndex];
+  const item = PLACE_QS[gi];
+  const total = QS.length;
   const last = qIndex === total - 1;
   const html = '<div class="card style-card">' +
     '<div class="sq-head"><span class="sq-mascot">' + mascot("cheer", "sm") + '</span>' +
     '<div class="sq-head__txt"><h2>لنتعرف عليك أكتر</h2>' +
     '<p class="lead">السؤال ' + arNum(qIndex + 1) + ' من ' + arNum(total) + ' - اختر اللي يشبهك أكتر</p>' +
     '<p class="sq-note">ده مش اختبار درجات، مفيش إجابة صح وإجابة غلط.</p></div></div>' +
-    sqDots(PLACE_QS.length, qIndex, styleAnswers) +
-    '<div class="sq-scene">' + sqScene(qIndex) + '</div>' +
+    sqDots(total, qIndex, QS.map(function (i) { return styleAnswers[i]; })) +
+    '<div class="sq-scene">' + sqScene(gi) + '</div>' +
     '<div class="place-q"><b>' + item.q + '</b><div class="sq-opts">' +
     item.opts.map(function (o, k) {
-      return '<button class="sq-opt' + (styleAnswers[qIndex] === o.v ? " sel" : "") + '" data-v="' + esc(o.v) + '">' +
+      return '<button class="sq-opt' + (styleAnswers[gi] === o.v ? " sel" : "") + '" data-v="' + esc(o.v) + '">' +
         '<span class="sq-ic">' + sqIcon(o.ic) + '</span><span class="k">' + (k === 0 ? "أ" : "ب") + '</span>' +
         '<span class="t">' + o.t + '</span></button>';
     }).join('') +
@@ -3801,9 +3833,9 @@ function renderStyleQ() {
     prev: false,
     mid: "السؤال " + arNum(qIndex + 1) + " من " + arNum(total),
     nextLabel: "التالي",
-    nextDisabled: !styleAnswers[qIndex],
+    nextDisabled: !styleAnswers[gi],
     onNext: () => {
-      if (!styleAnswers[qIndex]) return;
+      if (!styleAnswers[gi]) return;
       if (last) { startTieOrFinish(); }
       else { qIndex++; S.placing = qIndex; saveSession(); renderStyleQ(); }
     },
@@ -3811,7 +3843,7 @@ function renderStyleQ() {
   });
   $$(".sq-opt").forEach((b) => {
     b.onclick = () => {
-      styleAnswers[qIndex] = b.getAttribute("data-v");
+      styleAnswers[gi] = b.getAttribute("data-v");
       $$(".sq-opt").forEach((x) => x.classList.remove("sel"));
       b.classList.add("sel");
       $("#btn-next").disabled = false;
@@ -3826,14 +3858,14 @@ let tiePos = 0;
 let tieAnswers = { style: null, feedback: null };
 
 function dimCount(dim, first, second) {
-  const idx = [];
-  PLACE_QS.forEach(function (it, i) { if (it.dim === dim) idx.push(i); });
+  const idx = placeIdx().filter(function (i) { return PLACE_QS[i].dim === dim; });
   let c1 = 0, c2 = 0;
   idx.forEach(function (i) { if (styleAnswers[i] === first) c1++; else if (styleAnswers[i] === second) c2++; });
   return { first: c1, second: c2, total: idx.length };
 }
 function dimIsTied(dim, first, second) {
   const c = dimCount(dim, first, second);
+  if (!c.total) return false;
   return !(c.first > c.total / 2) && !(c.second > c.total / 2);
 }
 function tieDims() {
@@ -3853,7 +3885,7 @@ function startTieOrFinish() {
   tiePlan = tieDims();
   tiePos = 0;
   if (!tiePlan.length) { finishPlacement(); return; }
-  S.placing = PLACE_QS.length;
+  S.placing = placeLen();
   saveSession();
   renderTieQ();
 }
@@ -3874,9 +3906,9 @@ function renderTieQ() {
   if (tiePos >= tiePlan.length) { finishPlacement(); return; }
   const dim = tiePlan[tiePos];
   const item = TIE_QS[dim];
-  const total = PLACE_QS.length + tiePlan.length;
-  const num = PLACE_QS.length + tiePos + 1;
-  const cur = PLACE_QS.length + tiePos;
+  const total = placeLen() + tiePlan.length;
+  const num = placeLen() + tiePos + 1;
+  const cur = placeLen() + tiePos;
   const filled = styleAnswers.concat(tiePlan.map(function (d) { return tieAnswers[d]; }));
   const html = '<div class="card style-card">' +
     '<div class="sq-head"><span class="sq-mascot">' + mascot("cheer", "sm") + '</span>' +
@@ -3903,13 +3935,13 @@ function renderTieQ() {
       if (!tieAnswers[dim]) return;
       tiePos++;
       if (tiePos >= tiePlan.length) { finishPlacement(); return; }
-      S.placing = PLACE_QS.length + tiePos;
+      S.placing = placeLen() + tiePos;
       saveSession();
       renderTieQ();
     },
     onPrev: () => {
-      if (tiePos > 0) { tiePos--; S.placing = PLACE_QS.length + tiePos; saveSession(); renderTieQ(); }
-      else { qIndex = PLACE_QS.length - 1; S.placing = qIndex; saveSession(); renderStyleQ(); }
+      if (tiePos > 0) { tiePos--; S.placing = placeLen() + tiePos; saveSession(); renderTieQ(); }
+      else { qIndex = placeLen() - 1; S.placing = qIndex; saveSession(); renderStyleQ(); }
     }
   });
   $$(".sq-opt").forEach((b) => {
@@ -3922,12 +3954,13 @@ function renderTieQ() {
   });
 }
 function applyStyle() {
-  const st = resolveDim("style", "سمعي", "بصري");
-  const fb = resolveDim("feedback", "فوري", "مؤجل");
+  const st = placeAsks("style") ? resolveDim("style", "سمعي", "بصري") : styleOf(S.style);
+  const fb = placeAsks("feedback") ? resolveDim("feedback", "فوري", "مؤجل") : (fbKnown(S.feedback) ? S.feedback : null);
   if (!st || !fb) { startTieOrFinish(); return; }
   S.style = st;
   S.feedback = fb;
   S.group = GROUP_NAMES[S.style + "|" + S.feedback] || "-";
+  qList = null;
   saveSession();
   /* نتيجة إجابات التلميذ تدخل ملف التلاميذ، فيظهر في كشف الباحث مجموعته */
   try {
@@ -4057,7 +4090,6 @@ function surveyModal(msg) {
     if (!row) return;
     row.style = r.style;
     row.sv = { visual: r.visual, audio: r.audio, diff: r.diff, at: Date.now() };
-    if (r.style === "متوازن") row.feedback = "";
     saveRosterList(list);
     surveyModal('<div class="msg ok">تم: ' + esc(row.name || row.code) + ' - بصري ' + arNum(r.visual) + '، سمعي ' + arNum(r.audio) + '، التصنيف: ' + esc(r.style) + (r.style === "متوازن" ? " (يستبعد من العينة)" : "") + '</div>');
   };
@@ -6052,7 +6084,6 @@ function openResearcher() {
       const row = l3.find((x) => String(x.code) === String(code));
       if (!row) return;
       row.style = sel.value;
-      if (sel.value === "متوازن") row.feedback = "";
       saveRosterList(l3);
       openResearcher();
     };
@@ -8135,16 +8166,6 @@ var UNIT = {
     renderHome2();
   }
 
-  /* ================= ٢) التغذية الراجعة لازم يحددها الباحث ================= */
-  function renderNeedFeedback() {
-    screen('<div class="sf"><div class="sf-art sf-art--big">' + mascot("think", "lg") + '</div>' +
-      '<h1 class="sf-title">لحظة واحدة</h1>' +
-      '<p class="sf-sub">معلمك لسه ما حددش نمط التغذية الراجعة بتاعك. كلّمه، وبعدها اضغط «جرب تاني».</p>' +
-      bigBtn("nf-retry", "جرب تاني") + '</div>');
-    var b = $("#nf-retry");
-    if (b) b.onclick = function () { S.feedback = feedbackOf(); S.group = GROUP_NAMES[(S.style || "") + "|" + (S.feedback || "")] || null; saveSession(); renderHome2(); };
-  }
-
   /* ================= ٣) اختبار مواقف التنور الرياضياتي (١٢ موقفا، ٣٦ درجة، ٤٥ دقيقة) ================= */
   function sitDraft(ph) {
     if (!S.sitDraft || typeof S.sitDraft !== "object") S.sitDraft = {};
@@ -8584,11 +8605,10 @@ var UNIT = {
     document.body.classList.remove("is-home");
     timerStop();
     if (!S.pupil) { renderLogin(); return; }
-    if (isBalancedPupil()) { renderBalancedStop(); return; }
     S.gradePicked = true;
     if (!S.welcomeDone) { renderWelcomeScreen(); return; }
-    if (!S.style) { renderPlacement(); return; }
-    if (!S.feedback) { renderNeedFeedback(); return; }
+    if (!styleKnown(S.style)) { startStyleQuestions(); return; }
+    if (!fbKnown(S.feedback)) { startStyleQuestions(); return; }
     if (S.group === undefined || S.group === null) S.group = GROUP_NAMES[(S.style || "") + "|" + (S.feedback || "")] || null;
     var preSit = S.tests && S.tests.sit && S.tests.sit.pre;
     var preTech = S.tests && S.tests.tech && S.tests.tech.pre;
@@ -8599,18 +8619,6 @@ var UNIT = {
     var postTech = S.tests && S.tests.tech && S.tests.tech.post;
     if (!postSit || !postTech) { renderPrePost("post"); return; }
     renderHandIn();
-  }
-
-  /* التلميذ متوازن الأسلوب: شاشة توقف واضحة بالعامية، ولا دروس ولا اختبارات */
-  function renderBalancedStop() {
-    screen('<div class="sf">' +
-      '<div class="sf-art sf-art--big">' + mascot("think", "lg") + '</div>' +
-      '<h1 class="sf-title">حالتك محتاجة مراجعة</h1>' +
-      '<p class="sf-sub">أسلوب تعلّمك طلع متوازن، يعني مش سمعي ولا بصري بشكل واضح. عشان كده لازم معلمك يراجع حالتك الأول قبل ما تبدأ الدروس والاختبارات.</p>' +
-      '<p class="sf-foot">متقلقش، مفيش حاجة غلط منك. كلّم معلمك، وهو هيظبط لك كل حاجة، وبعدها ادخل بالكود تاني.</p>' +
-      bigBtn("bl-home", "رجوع للصفحة الرئيسية") + '</div>');
-    var b = $("#bl-home");
-    if (b) b.onclick = function () { goHome(); };
   }
 
   /* ================= ٩) التثبيت على المنصة ================= */
@@ -8655,7 +8663,6 @@ var UNIT = {
   /* بطاقة النتائج: المواقف مكان التنور الرياضياتي */
   window.pushScoresToCard = function () {
     try {
-      if (isBalancedPupil()) return;
       var t = S.tests || {};
       var f = { code: String(S.code || "") };
       var one = function (k, ph) {
