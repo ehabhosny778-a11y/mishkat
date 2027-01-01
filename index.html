@@ -8063,7 +8063,7 @@ var UNIT = {
     var mm = Math.floor(sec / 60), ss = sec % 60;
     return arNum((mm < 10 ? "0" : "") + mm) + ":" + arNum((ss < 10 ? "0" : "") + ss);
   }
-  function timerStart(min) {
+  function timerStart(min, endMsg) {
     try { if (timerId) { clearInterval(timerId); timerId = null; } } catch (e) {}
     remain = Math.round(min * 60);
     var el = $("#timer");
@@ -8074,8 +8074,18 @@ var UNIT = {
       if (!e2) return;
       e2.textContent = clockAr(remain);
       if (remain <= 300) e2.classList.add("warn");
-      if (remain <= 0) { clearInterval(timerId); timerId = null; timerStop(); renderHome2(); }
+      if (remain <= 0) {
+        clearInterval(timerId); timerId = null; timerStop();
+        if (endMsg) { timeUpNotice(endMsg); } else { renderHome2(); }
+      }
     }, 1000);
+  }
+  function timeUpNotice(msg) {
+    screen('<div class="sf"><div class="sf-art sf-art--big">' + mascot("think", "lg") + '</div>' +
+      '<h1 class="sf-title">خلص وقت الدرس</h1>' +
+      '<p class="sf-sub">' + esc(msg) + '</p>' +
+      bigBtn("tup-ok", "تمام") + '</div>');
+    $("#tup-ok").onclick = function () { renderHome2(); };
   }
   function timerStop() {
     try { if (timerId) { clearInterval(timerId); timerId = null; } } catch (e) {}
@@ -8442,7 +8452,7 @@ var UNIT = {
   function lessonVideo(i) {
     var l = lessonList()[i];
     var src = vidSrcLesson(i);
-    timerStart(SESSION_MIN);
+    timerStart(SESSION_MIN, "ابدأ الدرس تاني من القايمة.");
     vidProbe(src).then(function (ok) {
       if (!ok) {
         screen('<div class="sf"><div class="sf-art sf-art--big">' + u9Art() + '</div>' +
@@ -8597,7 +8607,7 @@ var UNIT = {
       '<h1 class="sf-title">خلصت درس «' + esc(l.title) + '»</h1>' +
       '<p class="sf-sub">' + arNum(n) + ' من ' + arNum(t) + ' دروس.</p>' +
       bigBtn("lfin-next", last ? "الدروس خلصت" : "الدرس اللي بعده") + '</div>');
-    $("#lfin-next").onclick = function () { renderHome2(); };
+    $("#lfin-next").onclick = function () { if (last) { renderHome2(); } else { lessonVideo(i + 1); } };
   }
 
   /* ================= ٦) درس الوعي التكنولوجي (فيديوهاته زي ما هي) ================= */
