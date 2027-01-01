@@ -4222,8 +4222,21 @@ function packResult() {
       if (t && t.total) tests[k][ph] = [t.score, t.total, t.at || 0, (t.ans || []).map((v) => (v < 0 ? "x" : String(v))).join("")];
     });
   });
-  const payload = { v: 1, c: String(S.code || ""), n: s.name || (S.pupil && S.pupil.name) || "", g: s.grade || CFG.grade || 5,
-    st: s.style || S.style || "", fb: s.feedback || S.feedback || "", f: s.finished ? 1 : 0, at: Date.now(), t: tests };
+  /* المواقف: الإجابات النصية كاملة عشان تلميذ اشتغل بدون نت يتصحح عند المعلم */
+  const sit = {};
+  ["pre", "post"].forEach((ph) => {
+    const t = s.tests && s.tests.sit && s.tests.sit[ph];
+    if (!t || !t.total) return;
+    sit[ph] = {
+      s: (typeof t.score === "number" && !t.pending) ? t.score : null,
+      m: t.total || 36,
+      a: t.at || 0,
+      k: (Array.isArray(t.marks) && t.marks.length === SIT.length) ? t.marks.slice() : null,
+      q: (Array.isArray(t.ans) ? t.ans : []).map((row) => (Array.isArray(row) ? row.slice(0, 3).map((x) => String(x == null ? "" : x)) : ["", "", ""]))
+    };
+  });
+  const payload = { v: 2, c: String(S.code || ""), n: s.name || (S.pupil && S.pupil.name) || "", g: s.grade || CFG.grade || 5,
+    st: s.style || S.style || "", fb: s.feedback || S.feedback || "", f: s.finished ? 1 : 0, at: Date.now(), t: tests, s: sit };
   const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   return "MSH1." + b64;
 }
@@ -4244,16 +4257,37 @@ function unpackResult(code) {
         ans: String(a[3] === undefined ? "" : a[3]).split("").map((ch) => (ch === "x" ? -1 : +ch)) };
     });
   });
+  /* المواقف (نسخة ٢ من الكود): إجابات نصية + درجات لو كانت اتصححت على جهاز التلميذ */
+  Object.keys(p.s || {}).forEach((ph) => {
+    const r = p.s[ph] || {};
+    const marks = (Array.isArray(r.k) && r.k.length) ? r.k.map((v) => (+v || 0)) : null;
+    const ans = (Array.isArray(r.q) && r.q.length)
+      ? r.q.map((row) => (Array.isArray(row) ? [0, 1, 2].map((j) => String(row[j] == null ? "" : row[j])) : ["", "", ""]))
+      : SIT.map(() => ["", "", ""]);
+    tests.sit = tests.sit || {};
+    tests.sit[ph] = {
+      score: (r.s === null || r.s === undefined) ? null : +r.s,
+      total: +r.m || 36,
+      at: +r.a || 0,
+      pending: !marks,
+      marks: marks || undefined,
+      ans: ans
+    };
+  });
   return { code: String(p.c), name: p.n || "", grade: p.g || null, style: p.st || "", feedback: p.fb || "", finished: !!p.f, at: p.at || 0, tests: tests };
 }
 function resultSummary(rec) {
   const part = (k, label) => {
     const a = rec.tests && rec.tests[k] && rec.tests[k].pre, b = rec.tests && rec.tests[k] && rec.tests[k].post;
-    const f = (t) => (t && t.total ? arNum(t.score) + "/" + arNum(t.total) : "—");
+    const f = (t) => {
+      if (!t || !t.total) return "—";
+      if (t.pending) return "بانتظار التصحيح";
+      return arNum(t.score) + " من " + arNum(t.total);
+    };
     if (!a && !b) return "";
     return label + ": " + f(a) + " ← " + f(b);
   };
-  const bits = [part("math", "التنور"), part("tech", "الوعي")].filter((x) => x);
+  const bits = [part("sit", "المواقف"), part("tech", "الوعي")].filter((x) => x);
   return bits.length ? bits.join(" — ") : "لا توجد درجات في الكود";
 }
 function openHandIn() {
@@ -5112,12 +5146,13 @@ function practiceSec(s) { return (s.practice || []).reduce((a, b) => a + (b.sec 
 function totalSec(s) { return s.startedAt ? Math.round(((s.endedAt || Date.now()) - s.startedAt) / 1000) : 0; }
 function testPair(x, k) {
   const t = (x && x.tests && x.tests[k]) || {};
-  const f = (v) => (v && v.total) ? arNum(v.score) + "/" + arNum(v.total) : "—";
+  const f = (v) => (v && v.total) ? (v.pending ? "بانتظار التصحيح" : arNum(v.score) + " من " + arNum(v.total)) : "—";
   if (!t.pre && !t.post) return "—";
   return f(t.pre) + " ← " + f(t.post);
 }
 function testAvg(list, k, ph) {
-  const rows = list.filter((x) => x && x.tests && x.tests[k] && x.tests[k][ph] && x.tests[k][ph].total);
+  const rows = list.filter((x) => x && x.tests && x.tests[k] && x.tests[k][ph] && x.tests[k][ph].total &&
+    !x.tests[k][ph].pending && typeof x.tests[k][ph].score === "number");
   if (!rows.length) return null;
   const pct = rows.reduce((a, x) => a + (x.tests[k][ph].score / x.tests[k][ph].total) * 100, 0) / rows.length;
   return Math.round(pct);
@@ -5574,9 +5609,21 @@ function resFiltered() {
   const rows = resultsRows();
   return g ? rows.filter((r) => Number(r.grade) === g) : rows;
 }
+/* درجة المواقف: tests.sit هي اللي بيكتبها مسار التلميذ */
+function sitRawOf(s, ph) {
+  const x = s && s.tests && s.tests.sit && s.tests.sit[ph];
+  return (x && x.total) ? x : null;
+}
+function sitOf(s, ph) {
+  const x = sitRawOf(s, ph);
+  if (!x || x.pending || typeof x.score !== "number") return null;
+  return x;
+}
 function pctOf(x, k, ph) {
   const t = x.tests && x.tests[k] && x.tests[k][ph];
-  return (t && t.total) ? (t.score / t.total) * 100 : null;
+  if (!t || !t.total) return null;
+  if (t.pending || typeof t.score !== "number") return null;
+  return (t.score / t.total) * 100;
 }
 function groupStat(list, k, ph) {
   const vals = list.map((x) => pctOf(x, k, ph)).filter((v) => v !== null);
@@ -5595,18 +5642,23 @@ function resultsHtml() {
     '<div class="res-filter">' + chip(0, "\u0643\u0644 \u0627\u0644\u0635\u0641\u0648\u0641") + chip(5, "\u0627\u0644\u062e\u0627\u0645\u0633") + chip(6, "\u0627\u0644\u0633\u0627\u062f\u0633") + '</div>';
   const gs = ["G1", "G3", "G2", "G4"];
   html += '<div class="res-card"><div class="res-card-h">\u0645\u062a\u0648\u0633\u0637\u0627\u062a \u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0627\u062a (\u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629 \u00b1 \u0627\u0644\u0627\u0646\u062d\u0631\u0627\u0641 \u0627\u0644\u0645\u0639\u064a\u0627\u0631\u064a)</div>' +
-    '<div class="tbl-wrap"><table class="tbl"><tr><th>\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629</th><th>\u0639\u062f\u062f</th><th>\u062a\u0646\u0648\u0631 \u0642\u0628\u0644\u064a</th><th>\u062a\u0646\u0648\u0631 \u0628\u0639\u062f\u064a</th><th>\u0648\u0639\u064a \u0642\u0628\u0644\u064a</th><th>\u0648\u0639\u064a \u0628\u0639\u062f\u064a</th></tr>';
+    '<div class="tbl-wrap"><table class="tbl"><tr><th>\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629</th><th>\u0639\u062f\u062f</th><th>المواقف قبلي</th><th>المواقف بعدي</th><th>\u0648\u0639\u064a \u0642\u0628\u0644\u064a</th><th>\u0648\u0639\u064a \u0628\u0639\u062f\u064a</th></tr>';
   gs.forEach((gk) => {
     const list = rows.filter((r) => (GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "") === gk);
-    html += '<tr><td>' + GROUP_INFO[gk].m + '</td><td>' + arNum(list.length) + '</td><td>' + groupStat(list, "math", "pre") + '</td><td>' + groupStat(list, "math", "post") + '</td><td>' + groupStat(list, "tech", "pre") + '</td><td>' + groupStat(list, "tech", "post") + '</td></tr>';
+    html += '<tr><td>' + GROUP_INFO[gk].m + '</td><td>' + arNum(list.length) + '</td><td>' + groupStat(list, "sit", "pre") + '</td><td>' + groupStat(list, "sit", "post") + '</td><td>' + groupStat(list, "tech", "pre") + '</td><td>' + groupStat(list, "tech", "post") + '</td></tr>';
   });
-  html += '<tr class="res-total"><td>\u0627\u0644\u0643\u0644</td><td>' + arNum(rows.length) + '</td><td>' + groupStat(rows, "math", "pre") + '</td><td>' + groupStat(rows, "math", "post") + '</td><td>' + groupStat(rows, "tech", "pre") + '</td><td>' + groupStat(rows, "tech", "post") + '</td></tr>';
+  html += '<tr class="res-total"><td>\u0627\u0644\u0643\u0644</td><td>' + arNum(rows.length) + '</td><td>' + groupStat(rows, "sit", "pre") + '</td><td>' + groupStat(rows, "sit", "post") + '</td><td>' + groupStat(rows, "tech", "pre") + '</td><td>' + groupStat(rows, "tech", "post") + '</td></tr>';
   html += '</table></div></div>';
-  html += '<div class="res-card"><div class="res-card-h">\u062f\u0631\u062c\u0627\u062a \u0627\u0644\u062a\u0644\u0627\u0645\u064a\u0630</div><div class="tbl-wrap"><table class="tbl"><tr><th>\u0627\u0644\u062a\u0644\u0645\u064a\u0630</th><th>\u0635\u0641</th><th>\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629</th><th>\u062a\u0646\u0648\u0631 \u0642\u0628\u0644\u064a</th><th>\u062a\u0646\u0648\u0631 \u0628\u0639\u062f\u064a</th><th>\u0648\u0639\u064a \u0642\u0628\u0644\u064a</th><th>\u0648\u0639\u064a \u0628\u0639\u062f\u064a</th></tr>';
+  html += '<div class="res-card"><div class="res-card-h">\u062f\u0631\u062c\u0627\u062a \u0627\u0644\u062a\u0644\u0627\u0645\u064a\u0630</div><div class="tbl-wrap"><table class="tbl"><tr><th>\u0627\u0644\u062a\u0644\u0645\u064a\u0630</th><th>\u0635\u0641</th><th>\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0629</th><th>المواقف قبلي</th><th>المواقف بعدي</th><th>\u0648\u0639\u064a \u0642\u0628\u0644\u064a</th><th>\u0648\u0639\u064a \u0628\u0639\u062f\u064a</th></tr>';
   rows.forEach((r) => {
     const gk = GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "";
-    const v = (k, ph) => { const t = r.tests[k] && r.tests[k][ph]; return (t && t.total) ? arNum(t.score) + "/" + arNum(t.total) : "\u2014"; };
-    html += '<tr><td>' + esc(r.name || "\u2014") + '<span class="res-code">' + esc(r.code) + '</span></td><td>' + gradeLabel(r.grade) + '</td><td>' + (gk ? GROUP_INFO[gk].m : "\u2014") + '</td><td>' + v("math", "pre") + '</td><td>' + v("math", "post") + '</td><td>' + v("tech", "pre") + '</td><td>' + v("tech", "post") + '</td></tr>';
+    const v = (k, ph) => {
+      const t = r.tests[k] && r.tests[k][ph];
+      if (!t || !t.total) return "\u2014";
+      if (t.pending) return "بانتظار التصحيح";
+      return arNum(t.score) + " من " + arNum(t.total);
+    };
+    html += '<tr><td>' + esc(r.name || "\u2014") + '<span class="res-code">' + esc(r.code) + '</span></td><td>' + gradeLabel(r.grade) + '</td><td>' + (gk ? GROUP_INFO[gk].m : "\u2014") + '</td><td>' + v("sit", "pre") + '</td><td>' + v("sit", "post") + '</td><td>' + v("tech", "pre") + '</td><td>' + v("tech", "post") + '</td></tr>';
   });
   html += '</table></div></div>';
   return html;
@@ -5620,19 +5672,20 @@ function exportGrades() {
     const x = s && s.tests && s.tests[k] && s.tests[k][ph];
     return (x && x.total) ? x : null;
   };
+  const sitCellOf = (code, ph) => sitOf(all[String(code)], ph);
   const dt = (v) => {
     if (!(v && v.at)) return "";
     const d = new Date(v.at), p = (n) => (n < 10 ? "0" + n : "" + n);
     return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
   };
   const head = ["م", "الكود", "اسم التلميذ", "الصف", "الفصل", "أسلوب التعلم", "المجموعة", "التغذية الراجعة",
-    "التنور الرياضياتي قبلي (من 25)", "التنور الرياضياتي بعدي (من 25)", "فرق التنور",
-    "الوعي التكنولوجي قبلي (من 30)", "الوعي التكنولوجي بعدي (من 30)", "فرق الوعي",
+    "التنور الرياضياتي (المواقف) قبلي من ٣٦", "التنور الرياضياتي (المواقف) بعدي من ٣٦", "فرق المواقف",
+    "الوعي التكنولوجي قبلي من ٣٠", "الوعي التكنولوجي بعدي من ٣٠", "فرق الوعي",
     "أنهى الدروس", "تاريخ الاختبار القبلي", "تاريخ الاختبار البعدي"];
   const out = [head.map(csvCell).join(",")];
   rows.forEach((r, i) => {
     const g = GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "";
-    const mp = cell(r.code, "math", "pre"), mq = cell(r.code, "math", "post");
+    const mp = sitCellOf(r.code, "pre"), mq = sitCellOf(r.code, "post");
     const tp = cell(r.code, "tech", "pre"), tq = cell(r.code, "tech", "post");
     const diff = (a, b) => ((a && b) ? (b.score - a.score) : "");
     const ses = all[String(r.code)] || {};
@@ -5640,7 +5693,7 @@ function exportGrades() {
       r.style || "", g ? GROUP_INFO[g].m : "", r.feedback || "",
       mp ? mp.score : "", mq ? mq.score : "", diff(mp, mq),
       tp ? tp.score : "", tq ? tq.score : "", diff(tp, tq),
-      ses.finished ? "نعم" : "لا", dt(mp || tq), dt(mq || tq)].map(csvCell).join(","));
+      ses.finished ? "نعم" : "لا", dt(mp || tp), dt(mq || tq)].map(csvCell).join(","));
   });
   download("درجات_التلاميذ.csv", out.join("\r\n"));
 }
@@ -5653,6 +5706,9 @@ function exportSpss() {
   const head = ["CODE", "NAME", "GRADE", "CLASS", "STYLE", "GRP", "FB", "DONE"];
   per.forEach((p) => { for (let i = 1; i <= p[3]; i++) head.push(p[2] + (i < 10 ? "0" : "") + i); });
   head.push("MPTOT", "MQTOT", "TPTOT", "TQTOT", "MDIFF", "TDIFF");
+  for (let i = 1; i <= SIT.length; i++) head.push("SP" + (i < 10 ? "0" : "") + i);
+  for (let i = 1; i <= SIT.length; i++) head.push("SQ" + (i < 10 ? "0" : "") + i);
+  head.push("SPTOT", "SQTOT", "SDIFF");
   const out = [head.map(csvCell).join(",")];
   rows.forEach((r) => {
     const g = GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "";
@@ -5673,6 +5729,16 @@ function exportSpss() {
     const tp = get(r.code, "tech", "pre"), tq = get(r.code, "tech", "post");
     line.push(mp ? mp.score : "", mq ? mq.score : "", tp ? tp.score : "", tq ? tq.score : "",
       (mp && mq) ? (mq.score - mp.score) : "", (tp && tq) ? (tq.score - tp.score) : "");
+    /* درجات المواقف مفردة مفردة (٠-٣ لكل موقف) + المجاميع من ٣٦ + الفرق */
+    const markOf = (rec) => {
+      if (!rec || !Array.isArray(rec.marks) || rec.marks.length !== SIT.length) return null;
+      return rec.marks.map((v) => (v === null || v === undefined || v === "" ? "" : Math.max(0, Math.min(3, Math.round(+v) || 0))));
+    };
+    const sumM = (a) => a.reduce((x, y) => x + (+y || 0), 0);
+    const spm = markOf(sitRawOf(s, "pre")), sqm = markOf(sitRawOf(s, "post"));
+    for (let i = 0; i < SIT.length; i++) line.push(spm ? spm[i] : "");
+    for (let i = 0; i < SIT.length; i++) line.push(sqm ? sqm[i] : "");
+    line.push(spm ? sumM(spm) : "", sqm ? sumM(sqm) : "", (spm && sqm) ? (sumM(sqm) - sumM(spm)) : "");
     out.push(line.map(csvCell).join(","));
   });
   download("بيانات_SPSS.csv", out.join("\r\n"));
@@ -5774,7 +5840,7 @@ function openResearcher() {
       '<div class="mini"><b>متوسط درجة التدريب</b>' + avg(list, scoreOf) + ' من 4</div>' +
       '<div class="mini"><b>متوسط زمن التدريب</b>' + fmtTime(avg(list, practiceSec)) + '</div>' +
       '</div>';
-    const mA = testAvg(list, "math", "pre"), mB = testAvg(list, "math", "post");
+    const mA = testAvg(list, "sit", "pre"), mB = testAvg(list, "sit", "post");
     const tA = testAvg(list, "tech", "pre"), tB = testAvg(list, "tech", "post");
     const pc = (v) => (v === null ? "—" : arNum(v) + "٪");
     const df = (a, b) => {
@@ -5783,7 +5849,7 @@ function openResearcher() {
       return (d > 0 ? "+" : (d < 0 ? "−" : "")) + arNum(Math.abs(d));
     };
     html += '<div class="grid2" style="margin-top:10px">' +
-      '<div class="mini"><b>التنور الرياضياتي: قبلي ← بعدي</b>' + pc(mA) + ' ← ' + pc(mB) + ' <span class="small-note">(الفرق ' + df(mA, mB) + ')</span></div>' +
+      '<div class="mini"><b>التنور الرياضياتي (المواقف): قبلي ← بعدي</b>' + pc(mA) + ' ← ' + pc(mB) + ' <span class="small-note">(الفرق ' + df(mA, mB) + ')</span></div>' +
       '<div class="mini"><b>الوعي التكنولوجي: قبلي ← بعدي</b>' + pc(tA) + ' ← ' + pc(tB) + ' <span class="small-note">(الفرق ' + df(tA, tB) + ')</span></div>' +
       '</div>';
   }
@@ -5793,9 +5859,9 @@ function openResearcher() {
     html += '<div class="rq-h">تفاصيل الجلسات</div>';
     if (!list.length) html += '<div class="msg info">لا توجد جلسات محفوظة بعد.</div>';
     else {
-      html += '<table class="tbl"><tr><th>الكود</th><th>الصف</th><th>الأسلوب</th><th>المجموعة</th><th>الدرجة</th><th>التنور قبلي ← بعدي</th><th>الوعي قبلي ← بعدي</th><th>أنهى</th><th></th></tr>';
+      html += '<table class="tbl"><tr><th>الكود</th><th>الصف</th><th>الأسلوب</th><th>المجموعة</th><th>الدرجة</th><th>المواقف قبلي ← بعدي</th><th>الوعي قبلي ← بعدي</th><th>أنهى</th><th></th></tr>';
       list.slice().sort((a, b) => String(a.code).localeCompare(String(b.code))).forEach((x) => {
-        html += '<tr><td>' + esc(x.code) + '</td><td>' + gradeLabel(x.grade) + '</td><td>' + esc(x.style || "-") + '</td><td>' + (x.group ? groupLabel(x.group) : "-") + '</td><td>' + scoreOf(x) + ' / 4</td><td>' + testPair(x, "math") + '</td><td>' + testPair(x, "tech") + '</td><td>' + (x.finished ? "نعم" : "لا") + '</td><td><button class="btn small ghost" data-pupil="' + esc(x.code) + '">تفاصيل</button></td></tr>';
+        html += '<tr><td>' + esc(x.code) + '</td><td>' + gradeLabel(x.grade) + '</td><td>' + esc(x.style || "-") + '</td><td>' + (x.group ? groupLabel(x.group) : "-") + '</td><td>' + scoreOf(x) + ' / 4</td><td>' + testPair(x, "sit") + '</td><td>' + testPair(x, "tech") + '</td><td>' + (x.finished ? "نعم" : "لا") + '</td><td><button class="btn small ghost" data-pupil="' + esc(x.code) + '">تفاصيل</button></td></tr>';
       });
       html += '</table>';
     }
@@ -5804,10 +5870,10 @@ function openResearcher() {
   if (RQ.tab === "groups") {
     const gs = ["G1", "G3", "G2", "G4"];
     const grows = resultsRows();
-    html += '<table class="tbl"><tr><th>المجموعة</th><th>العدد</th><th>تنور قبلي</th><th>تنور بعدي</th><th>وعي قبلي</th><th>وعي بعدي</th><th>أنهوا</th></tr>';
+    html += '<table class="tbl"><tr><th>المجموعة</th><th>العدد</th><th>مواقف قبلي</th><th>مواقف بعدي</th><th>وعي قبلي</th><th>وعي بعدي</th><th>أنهوا</th></tr>';
     gs.forEach((g) => {
       const sub = grows.filter((r) => (GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "") === g);
-      html += '<tr><td>' + groupLabel(g) + '</td><td>' + arNum(sub.length) + '</td><td>' + groupStat(sub, "math", "pre") + '</td><td>' + groupStat(sub, "math", "post") + '</td><td>' + groupStat(sub, "tech", "pre") + '</td><td>' + groupStat(sub, "tech", "post") + '</td><td>' + arNum(sub.filter((r) => r.finished).length) + '</td></tr>';
+      html += '<tr><td>' + groupLabel(g) + '</td><td>' + arNum(sub.length) + '</td><td>' + groupStat(sub, "sit", "pre") + '</td><td>' + groupStat(sub, "sit", "post") + '</td><td>' + groupStat(sub, "tech", "pre") + '</td><td>' + groupStat(sub, "tech", "post") + '</td><td>' + arNum(sub.filter((r) => r.finished).length) + '</td></tr>';
     });
     html += '</table>';
   }
@@ -5834,7 +5900,7 @@ function openResearcher() {
         '<button class="btn small ghost" id="r-export">تصدير كل النتائج (CSV)</button>' +
         '<button class="btn small ghost" id="r-export-groups">تصدير ملخص المجموعات (CSV)</button>' +
       '</div>' +
-      '<p class="small-note">ملف SPSS: صف لكل تلميذ وكل الأعمدة إنجليزية قصيرة وثابتة: CODE NAME GRADE CLASS STYLE GRP FB DONE، ثم درجة كل مفردة (MP01-MP20 للتنور قبلي، MQ للبعدي، TP01-TP30 للوعي قبلي، TQ للبعدي)، ثم المجاميع MPTOT MQTOT TPTOT TQTOT والفرق MDIFF TDIFF. مفردات 4 و8 و12 و16 و20 درجتها 2. الجدول نضيف بدون عناوين جوه البيانات، ويفتح في Excel أو SPSS مباشرة.</p>';
+      '<p class="small-note">ملف SPSS: صف لكل تلميذ وكل الأعمدة إنجليزية قصيرة وثابتة: CODE NAME GRADE CLASS STYLE GRP FB DONE، ثم درجة كل مفردة (MP01-MP20 للتنور قبلي، MQ للبعدي، TP01-TP30 للوعي قبلي، TQ للبعدي)، ثم المجاميع MPTOT MQTOT TPTOT TQTOT والفرق MDIFF TDIFF، ثم درجات المواقف مفردة مفردة SP01-SP12 للقبلي وSQ01-SQ12 للبعدي (كل موقف من ٠ لـ٣) ومجموعها SPTOT وSQTOT من ٣٦ والفرق SDIFF. مفردات 4 و8 و12 و16 و20 درجتها 2. الجدول نضيف بدون عناوين جوه البيانات، ويفتح في Excel أو SPSS مباشرة.</p>';
   }
 
   openModal(html);
@@ -6129,13 +6195,18 @@ function showPupil(code) {
 
 function exportGroups() {
   const grows = resultsRows();
-  const head = ["المجموعة", "عدد التلاميذ", "تنور قبلي %", "تنور بعدي %", "وعي قبلي %", "وعي بعدي %", "عدد من أنهوا"];
+  const head = ["المجموعة", "عدد التلاميذ", "مواقف قبلي %", "مواقف بعدي %", "وعي قبلي %", "وعي بعدي %", "عدد من أنهوا"];
   const rows = [head.map(csvCell).join(",")];
   const pct = (x, k, ph) => { const v = pctOf(x, k, ph); return v === null ? "" : Math.round(v); };
+  const avgPct = (list, k, ph) => {
+    const vals = (list || []).map((x) => pctOf(x, k, ph)).filter((v) => v !== null);
+    if (!vals.length) return "";
+    return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  };
   ["G1", "G2", "G3", "G4"].forEach((g) => {
     const sub = grows.filter((r) => (GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "") === g);
-    rows.push([groupLabel(g), sub.length, avg(sub, (x) => pct(x, "math", "pre")), avg(sub, (x) => pct(x, "math", "post")),
-      avg(sub, (x) => pct(x, "tech", "pre")), avg(sub, (x) => pct(x, "tech", "post")), sub.filter((r) => r.finished).length].map(csvCell).join(","));
+    rows.push([groupLabel(g), sub.length, avgPct(sub, "sit", "pre"), avgPct(sub, "sit", "post"),
+      avgPct(sub, "tech", "pre"), avgPct(sub, "tech", "post"), sub.filter((r) => r.finished).length].map(csvCell).join(","));
   });
   download("ملخص_المجموعات.csv", rows.join("\r\n"));
 }
@@ -6158,17 +6229,20 @@ function csvCell(v) {
 }
 function csvOf(list) {
   const head = ["الكود", "الاسم", "الصف", "أسلوب التعلم", "نمط التغذية الراجعة", "المجموعة",
+    "التنور (المواقف) قبلي من ٣٦", "التنور (المواقف) بعدي من ٣٦", "فرق المواقف",
     "الدرجة من 4", "صحيح من أول محاولة", "إجمالي المحاولات", "التلميحات", "زمن التدريب بالثواني",
     "الزمن الكلي بالثواني", "الحاسبة", "المفكرة", "الأمان", "المساعدة", "تحقق 1", "تحقق 2",
     "أنهى الجلسة", "التاريخ"];
   const lines = [head.map(csvCell).join(",")];
   list.forEach((s) => {
     const pr = s.practice || [];
+    const sitPre = sitOf(s, "pre"), sitPost = sitOf(s, "post");
     const vf = s.verify || [];
     const v1 = vf.find((x) => x.id === "v1"), v2 = vf.find((x) => x.id === "v2");
     const totalSec = s.startedAt ? Math.round(((s.endedAt || Date.now()) - s.startedAt) / 1000) : "";
     lines.push([
       s.code, s.name, s.grade, s.style, s.feedback, s.group,
+      sitPre ? sitPre.score : "", sitPost ? sitPost.score : "", (sitPre && sitPost) ? (sitPost.score - sitPre.score) : "",
       pr.filter((p) => p.correct).length, pr.filter((p) => p.correct && p.correctFirst !== false).length,
       pr.reduce((a, b) => a + (b.attempts || 0), 0), pr.reduce((a, b) => a + (b.hints || 0), 0),
       pr.reduce((a, b) => a + (b.sec || 0), 0), totalSec,
@@ -6193,7 +6267,7 @@ function exportAll() {
   const all = loadAll();
   const list = Object.values(all);
   if (!list.length) { alert("لا توجد نتائج محفوظة بعد."); return; }
-  download("نتائج_الصف_الخامس.csv", csvOf(list));
+  download("كل_النتائج.csv", csvOf(list));
 }
 function exportOne(code) {
   const all = loadAll();
@@ -6250,7 +6324,10 @@ function testItems(k, grade) {
   const key = testBankKey(k, grade === undefined ? (RQ && RQ.tg) : grade);
   const t = testsStore()[key];
   if (t && Array.isArray(t.items) && t.items.length) return t.items;
-  return (BANKS[key] || []).slice();
+  /* BANKS مش معرّفة في الملف، وكانت بتوقع التصدير بالكامل. بنرجع لبنك الأسئلة الحقيقي */
+  if (typeof BANKS !== "undefined" && BANKS && Array.isArray(BANKS[key]) && BANKS[key].length) return BANKS[key].slice();
+  if (key === "tech" && typeof TECH !== "undefined" && Array.isArray(TECH)) return TECH.slice();
+  return [];
 }
 function testSetItems(k, items, grade) {
   const key = testBankKey(k, grade === undefined ? (RQ && RQ.tg) : grade);
@@ -7823,21 +7900,6 @@ var TECH = [
 ];
 
 /* ===== بيانات منصة مشكاة — الصف السادس الابتدائي، الوحدة التاسعة ===== */
-/* أسئلة التوزيع: أربعة أسئلة لأسلوب التعلم فقط، مأخوذة من بنود استبانة أسلوب التعلم (٢٤ بندا) */
-var PLACE4 = [
-  { q: "لما أتعلم درس جديد في الرياضيات، أفضل إني:", opts: [
-    { v: "بصري", ic: "visual", t: "أشوف صور ورسومات وأشكال ملونة تشرح الفكرة" },
-    { v: "سمعي", ic: "audio", t: "أسمع شرح المعلم أو تسجيل صوتي يشرح الفكرة" }] },
-  { q: "وأنا بستخدم برنامج تعليمي على الحاسب، بيجذبني:", opts: [
-    { v: "بصري", ic: "visual", t: "تناسق الألوان والرسوم المتحركة والصور" },
-    { v: "سمعي", ic: "audio", t: "وضوح الصوت ونبرة المتحدث والمؤثرات الصوتية" }] },
-  { q: "أفضل الاختبارات الإلكترونية اللي فيها:", opts: [
-    { v: "بصري", ic: "visual", t: "أشكال ورسوم وجداول واضحة ومرتبة" },
-    { v: "سمعي", ic: "audio", t: "إمكانية إني أسمع الأسئلة بصوت واضح" }] },
-  { q: "أشعر إني فهمت الدرس تماما لما أقدر:", opts: [
-    { v: "بصري", ic: "visual", t: "أتخيل صورة واضحة لخطوات الحل في ذهني" },
-    { v: "سمعي", ic: "audio", t: "أسمع قواعد الدرس وأشرحها لنفسي بصوت مسموع" }] }
-];
 /* السؤال الخامس الحاسم: بيظهر بس لو النتيجة اتساوت ٢–٢، وبنفس شكل الأسئلة */
 var TIE1 = { q: "وأنا بمتابع شرح المعلم في الفصل، بحرص على:", opts: [
   { v: "بصري", ic: "visual", t: "النظر المستمر للسبورة ومتابعة اللي بيتكتب وبيترسم" },
@@ -8077,45 +8139,6 @@ var UNIT = {
     return '<button class="sf-btn" id="' + id + '"' + (disabled ? " disabled" : "") + '>' + label + '</button>';
   }
 
-  /* ================= ١) أسئلة التوزيع: أربعة أسئلة + الخامس الحاسم ================= */
-  function renderPlacement() {
-    var P = place();
-    var i = Math.max(0, Math.min(PLACE4.length - 1, P.q | 0));
-    var item = PLACE4[i];
-    var ans = P.a[i];
-    var html = '<div class="card style-card"><div class="sq-head">' +
-      '<span class="sq-mascot">' + mascot("cheer", "sm") + '</span>' +
-      '<div class="sq-head__txt"><h2>لنتعرف عليك أكتر</h2>' +
-      '<p class="lead">السؤال ' + arNum(i + 1) + ' من ' + arNum(PLACE4.length) + ' — اختر اللي يشبهك أكتر</p>' +
-      '<p class="sq-note">ده مش اختبار درجات، مفيش إجابة صح وإجابة غلط.</p></div></div>' +
-      '<div class="sq-scene">' + sqScene(i) + '</div>' +
-      '<div class="place-q"><b>' + item.q + '</b><div class="sq-opts">' +
-      item.opts.map(function (o, k) {
-        return '<button class="sq-opt' + (ans === o.v ? " sel" : "") + '" data-v="' + esc(o.v) + '">' +
-          '<span class="sq-ic">' + sqIcon(o.ic) + '</span><span class="k">' + (k === 0 ? "أ" : "ب") + '</span>' +
-          '<span class="t">' + esc(o.t) + '</span></button>';
-      }).join("") + '</div></div></div>';
-    screen(html, {
-      prev: i > 0, mid: "السؤال " + arNum(i + 1) + " من " + arNum(PLACE4.length),
-      nextLabel: "التالي", nextDisabled: !ans,
-      onNext: function () {
-        if (!place().a[i]) return;
-        if (i < PLACE4.length - 1) { place().q = i + 1; saveSession(); renderPlacement(); }
-        else placementDecide();
-      },
-      onPrev: function () { if (i > 0) { place().q = i - 1; saveSession(); renderPlacement(); } else goPrev(); }
-    });
-    $$(".sq-opt").forEach(function (b) {
-      b.onclick = function () {
-        place().a[i] = b.getAttribute("data-v");
-        $$(".sq-opt").forEach(function (x) { x.classList.remove("sel"); });
-        b.classList.add("sel");
-        var nb = $("#btn-next"); if (nb) nb.disabled = false;
-        saveSessionLocal();
-      };
-    });
-  }
-
   function renderTie() {
     var P = place();
     var html = '<div class="card style-card"><div class="sq-head">' +
@@ -8303,7 +8326,11 @@ var UNIT = {
       timerStop();
       S.tests = S.tests || {};
       S.tests.tech = S.tests.tech || {};
-      S.tests.tech[ph] = { score: score, total: TECH.length, at: Date.now() };
+      var ansArr = TECH.map(function (it, i) {
+        var sel = document.querySelector('input[name="tq' + i + '"]:checked');
+        return sel ? +sel.value : -1;
+      });
+      S.tests.tech[ph] = { score: score, total: TECH.length, at: Date.now(), ans: ansArr };
       if (S.draft) { try { delete S.draft["tech_" + ph]; } catch (e) {} }
       saveSession();
       try { pushScoresToCard(); } catch (e) {}
@@ -8564,6 +8591,8 @@ var UNIT = {
     timerStop();
     var n = doneCount(), t = lessonList().length;
     var last = n >= t;
+    /* أنهى الدروس: العمود «أنهى» في النتائج والتصدير بيقرأ S.finished، وكان مش بيتحط في المسار الجديد */
+    if (last && !S.finished) { S.finished = true; S.endedAt = S.endedAt || Date.now(); saveSession(); }
     screen('<div class="sf"><div class="sf-art sf-art--big">' + mascot("cheer", "lg") + '</div>' +
       '<h1 class="sf-title">خلصت درس «' + esc(l.title) + '»</h1>' +
       '<p class="sf-sub">' + arNum(n) + ' من ' + arNum(t) + ' دروس.</p>' +
@@ -8583,7 +8612,7 @@ var UNIT = {
       renderVideoStep(list, 0, finishTech);
     });
   }
-  function finishTech() { S.techDone = true; saveSession(); try { pushScoresToCard(); } catch (e) {} renderHome2(); }
+  function finishTech() { S.techDone = true; if (!S.finished && allLessonsDone()) { S.finished = true; S.endedAt = S.endedAt || Date.now(); } saveSession(); try { pushScoresToCard(); } catch (e) {} renderHome2(); }
 
   /* ================= ٧) التسليم ================= */
   function renderHandIn() {
@@ -8633,7 +8662,7 @@ var UNIT = {
   window.renderMathLessonCard = function () { renderUnitMap(); };
   window.renderLessonVideosCard = function () { renderUnitMap(); };
   window.startMathLesson = function () { renderUnitMap(); };
-  window.renderQuestionsScreen = function () { renderPlacement(); };
+  window.renderQuestionsScreen = function () { try { startStyleQuestions(); } catch (e) {} };
   window.renderGoScreen = function () { renderHome2(); };
   window.renderHandInScreen = function () { renderHandIn(); };
   window.startDemo = function () { renderHome2(); };
@@ -8687,7 +8716,7 @@ var UNIT = {
     var f = function (v) {
       if (!v || !v.total) return "—";
       if (v.pending) return "بانتظار التصحيح";
-      return arNum(v.score) + "/" + arNum(v.total);
+      return arNum(v.score) + " من " + arNum(v.total);
     };
     if (!t.pre && !t.post) return "—";
     return f(t.pre) + " ← " + f(t.post);
@@ -8708,42 +8737,87 @@ var UNIT = {
     } catch (e) {}
     return out.sort(function (a, b) { return String(a.code).localeCompare(String(b.code)); });
   }
+  function sitHasAns(v) { return !!(v && Array.isArray(v.ans) && v.ans.length); }
+  function sitState(v) {
+    if (!sitHasAns(v)) return "none";
+    if (v.pending || !(Array.isArray(v.marks) && v.marks.length === SIT.length)) return "pending";
+    return "done";
+  }
   function sitCell(v) {
-    if (!v) return "—";
-    if (v.pending) return "لسه";
-    return arNum(v.score) + " / " + arNum(v.total);
+    var st = sitState(v);
+    if (st === "none") return "—";
+    if (st === "pending") return "بانتظار التصحيح";
+    return arNum(v.score) + " من " + arNum(v.total || SIT_MARKS);
+  }
+  function sitBadge(v) {
+    var st = sitState(v);
+    if (st === "none") return '<span class="small-note">لم يسلم</span>';
+    if (st === "pending") return '<span style="color:#b26a00;font-weight:700">بانتظار التصحيح</span>';
+    return '<span style="color:#1f7a3d;font-weight:700">مصحح</span>';
   }
   function sitScoreHtml() {
     var rows = sitSessionRows();
+    var only = RQ.sitOnly === "pending";
+    var by = function (ph, st) { return rows.filter(function (r) { return sitState(r[ph]) === st; }).length; };
     var html = '<div class="rq-h">تصحيح اختبار مواقف التنور</div>' +
       '<p class="small-note">التلميذ بيجاوب ٣ أسئلة في كل موقف، والتصحيح من ٠ لـ٣ لكل موقف (الدرجة الكلية ٣٦). ' +
-      'اضغط «صحح» جنب اسم التلميذ، وحط درجة كل موقف.</p>';
+      'اختار «قبلي» أو «بعدي» بنفسك من الأزرار جنب اسم التلميذ، وبعدها حط درجة كل موقف.</p>';
     if (!rows.length) return html + '<div class="msg info">مفيش إجابات مواقف مسلمة لحد دلوقتي.</div>';
-    html += '<table class="tbl"><tr><th>الكود</th><th>الاسم</th><th>الأسلوب</th><th>قبلي</th><th>بعدي</th><th></th></tr>';
-    rows.forEach(function (r) {
+    html += '<div class="grid2" style="margin:10px 0">' +
+      '<div class="mini"><b>الاختبار القبلي</b>بانتظار التصحيح: ' + arNum(by("pre", "pending")) +
+        ' | مصحح: ' + arNum(by("pre", "done")) + ' | لم يسلم: ' + arNum(by("pre", "none")) + '</div>' +
+      '<div class="mini"><b>الاختبار البعدي</b>بانتظار التصحيح: ' + arNum(by("post", "pending")) +
+        ' | مصحح: ' + arNum(by("post", "done")) + ' | لم يسلم: ' + arNum(by("post", "none")) + '</div>' +
+      '</div>' +
+      '<div class="res-filter">' +
+        '<button class="btn small ' + (only ? "ghost" : "") + '" data-sitonly="all">كل التلاميذ</button>' +
+        '<button class="btn small ' + (only ? "" : "ghost") + '" data-sitonly="pending">بانتظار التصحيح فقط</button>' +
+      '</div>';
+    var list = only ? rows.filter(function (r) { return sitState(r.pre) === "pending" || sitState(r.post) === "pending"; }) : rows;
+    if (!list.length) return html + '<div class="msg info">مفيش تلاميذ بانتظار التصحيح.</div>';
+    html += '<table class="tbl"><tr><th>الكود</th><th>الاسم</th><th>الأسلوب</th><th>قبلي</th><th>بعدي</th><th>حالة التصحيح</th><th>تصحيح</th></tr>';
+    list.forEach(function (r) {
+      var preOk = sitHasAns(r.pre), postOk = sitHasAns(r.post);
       html += '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.name || "—") + '</td><td>' + esc(r.style || "—") + '</td>' +
         '<td>' + sitCell(r.pre) + '</td><td>' + sitCell(r.post) + '</td>' +
-        '<td><button class="btn small" data-sit="' + esc(r.code) + '">صحح</button></td></tr>';
+        '<td>قبلي: ' + sitBadge(r.pre) + '<br>بعدي: ' + sitBadge(r.post) + '</td>' +
+        '<td><button class="btn small' + (preOk ? "" : " ghost") + '" data-sit="' + esc(r.code) + '" data-ph="pre"' + (preOk ? "" : " disabled") + '>صحح قبلي</button> ' +
+        '<button class="btn small' + (postOk ? "" : " ghost") + '" data-sit="' + esc(r.code) + '" data-ph="post"' + (postOk ? "" : " disabled") + '>صحح بعدي</button></td></tr>';
     });
     html += '</table>';
     setTimeout(function () {
       $$("[data-sit]").forEach(function (b) {
-        b.onclick = function () { openSitScore(b.getAttribute("data-sit")); };
+        b.onclick = function () { openSitScore(b.getAttribute("data-sit"), b.getAttribute("data-ph")); };
+      });
+      $$("[data-sitonly]").forEach(function (b) {
+        b.onclick = function () { RQ.sitOnly = b.getAttribute("data-sitonly"); openResearcher(); };
       });
     }, 0);
     return html;
   }
 
-  function openSitScore(code) {
+  function openSitScore(code, ph) {
     var all = loadAll();
     var s = all[code] || {};
     var t = (s.tests && s.tests.sit) || {};
-    var ph = (t.post && t.post.ans) ? "post" : "pre";
-    var rec = t[ph] || null;
-    if (!rec || !rec.ans) { openModal('<h3>تصحيح المواقف</h3><p>مفيش إجابات محفوظة للتلميذ ده.</p>'); return; }
-    var scores = (rec.marks && rec.marks.length === SIT.length) ? rec.marks.slice() : SIT.map(function () { return 0; });
-    var html = '<h3>تصحيح المواقف — ' + esc(s.name || code) + ' <span class="small-note">(' + (ph === "post" ? "بعدي" : "قبلي") + ')</span></h3>' +
-      '<p class="small-note">مقياس التقدير: (٠) لم يؤدِّ رغم كل المحاولات، (١) بمساعدة بسيطة، (٢) بشرح وتوضيح كتير، (٣) بسرعة وبدون مساعدة.</p>' +
+    var want = (ph === "pre" || ph === "post") ? ph : ((t.post && t.post.ans) ? "post" : "pre");
+    var rec = t[want] || null;
+    if (!rec || !rec.ans) {
+      openModal('<h3>تصحيح المواقف</h3><p>مفيش إجابات محفوظة للتلميذ ده في الاختبار ' + (want === "post" ? "البعدي" : "القبلي") + '.</p>' +
+        '<div class="rq-actions"><button class="btn small ghost" id="ss-back">رجوع</button></div>');
+      var bk = $("#ss-back");
+      if (bk) bk.onclick = function () { closeModal(); openResearcher(); };
+      return;
+    }
+    var hasMarks = Array.isArray(rec.marks) && rec.marks.length === SIT.length;
+    var scores = hasMarks ? rec.marks.slice() : SIT.map(function () { return null; });
+    var html = '<h3>تصحيح المواقف — ' + esc(s.name || code) + '</h3>' +
+      '<div class="res-filter" style="margin-bottom:8px">' +
+        '<button class="btn small ' + (want === "pre" ? "" : "ghost") + '" id="ss-ph-pre">القبلي' + (sitHasAns(t.pre) ? "" : " (مفيش إجابات)") + '</button>' +
+        '<button class="btn small ' + (want === "post" ? "" : "ghost") + '" id="ss-ph-post">البعدي' + (sitHasAns(t.post) ? "" : " (مفيش إجابات)") + '</button>' +
+      '</div>' +
+      '<p class="small-note">مقياس التقدير: (٠) لم يؤدِّ رغم كل المحاولات، (١) بمساعدة بسيطة، (٢) بشرح وتوضيح كتير، (٣) بسرعة وبدون مساعدة. ' +
+      'حدد درجة كل موقف من الـ' + arNum(SIT.length) + '؛ مفيش حفظ بأصفار افتراضية.</p>' +
       '<div class="sit-score-list">';
     SIT.forEach(function (it, i) {
       html += '<div class="sit-score-row"><div class="sit-score-q"><b>' + arNum(i + 1) + '.</b> ' + fmt(it.stem) +
@@ -8751,37 +8825,54 @@ var UNIT = {
         '<div class="sit-model"><b>الإجابة النموذجية:</b> <span class="model-line">' + fmtInline(it.model) + '</span>' +
         (eqList(it.model).length ? '<div class="model-eqs">' + eqList(it.model).map(function (e2) { return '<div class="eq">' + esc(e2) + '</div>'; }).join("") + '</div>' : '') + '</div></div>' +
         '<select class="sit-mark" data-i="' + i + '">' +
+        '<option value=""' + (scores[i] === null || scores[i] === undefined ? " selected" : "") + '>—</option>' +
         [0, 1, 2, 3].map(function (v) { return '<option value="' + v + '"' + (scores[i] === v ? " selected" : "") + '>' + arNum(v) + '</option>'; }).join("") +
         '</select></div>';
     });
     html += '</div><div class="rq-actions"><button class="btn" id="ss-save">حفظ الدرجات</button>' +
-      '<span class="small-note">الإجمالي: <b id="ss-total">' + arNum(scores.reduce(function (a, b) { return a + b; }, 0)) + '</b> من ' + arNum(SIT_MARKS) + '</span>' +
-      '<button class="btn small ghost" id="ss-back">رجوع</button></div>';
+      '<span class="small-note">الإجمالي: <b id="ss-total">—</b> من ' + arNum(SIT_MARKS) + '</span>' +
+      '<button class="btn small ghost" id="ss-back">رجوع</button></div><div id="ss-msg"></div>';
     openModal(html);
     var $m = $("#modal"); if ($m) $m.classList.add("wide");
+    var touched = false;
     var upd = function () {
-      var tot = 0;
-      $$(".sit-mark").forEach(function (sel) { tot += +sel.value; });
-      var el = $("#ss-total"); if (el) el.textContent = arNum(tot);
+      var tot = 0, miss = 0;
+      $$(".sit-mark").forEach(function (sel) { if (sel.value === "") miss++; else tot += +sel.value; });
+      var el = $("#ss-total");
+      if (el) el.textContent = miss ? ("— (" + arNum(miss) + " موقف من غير درجة)") : arNum(tot);
     };
-    $$(".sit-mark").forEach(function (sel) { sel.onchange = upd; });
+    $$(".sit-mark").forEach(function (sel) { sel.onchange = function () { touched = true; upd(); }; });
+    var p1 = $("#ss-ph-pre"), p2 = $("#ss-ph-post");
+    if (p1) p1.onclick = function () { if (sitHasAns(t.pre)) openSitScore(code, "pre"); };
+    if (p2) p2.onclick = function () { if (sitHasAns(t.post)) openSitScore(code, "post"); };
     $("#ss-back").onclick = function () { closeModal(); openResearcher(); };
     $("#ss-save").onclick = function () {
-      var marks = [];
-      $$(".sit-mark").forEach(function (sel) { marks.push(+sel.value); });
+      var msg = $("#ss-msg");
+      var marks = [], miss = 0;
+      $$(".sit-mark").forEach(function (sel) { if (sel.value === "") miss++; else marks.push(+sel.value); });
+      if (miss) {
+        if (msg) msg.innerHTML = '<div class="msg no">لسه فيه ' + arNum(miss) + ' موقف من غير درجة. حدد درجة كل موقف من ٠ لـ٣ الأول، وبعدها احفظ.</div>';
+        return;
+      }
+      if (!touched && !hasMarks) {
+        if (msg) msg.innerHTML = '<div class="msg no">ما غيرتش أي درجة. الدرجات الافتراضية مش بتتحفظ، عشان ما تتسجلش أصفار بالغلط.</div>';
+        return;
+      }
       var tot = marks.reduce(function (a, b) { return a + b; }, 0);
       var all2 = loadAll();
       var s2 = all2[code];
-      if (!s2 || !s2.tests || !s2.tests.sit || !s2.tests.sit[ph]) { closeModal(); openResearcher(); return; }
-      s2.tests.sit[ph].marks = marks;
-      s2.tests.sit[ph].score = tot;
-      s2.tests.sit[ph].pending = false;
-      s2.tests.sit[ph].scoredAt = Date.now();
+      if (!s2 || !s2.tests || !s2.tests.sit || !s2.tests.sit[want]) { closeModal(); openResearcher(); return; }
+      s2.tests.sit[want].marks = marks;
+      s2.tests.sit[want].score = tot;
+      s2.tests.sit[want].pending = false;
+      s2.tests.sit[want].scoredAt = Date.now();
       try { store.set(CFG.storageKey, JSON.stringify(all2)); } catch (e) {}
       try { if (CLOUD.enabled) CLOUD.pushSession(s2); } catch (e) {}
       closeModal();
+      RQ.note = '<div class="msg ok">اتحفظ تصحيح المواقف ' + (want === "post" ? "البعدي" : "القبلي") + ' لـ' + esc(s2.name || code) + ': ' + arNum(tot) + ' من ' + arNum(SIT_MARKS) + '.</div>';
       openResearcher();
     };
+    upd();
   }
   window.sitScoreHtml = sitScoreHtml;
 
