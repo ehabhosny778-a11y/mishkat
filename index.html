@@ -5705,7 +5705,7 @@ function exportSpss() {
   const per = [["tech", "pre", "TP", 30], ["tech", "post", "TQ", 30]];
   const head = ["CODE", "NAME", "GRADE", "CLASS", "STYLE", "GRP", "FB", "DONE"];
   per.forEach((p) => { for (let i = 1; i <= p[3]; i++) head.push(p[2] + (i < 10 ? "0" : "") + i); });
-  head.push("MPTOT", "MQTOT", "TPTOT", "TQTOT", "MDIFF", "TDIFF");
+  head.push("TPTOT", "TQTOT", "TDIFF");
   for (let i = 1; i <= SIT.length; i++) head.push("SP" + (i < 10 ? "0" : "") + i);
   for (let i = 1; i <= SIT.length; i++) head.push("SQ" + (i < 10 ? "0" : "") + i);
   head.push("SPTOT", "SQTOT", "SDIFF");
@@ -5725,10 +5725,8 @@ function exportSpss() {
         line.push(String(t.ans[i] === (it.a || 0) ? (it.w || 1) : 0));
       }
     });
-    const mp = get(r.code, "math", "pre"), mq = get(r.code, "math", "post");
     const tp = get(r.code, "tech", "pre"), tq = get(r.code, "tech", "post");
-    line.push(mp ? mp.score : "", mq ? mq.score : "", tp ? tp.score : "", tq ? tq.score : "",
-      (mp && mq) ? (mq.score - mp.score) : "", (tp && tq) ? (tq.score - tp.score) : "");
+    line.push(tp ? tp.score : "", tq ? tq.score : "", (tp && tq) ? (tq.score - tp.score) : "");
     /* درجات المواقف مفردة مفردة (٠-٣ لكل موقف) + المجاميع من ٣٦ + الفرق */
     const markOf = (rec) => {
       if (!rec || !Array.isArray(rec.marks) || rec.marks.length !== SIT.length) return null;
@@ -5900,7 +5898,7 @@ function openResearcher() {
         '<button class="btn small ghost" id="r-export">تصدير كل النتائج (CSV)</button>' +
         '<button class="btn small ghost" id="r-export-groups">تصدير ملخص المجموعات (CSV)</button>' +
       '</div>' +
-      '<p class="small-note">ملف SPSS: صف لكل تلميذ وكل الأعمدة إنجليزية قصيرة وثابتة: CODE NAME GRADE CLASS STYLE GRP FB DONE، ثم درجة كل مفردة (MP01-MP20 للتنور قبلي، MQ للبعدي، TP01-TP30 للوعي قبلي، TQ للبعدي)، ثم المجاميع MPTOT MQTOT TPTOT TQTOT والفرق MDIFF TDIFF، ثم درجات المواقف مفردة مفردة SP01-SP12 للقبلي وSQ01-SQ12 للبعدي (كل موقف من ٠ لـ٣) ومجموعها SPTOT وSQTOT من ٣٦ والفرق SDIFF. مفردات 4 و8 و12 و16 و20 درجتها 2. الجدول نضيف بدون عناوين جوه البيانات، ويفتح في Excel أو SPSS مباشرة.</p>';
+      '<p class="small-note">ملف SPSS: صف لكل تلميذ وكل الأعمدة إنجليزية قصيرة وثابتة: CODE NAME GRADE CLASS STYLE GRP FB DONE، ثم درجة كل مفردة في الوعي التكنولوجي (TP01-TP30 للقبلي، TQ للبعدي)، ثم مجموعها TPTOT وTQTOT والفرق TDIFF، ثم درجات المواقف مفردة مفردة SP01-SP12 للقبلي وSQ01-SQ12 للبعدي (كل موقف من ٠ لـ٣) ومجموعها SPTOT وSQTOT من ٣٦ والفرق SDIFF. مفردات 4 و8 و12 و16 و20 درجتها 2. الجدول نضيف بدون عناوين جوه البيانات، ويفتح في Excel أو SPSS مباشرة.</p>';
   }
 
   openModal(html);
