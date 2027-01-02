@@ -5702,7 +5702,7 @@ function exportSpss() {
   const rows = resFiltered();
   const ses = (code) => all[String(code)] || {};
   const get = (code, k, ph) => { const s = ses(code); return (s.tests && s.tests[k] && s.tests[k][ph]) || null; };
-  const per = [["math", "pre", "MP", 20], ["math", "post", "MQ", 20], ["tech", "pre", "TP", 30], ["tech", "post", "TQ", 30]];
+  const per = [["tech", "pre", "TP", 30], ["tech", "post", "TQ", 30]];
   const head = ["CODE", "NAME", "GRADE", "CLASS", "STYLE", "GRP", "FB", "DONE"];
   per.forEach((p) => { for (let i = 1; i <= p[3]; i++) head.push(p[2] + (i < 10 ? "0" : "") + i); });
   head.push("MPTOT", "MQTOT", "TPTOT", "TQTOT", "MDIFF", "TDIFF");
@@ -5713,7 +5713,7 @@ function exportSpss() {
   rows.forEach((r) => {
     const g = GROUP_NAMES[(r.style || "") + "|" + (r.feedback || "")] || "";
     const s = ses(r.code);
-    const gr = r.grade || s.grade || 5;
+    const gr = r.grade || s.grade || 6;
     const line = [r.code, r.name || "", (r.grade === 6 || s.grade === 6) ? 6 : ((r.grade === 5 || s.grade === 5) ? 5 : ""),
       r.cls || "", r.style || "", g ? GROUP_INFO[g].m : "", r.feedback || "", s.finished ? "1" : "0"];
     per.forEach((p) => {
